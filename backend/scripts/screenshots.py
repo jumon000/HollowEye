@@ -20,6 +20,12 @@ async def main():
         await pg.select_option("select >> nth=0", "synthetic_patrol"); await pg.select_option("select >> nth=1", "2")
         await pg.click("text=Start replay"); await pg.wait_for_timeout(4200)
         await pg.screenshot(path=f"{OUT}/03-live-video-frames.png", full_page=True)
+        # streaming vs sequential ingest of the sample clip (800 ms simulated VLM latency)
+        await pg.goto(base + "/live"); await pg.wait_for_selector("text=Sample clip · streaming")
+        await pg.click("text=Sample clip · sequential"); await pg.wait_for_selector("text=Total", timeout=60000); await pg.wait_for_timeout(600)
+        await pg.click("text=Sample clip · streaming"); await pg.wait_for_selector("text=Ingest runs", timeout=60000)
+        await pg.wait_for_function("document.querySelectorAll('.card table tbody tr').length >= 2", timeout=60000); await pg.wait_for_timeout(1200)
+        await pg.screenshot(path=f"{OUT}/08-streaming-ingest.png", full_page=True)
         # alerts
         await pg.goto(base + "/logs"); await pg.wait_for_selector("text=Blue Ford F150 spotted at garage, 12:00."); await pg.wait_for_timeout(500)
         await pg.screenshot(path=f"{OUT}/04a-logs.png", full_page=True)

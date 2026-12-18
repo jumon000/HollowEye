@@ -47,6 +47,26 @@ More: [video-clip path](docs/screenshots/03-live-video-frames.png) · [rule: Eng
 
 ---
 
+### Streaming ingest (video path)
+`POST /api/ingest/clip` returns a job id at once; the clip is processed as a **pipeline**, not a loop:
+
+```
+decoder ─► bounded frames queue ─► N stateless VLM workers ─► intents queue ─► ONE ordered consumer ─► tracker + rules ─► alerts (SSE)
+ (sample, pHash dedup)  (backpressure)   (cache by phash, retry, dead-letter)     (reorder buffer by seq)     └► side tasks: embed, DB update
+```
+The slow step (the vision model) runs in parallel; the stateful step (tracker + rule cooldowns) stays single-threaded and sees frames in strict time order via a reorder buffer, so **streaming gives the same alerts as replay** (tested). A frame the model fails on after 3 retries goes to a `dead_letters` table and the stream moves on; a seq that never arrives is skipped after `REORDER_TIMEOUT_S`. The queue is behind an interface (`app/queue.py`): `asyncio` is implemented, a Redis Streams backend is the documented scale path and is **not** implemented.
+
+| Sample clip, 800 ms simulated VLM latency, 6 workers (3 runs each) | Sequential (baseline) | Streaming |
+|---|---|---|
+| Time to first alert | 2.5 s | **1.0 s** |
+| Total time (17 frames described) | 15.2 s | **2.8 s** |
+
+![Streaming vs sequential](docs/screenshots/08-streaming-ingest.png)
+
+> Honest scope: the default describer is the mock, so latency is *simulated* (`SlowVLM`) to show the effect of a real 1–3 s model call; the Gemini path is implemented but unverified live. One process, in-memory queue: jobs do not survive a restart, and at most 2 run at once (HTTP 429 beyond that). API: `POST /api/ingest/clip` (`mode=stream|sequential`), `POST /api/ingest/sample`, `GET /api/ingest/{job}` (status, metrics, dead letters), `GET /api/ingest/{job}/stream` (SSE: `progress`, `frame`, `first_alert`, `done`/`failed`).
+
+---
+
 ## 2 · How it works
 
 ```
@@ -81,7 +101,7 @@ HollowEye/
 │   ├── rules/default_rules.yaml      8 shipped rules
 │   ├── scenarios/                    4 text-simulated patrols
 │   ├── sql/                          schema (SQLite) + schema_postgres
-│   └── tests/                        108 tests, run offline
+│   └── tests/                        118 tests, run offline
 ├── frontend/src/{pages,components,lib}   7 pages, navy / cream / grey theme
 └── render.yaml · PROCESS_LOG.md · docs/keepalive.workflow.example.yml  (cron ping to keep a free Render service awake)
 ```
@@ -115,7 +135,7 @@ No API key needed. Set `GOOGLE_API_KEY`, `VLM_MODEL`, `LLM_MODEL` (see `backend/
 
 ## 4 · Testing
 
-**108 automated tests, all offline, ~20 s** (`cd backend && pytest`): **53 spec-driven** (groups A–G, mirroring the brief) + a **55-case self-test battery** of inputs I chose to break it with (`tests/test_h_battery.py`).
+**118 automated tests, all offline, ~45 s** (`cd backend && pytest`): **53 spec-driven** (groups A–G, mirroring the brief) + **10 streaming-ingest tests** (reorder, dead-letter, backpressure, retry cache, parallel speed-up, streaming = replay, time-to-first-alert, job isolation) + a **55-case self-test battery** of inputs I chose to break it with (`tests/test_h_battery.py`).
 
 | Group | Covers |
 |---|---|

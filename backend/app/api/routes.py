@@ -1,8 +1,8 @@
 from __future__ import annotations
 import asyncio
 import json
+import os
 import tempfile
-import threading
 import uuid
 from collections import Counter
 from datetime import datetime
@@ -15,7 +15,9 @@ from pydantic import BaseModel
 from app.agent.graph import answer
 from app.agent.tools import Tools
 from app.config import settings
-from app.ingest.clip_pipeline import ingest_clip
+from app.ingest.clip_pipeline import ingest_clip_stream, run_sequential_job
+from app.ingest.jobs import TooManyJobs
+from app.ingest.vlm import SlowVLM, get_vlm
 from app.pipeline.anomaly import AnomalyScorer
 from app.pipeline.rules.backtest import frames_from_rows
 from app.pipeline.rules.engine import RuleEngine
@@ -111,6 +113,7 @@ def stats():
         "vlm_calls_saved_pct": state.ingest_stats.get("vlm_calls_saved_pct"), "ingest": state.ingest_stats,
         "avg_rules_checked": round(checked / max(totals["events"], 1), 2), "total_rules": len(state.manager.active_rules()),
         "escalation_ratio": round(totals["escalation_calls"] / max(totals["events"], 1), 3),
+        "streaming": {**state.jobs.summary(), "dead_letters_total": len(s.dead_letters())},
         "vocab": {"zones": ZONES, "object_types": OBJECT_TYPES},
     }
 
@@ -223,29 +226,93 @@ def chat(b: ChatBody):
 
 
 # ---------- clip upload ----------
-@router.post("/ingest/clip")
-async def ingest(file: UploadFile = File(...), video_id: Optional[str] = Form(None)):
-    s = _store()
-    data = await file.read()
-    if len(data) > 50 * 1024 * 1024:
-        raise HTTPException(413, "clip too large (max 50 MB)")
-    job_id = uuid.uuid4().hex[:8]
-    vid = video_id or f"upload_{job_id}"
-    tmp = tempfile.NamedTemporaryFile(suffix=".mp4", delete=False)
-    tmp.write(data); tmp.close()
-    state.jobs[job_id] = {"video_id": vid, "events": [], "done": False}
+def _clip_seconds(path: str) -> float:
+    import cv2
+    cap = cv2.VideoCapture(path)
+    try:
+        if not cap.isOpened():
+            raise ValueError("not a readable video")
+        fps = cap.get(cv2.CAP_PROP_FPS) or 10.0
+        return (cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0) / fps
+    finally:
+        cap.release()
 
-    def work():
+
+def _launch(job, coro_or_fn, threaded: bool = False) -> None:
+    """Run the ingest job in the background and turn any crash into a 'failed' event."""
+    async def runner():
         try:
-            plan = [("main_gate", 20), ("driveway", 20), ("garage", 20)]
-            start = datetime.now(settings.tz).replace(microsecond=0)
-            ingest_clip(tmp.name, vid, plan, start, s, state.manager.active_rules(), progress=lambda d: state.jobs[job_id]["events"].append(d), title=file.filename or vid)
-        except Exception as e:
-            state.jobs[job_id]["events"].append({"stage": "error", "error": str(e)})
-        finally:
-            state.jobs[job_id]["done"] = True
-    threading.Thread(target=work, daemon=True).start()
-    return {"job_id": job_id, "video_id": vid}
+            if threaded:
+                await asyncio.to_thread(coro_or_fn)
+            else:
+                await coro_or_fn
+        except Exception as e:                       # noqa: BLE001
+            job.fail(f"{type(e).__name__}: {e}")
+    job.task = asyncio.create_task(runner())
+
+
+@router.post("/ingest/clip")
+async def ingest(file: UploadFile = File(...), video_id: Optional[str] = Form(None), mode: str = Form("stream")):
+    """Returns a job id immediately; progress, frames and alerts stream from GET /ingest/{job_id}/stream."""
+    s = _store()
+    name = (file.filename or "").lower()
+    if not name.endswith((".mp4", ".mov", ".webm")):
+        raise HTTPException(400, "upload an .mp4, .mov or .webm clip")
+    data = await file.read()
+    if len(data) > settings.max_upload_mb * 1024 * 1024:
+        raise HTTPException(413, f"clip too large (max {settings.max_upload_mb} MB)")
+    tmp = tempfile.NamedTemporaryFile(suffix=os.path.splitext(name)[1] or ".mp4", delete=False)
+    tmp.write(data); tmp.close()
+    try:
+        secs = _clip_seconds(tmp.name)
+    except ValueError as e:
+        os.unlink(tmp.name)
+        raise HTTPException(400, str(e))
+    if secs > settings.max_clip_seconds:
+        os.unlink(tmp.name)
+        raise HTTPException(413, f"clip is {secs:.0f}s; max {settings.max_clip_seconds}s")
+    return _start_job(tmp.name, video_id, mode, file.filename or "clip", latency_ms=0, workers=None)
+
+
+def _start_job(path: str, video_id: Optional[str], mode: str, title: str, latency_ms: int, workers: Optional[int]):
+    s = _store()
+    if mode not in ("stream", "sequential"):
+        raise HTTPException(400, "mode must be 'stream' or 'sequential'")
+    vid = video_id or f"upload_{uuid.uuid4().hex[:6]}"
+    try:
+        job = state.jobs.create(vid, mode, s)
+    except TooManyJobs as e:
+        raise HTTPException(429, str(e))
+    vlm = get_vlm()
+    if latency_ms:
+        vlm = SlowVLM(vlm, latency_ms)
+    plan = [("main_gate", 20), ("driveway", 20), ("garage", 20)]
+    start = datetime.now(settings.tz).replace(microsecond=0)
+    rules = state.manager.active_rules()
+    if mode == "stream":
+        _launch(job, ingest_clip_stream(path, vid, plan, start, s, rules, job, vlm=vlm, title=title, concurrency=workers))
+    else:
+        _launch(job, lambda: run_sequential_job(path, vid, plan, start, s, rules, job, vlm=vlm, title=title), threaded=True)
+    return {"job_id": job.job_id, "video_id": vid, "mode": mode}
+
+
+@router.post("/ingest/sample")
+async def ingest_sample(mode: str = "stream", latency_ms: int = 800, workers: int = 6):
+    """Runs the bundled synthetic clip with a simulated VLM latency, so streaming vs sequential can be compared on screen."""
+    _store()
+    from app.ingest.synth import render_clip
+    latency_ms = max(0, min(latency_ms, 3000)); workers = max(1, min(workers, 8))
+    tmp = tempfile.NamedTemporaryFile(suffix=".mp4", delete=False); tmp.close()
+    await asyncio.to_thread(render_clip, tmp.name)
+    return _start_job(tmp.name, None, mode, f"Sample clip ({mode}, {latency_ms} ms VLM)", latency_ms, workers)
+
+
+@router.get("/ingest/{job_id}")
+def ingest_status(job_id: str):
+    job = state.jobs.get(job_id)
+    if not job:
+        raise HTTPException(404, "unknown job")
+    return {**job.status_doc(), "dead_letters": _store().dead_letters(job_id)}
 
 
 @router.get("/ingest/{job_id}/stream")
@@ -257,10 +324,11 @@ async def ingest_stream(job_id: str):
     async def gen():
         sent = 0
         while True:
-            while sent < len(job["events"]):
-                yield f"data: {json.dumps(job['events'][sent])}\n\n"
+            while sent < len(job.events):
+                ev = job.events[sent]
                 sent += 1
-            if job["done"] and sent >= len(job["events"]):
+                yield f"data: {json.dumps(ev)}\n\n"
+            if job.finished and sent >= len(job.events):
                 break
-            await asyncio.sleep(0.3)
-    return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+            await asyncio.sleep(0.1)
+    return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

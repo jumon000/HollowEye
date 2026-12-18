@@ -73,6 +73,8 @@ export default function Overview() {
             <ResponsiveContainer width="100%" height={210}><BarChart data={types} layout="vertical"><CartesianGrid stroke="#e7e9ee" horizontal={false} /><XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} /><YAxis type="category" dataKey="k" width={64} tick={{ fontSize: 12 }} />
               <Tooltip cursor={{ fill: "#e7e9ee" }} /><Bar dataKey="v" radius={[0, 4, 4, 0]}>{types.map((_, i) => <Cell key={i} fill={i === 0 ? NAVY : "#8b94a7"} />)}</Bar></BarChart></ResponsiveContainer></div>
         </div>
+        <div className="card" style={{ marginBottom: 16 }}><h2>Streaming ingest</h2>
+          <div style={{ color: "var(--muted)" }}>{s.streaming?.completed ? `${s.streaming.completed} job(s) run · average time to first alert ${s.streaming.avg_ttfa_ms != null ? (s.streaming.avg_ttfa_ms / 1000).toFixed(1) + " s" : "—"} · ${s.streaming.dead_letters_total} dead-lettered frame(s)` : "No clip has been ingested in this session yet — run the sample clip on Live Analysis to compare streaming with sequential."}</div></div>
         <div className="card"><h2>Every documented query uses an index (EXPLAIN)</h2>
           {ex.map((q) => <div key={q.query} style={{ marginBottom: 9 }}><div style={{ fontWeight: 600 }}>{q.query}</div><div className="mono" style={{ color: "var(--muted)" }}>{q.plan[0]}</div></div>)}</div>
       </details>

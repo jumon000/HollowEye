@@ -24,6 +24,19 @@ class Settings:
     vlm_model: str = field(default_factory=lambda: os.environ.get("VLM_MODEL", ""))
     llm_model: str = field(default_factory=lambda: os.environ.get("LLM_MODEL", ""))
     embed_model: str = field(default_factory=lambda: os.environ.get("EMBED_MODEL", ""))
+    # streaming ingest (STREAMING_INGEST.md)
+    vlm_concurrency: int = field(default_factory=lambda: int(_f("VLM_CONCURRENCY", 6)))
+    frames_queue_max: int = field(default_factory=lambda: int(_f("FRAMES_QUEUE_MAX", 16)))
+    queue_backend: str = field(default_factory=lambda: os.environ.get("QUEUE_BACKEND", "asyncio"))
+    redis_url: str = field(default_factory=lambda: os.environ.get("REDIS_URL", ""))
+    reorder_timeout_s: float = field(default_factory=lambda: _f("REORDER_TIMEOUT_S", 10))
+    motion_threshold: float = field(default_factory=lambda: _f("MOTION_THRESHOLD", 0))     # 0 = motion gate off
+    vlm_max_retries: int = field(default_factory=lambda: int(_f("VLM_MAX_RETRIES", 3)))
+    vlm_backoff_s: float = field(default_factory=lambda: _f("VLM_BACKOFF_S", 0.3))
+    side_task_concurrency: int = field(default_factory=lambda: int(_f("SIDE_TASK_CONCURRENCY", 8)))
+    max_active_jobs: int = field(default_factory=lambda: int(_f("MAX_ACTIVE_JOBS", 2)))
+    max_upload_mb: int = field(default_factory=lambda: int(_f("MAX_UPLOAD_MB", 50)))
+    max_clip_seconds: int = field(default_factory=lambda: int(_f("MAX_CLIP_SECONDS", 120)))
     allowed_origins: str = field(default_factory=lambda: os.environ.get("ALLOWED_ORIGINS", "*"))
 
     @property

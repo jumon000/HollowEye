@@ -8,6 +8,7 @@ from app.config import settings
 from app.ingest.clip_pipeline import ingest_clip
 from app.ingest.synth import render_clip
 from app.lifecycle import RuleManager
+from app.ingest.jobs import JobManager
 from app.seed import seed, TITLES
 from app.store import Store
 from app.summary import summarize
@@ -20,7 +21,7 @@ class State:
         self.store = Store(settings.db_path)
         self.metrics: dict = {}
         self.ingest_stats: dict = {}
-        self.jobs: dict[str, dict] = {}
+        self.jobs = JobManager()
         self.manager: RuleManager | None = None
         self.ready = False
 

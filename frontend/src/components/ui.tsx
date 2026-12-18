@@ -26,3 +26,32 @@ export function Thumb({ image_url, time, zone, text, id }: { image_url?: string 
   return (<div className="thumb"><div className="im">{image_url ? <img src={image_url} alt="" /> : zoneH(zone)}</div>
     <div className="tx"><span className="t">{time} · {zoneH(zone)}{id ? ` · #${id}` : ""}</span>{text}</div></div>);
 }
+
+const secs = (ms?: number | null) => (ms == null ? "—" : `${(ms / 1000).toFixed(1)} s`);
+function Bar({ label, value, max, note }: { label: string; value: number; max: number; note?: string }) {
+  return (<div style={{ minWidth: 150, flex: 1 }}><div className="row" style={{ justifyContent: "space-between", fontSize: 12 }}><span>{label}</span><b className="mono">{value}{note}</b></div>
+    <div className="progress"><i style={{ width: `${max ? Math.min(100, (100 * value) / max) : 0}%` }} /></div></div>);
+}
+/** Live pipeline status for an ingest job: sampled → kept → described, workers busy, VLM latency and time-to-first-alert. */
+export function IngestStrip({ ing }: { ing: any }) {
+  if (ing.stage === "error") return <div className="card err" style={{ marginBottom: 16 }}>Ingest failed: {ing.error}</div>;
+  const sampled = ing.sampled ?? 0, kept = ing.kept ?? 0, described = ing.described ?? 0;
+  return (
+    <div className="card" style={{ marginBottom: 16 }}>
+      <div className="row" style={{ justifyContent: "space-between", marginBottom: 10 }}>
+        <h2 style={{ margin: 0 }}>Ingest · {ing.label} <span className="mono" style={{ color: "var(--muted)", fontWeight: 400 }}>{ing.stage === "done" ? "done" : ing.stage}</span></h2>
+        <span className="row">{ing.ttfa_ms != null && <span className="count" style={{ fontSize: 12 }}>First alert in {secs(ing.ttfa_ms)}</span>}
+          {ing.stage === "done" && <span className="count" style={{ fontSize: 12, background: "var(--ok)" }}>Total {secs(ing.total_ms ?? ing.elapsed_ms)}</span>}</span></div>
+      <div className="row" style={{ gap: 18, alignItems: "flex-start" }}>
+        <Bar label="sampled" value={sampled} max={Math.max(sampled, 1)} /><Bar label="kept after dedup" value={kept} max={Math.max(sampled, 1)} />
+        <Bar label="described" value={described} max={Math.max(kept, 1)} />
+        <div style={{ minWidth: 190, fontSize: 12.5 }} className="mono">queued {ing.queued ?? 0} · in flight {ing.in_flight ?? 0}<br />VLM p50 {ing.p50_vlm_ms ?? "—"} ms · p95 {ing.p95_vlm_ms ?? "—"} ms<br />dead-lettered {ing.dead_lettered ?? 0} · cached {ing.cache_hits ?? 0}</div>
+      </div>
+    </div>);
+}
+/** Completed ingest runs side by side — the streaming-vs-sequential comparison. */
+export function RunsTable({ runs }: { runs: any[] }) {
+  return (<div className="card" style={{ marginBottom: 16 }}><h2>Ingest runs</h2>
+    <table><thead><tr><th>Run</th><th>Mode</th><th>Time to first alert</th><th>Total time</th><th>VLM calls</th><th>Alerts</th></tr></thead>
+      <tbody>{runs.map((r, i) => <tr key={i}><td>{r.label}</td><td className="mono">{r.mode}{r.workers ? ` ×${r.workers}` : ""}</td><td className="t">{secs(r.ttfa_ms)}</td><td className="t">{secs(r.total_ms)}</td><td className="mono">{r.vlm_calls}</td><td className="mono">{r.alerts}</td></tr>)}</tbody></table></div>);
+}

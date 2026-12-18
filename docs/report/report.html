@@ -109,6 +109,7 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; }
 </div>
 
 <h2>5 · Scale</h2>
+<p><b>Streaming ingest.</b> The video path is a pipeline: decoder → bounded queue → N stateless VLM workers (cache by phash, 3 retries, dead-letter) → reorder buffer → one ordered consumer running the tracker and rules. On the sample clip with a simulated 800 ms model latency and 6 workers (3 runs each), <b>time to first alert fell from 2.5 s to 1.0 s and total time from 15.2 s to 2.8 s</b>, with identical alerts to replay (tested). The latency is simulated because the default describer is a mock; Redis Streams is the documented next backend and is not implemented.</p>
 <ul>
 <li><b>Per-event cost is bounded</b> — rule lookup depends on the matching bucket, not the total rule count; every documented query uses an index (<code>EXPLAIN</code> shown on the Briefing page).</li>
 <li><b>Model cost is the bottleneck, so it is gated twice</b>: pHash dedup before the describer (52.8% saved on the demo clip) and one escalation judgement per rule per frame.</li>
@@ -116,7 +117,7 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; }
 </ul>
 
 <h2>6 · Testing</h2>
-<p><b>108 automated tests, all offline (~20 s)</b>: <b>53 spec-driven</b> tests in groups mirroring the brief, plus a <b>55-case self-test battery</b> of inputs I invented to break the system.</p>
+<p><b>118 automated tests, all offline (~45 s)</b>: <b>53 spec-driven</b> tests in groups mirroring the brief, <b>10 streaming-ingest tests</b>, plus a <b>55-case self-test battery</b> of inputs I invented to break the system.</p>
 <table>
 <tr><th style="width:22%">Group</th><th>Behaviours checked</th></tr>
 <tr><td>A · Logging</td><td>Exact log string for the F150 (“Blue Ford F150 spotted at garage, 12:00.”); person log; empty frame yields no event.</td></tr>

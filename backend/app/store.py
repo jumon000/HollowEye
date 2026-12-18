@@ -54,6 +54,42 @@ class Store:
                  json.dumps(f.vlm_json), json.dumps(embed(f.description)), f.source))
             return int(cur.lastrowid)
 
+    def insert_frame_partial(self, f: Frame) -> int:
+        """Insert a frame WITHOUT its embedding (a side task fills it in) so the ordered consumer never waits on it."""
+        with self.lock:
+            cur = self.conn.execute(
+                "insert into frames(video_id,seq,ts,zone,lat,lon,alt_m,image_url,description,vlm_json,embedding,source) "
+                "values(?,?,?,?,?,?,?,?,?,?,null,?)",
+                (f.video_id, f.seq, utc(f.ts), f.zone, f.lat, f.lon, f.alt_m, f.image_url, f.description, json.dumps(f.vlm_json), f.source))
+            return int(cur.lastrowid)
+
+    def update_frame_media(self, frame_id: int, image_url: Optional[str] = None, embedding: Optional[list] = None) -> None:
+        with self.lock:
+            if image_url is not None:
+                self.conn.execute("update frames set image_url=? where frame_id=?", (image_url, frame_id))
+            if embedding is not None:
+                self.conn.execute("update frames set embedding=? where frame_id=?", (json.dumps(embedding), frame_id))
+
+    def upsert_job(self, job_id: str, video_id: str, status: str, mode: str, started: str, finished: Optional[str], metrics: dict) -> None:
+        with self.lock:
+            self.conn.execute("insert into ingest_jobs(job_id,video_id,status,mode,started_at,finished_at,metrics) values(?,?,?,?,?,?,?) "
+                              "on conflict(job_id) do update set status=excluded.status, finished_at=excluded.finished_at, metrics=excluded.metrics",
+                              (job_id, video_id, status, mode, started, finished, json.dumps(metrics)))
+
+    def insert_dead_letter(self, job_id: str, seq: int, jpg_path: str, error: str) -> None:
+        with self.lock:
+            self.conn.execute("insert into dead_letters(job_id,seq,jpg_path,error,created_at) values(?,?,?,?,?)",
+                              (job_id, seq, jpg_path, error[:500], datetime.now(timezone.utc).isoformat()))
+
+    def dead_letters(self, job_id: Optional[str] = None) -> list[dict]:
+        return self._rows("select * from dead_letters" + (" where job_id=?" if job_id else ""), (job_id,) if job_id else ())
+
+    def ingest_jobs(self) -> list[dict]:
+        rows = self._rows("select * from ingest_jobs order by started_at desc")
+        for r in rows:
+            r["metrics"] = json.loads(r["metrics"] or "{}")
+        return rows
+
     def insert_event(self, e: EventDraft) -> int:
         with self.lock:
             cur = self.conn.execute(
@@ -80,7 +116,7 @@ class Store:
 
     def clear(self) -> None:
         with self.lock:
-            for t in ("alerts", "events", "frames", "videos", "baseline", "rules"):
+            for t in ("alerts", "events", "frames", "videos", "baseline", "rules", "dead_letters", "ingest_jobs"):
                 self.conn.execute(f"delete from {t}")
             self.conn.commit()
 
@@ -143,7 +179,10 @@ class Store:
         if end: sql += " and ts<=?"; p.append(utc(end))
         scored = []
         for r in self._rows(sql, tuple(p)):
-            s = cosine(q, json.loads(r.pop("embedding")))
+            emb = r.pop("embedding")
+            if not emb:                       # frame inserted but its embedding side-task has not finished yet
+                continue
+            s = cosine(q, json.loads(emb))
             if s > 0.05:
                 scored.append({**r, "score": round(s, 3)})
         scored.sort(key=lambda r: -r["score"])

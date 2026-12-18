@@ -14,6 +14,10 @@ from app.config import settings
 from app.zones import ACTIONS, OBJECT_TYPES
 
 log = logging.getLogger("vlm")
+
+
+class VLMError(Exception):
+    """The describer failed after its retries (the streaming worker dead-letters the frame)."""
 CACHE = Path(".cache/vlm")
 PROMPT = ("You are the vision module of a drone security system watching a fixed property. Describe ONLY what is visible. "
           "Do not guess identities. Use the allowed vocabularies.\nReturn JSON: {\"description\": \"<one factual sentence, <= 25 words>\", "
@@ -55,7 +59,7 @@ class GeminiVLM:
                 last = e
                 time.sleep(2 ** attempt)
         log.warning("VLM failed after retries: %s", last)
-        return {"description": "", "objects": [], "scene": {"lighting": "night", "notable": None}}
+        raise VLMError(f"gemini failed after retries: {last}")
 
 
 class MockVLM:
@@ -92,3 +96,14 @@ def get_vlm():
 
 def image_key(img_bgr) -> str:
     return hashlib.sha1(img_bgr.tobytes()).hexdigest()
+
+
+class SlowVLM:
+    """Wraps a describer and adds latency, to show the streaming benefit on the bundled clip (a real VLM call takes 1-3 s)."""
+
+    def __init__(self, inner, latency_ms: int = 800) -> None:
+        self.inner, self.latency_ms, self.name = inner, latency_ms, f"{inner.name}+{latency_ms}ms"
+
+    def describe(self, img_bgr, key: str) -> dict:
+        time.sleep(self.latency_ms / 1000)
+        return self.inner.describe(img_bgr, key)

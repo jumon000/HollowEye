@@ -59,7 +59,7 @@ Speak naturally and change any wording — the lines are a base, not a contract.
 
 ### 10 · Scale and the video path — 40 s
 **Screen:** Briefing → "Under the hood" opened; then Live Analysis with the synthetic clip.
-> For scale: only 1.83 of the 8 rules are checked per event, because rules are indexed by hour, object and zone. Before the vision model, a perceptual hash drops duplicate frames — 52.8 percent of calls saved on this clip. This is the real video path: frames are sampled, de-duplicated, described, and flow through the same tracker and rules. I haven't load-tested it; the next step is one worker per property with Postgres and Redis.
+> For scale: only 1.83 of the 8 rules are checked per event, because rules are indexed by hour, object and zone. Before the vision model, a perceptual hash drops duplicate frames — 52.8 percent of calls saved on this clip. This is the real video path, and it streams: frames are sampled, de-duplicated, and described by parallel workers, then re-ordered into one tracker. On the sample clip with a simulated model delay, the first alert arrives in one second instead of two and a half, and the whole clip in 2.8 seconds instead of 15. I haven't load-tested it; the next step is one worker per property with Postgres and Redis.
 
 ### 11 · How I worked with AI — 55 s   *(process)*
 **Screen:** Spec file → PROCESS_LOG → terminal with 53 passing tests.

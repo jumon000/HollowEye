@@ -26,3 +26,6 @@ Tests were drafted with AI and every assertion reviewed by hand against the spec
 
 ## Self-test battery (55 inputs I chose to break it with)
 Found and fixed: (1) two vehicles in one description parsed as one; (2) `exiting` started a new visit instead of ending one (08:00 in, 08:30 out, 14:00 in counted 3 visits); (3) the gibberish rule `blorp florp zzz` compiled into "alert on any object anywhere"; (4) a rule for "moon base" silently became property-wide; (5) `?start=garbage` returned HTTP 500; (6) unknown `/api/...` paths returned the web page with 200. Also: the server could report "ready" while re-seeding.
+
+## Streaming ingest (from STREAMING_INGEST.md)
+Adapted the spec to this codebase (SQLite, sync VLM): decoder -> bounded queue -> N VLM workers (`asyncio.to_thread`) -> reorder buffer -> single consumer calling the unchanged `Pipeline.process_frame`; side tasks embed and update rows; `ingest_jobs` and `dead_letters` tables; `/api/ingest/*` returns a job id immediately and streams SSE. 10 new tests (no network, FakeVLM with random latency and injected failures). Measured, 800 ms simulated VLM latency, 6 workers: first alert 2.5 s -> 1.0 s, total 15.2 s -> 2.8 s. Not done: Redis backend (interface only), Gemini streaming verified live. Caught while testing: the frame payload lacked pipeline metrics, so the timeline read "undefined events" until fixed.

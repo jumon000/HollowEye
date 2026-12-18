@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
-import { Badge, FrameView, Page } from "../components/ui";
+import { Badge, FrameView, IngestStrip, Page, RunsTable } from "../components/ui";
 
 type Msg = any;
 export default function Live() {
@@ -14,35 +14,55 @@ export default function Live() {
   const [prog, setProg] = useState({ i: 0, total: 0 });
   const [marks, setMarks] = useState<{ at: number; sev: string }[]>([]);
   const [metrics, setMetrics] = useState<any>(null);
-  const [up, setUp] = useState<any>(null);
+  const [ing, setIng] = useState<any>(null);      // live ingest job: progress + status
+  const [runs, setRuns] = useState<any[]>([]);       // finished ingest runs, for the streaming-vs-sequential comparison
+  const [mode, setMode] = useState<"stream" | "sequential">("stream");
   const es = useRef<EventSource | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   useEffect(() => { api.videos().then(setVideos); return () => es.current?.close(); }, []);
   useEffect(() => { logRef.current?.scrollTo(0, logRef.current.scrollHeight); }, [logs]);
 
+  const onFrame = (d: Msg, total?: number) => {
+    const tot = total ?? Math.max(d.metrics?.kept ?? 0, d.i + 1);
+    setFrame(d.frame); setProg({ i: d.i + 1, total: tot }); if (d.metrics) setMetrics(d.metrics);
+    setLogs((l) => [...l, ...d.logs.map((t: string) => ({ t: d.time, text: t })), ...d.alerts.map((a: any) => ({ t: a.time, text: `ALERT ${a.message}`, sev: a.severity }))]);
+    if (d.alerts.length) { setAlerts((x) => [...d.alerts.filter((a: any) => !a.is_info), ...x].slice(0, 8)); setMarks((x) => [...x, ...d.alerts.map((a: any) => ({ at: (d.i + 1) / tot, sev: a.severity }))]); }
+  };
   const start = (v = vid, sp = speed) => {
     es.current?.close(); setLogs([]); setAlerts([]); setMarks([]); setFrame(null); setProg({ i: 0, total: 0 }); setRunning(true);
     const e = new EventSource(`/api/replay/stream?video_id=${v}&speed=${sp}`); es.current = e;
     e.onmessage = (m) => {
       const d: Msg = JSON.parse(m.data);
       if (d.type === "frame") {
-        setFrame(d.frame); setProg({ i: d.i + 1, total: d.total }); setMetrics(d.metrics);
-        setLogs((l) => [...l, ...d.logs.map((t: string) => ({ t: d.time, text: t })), ...d.alerts.map((a: any) => ({ t: a.time, text: `ALERT ${a.message}`, sev: a.severity }))]);
-        if (d.alerts.length) { setAlerts((x) => [...d.alerts.filter((a: any) => !a.is_info), ...x].slice(0, 8)); setMarks((x) => [...x, ...d.alerts.map((a: any) => ({ at: (d.i + 1) / d.total, sev: a.severity }))]); }
+        onFrame(d, d.total);
       } else if (d.type === "end") { setMetrics(d.metrics); setRunning(false); e.close(); }
     };
     e.onerror = () => { setRunning(false); e.close(); };
   };
   const stop = () => { es.current?.close(); setRunning(false); };
 
-  const upload = async (f: File) => {
-    const fd = new FormData(); fd.append("file", f); setUp({ stage: "uploading" });
-    const r = await fetch("/api/ingest/clip", { method: "POST", body: fd }); if (!r.ok) { setUp({ stage: "error", error: await r.text() }); return; }
-    const { job_id, video_id } = await r.json();
-    const e = new EventSource(`/api/ingest/${job_id}/stream`);
-    e.onmessage = (m) => { const d = JSON.parse(m.data); setUp(d); if (d.stage === "done" || d.stage === "error") { e.close(); api.videos().then(setVideos); setVid(video_id); } };
+  const follow = (job_id: string, video_id: string, label: string) => {
+    es.current?.close(); setLogs([]); setAlerts([]); setMarks([]); setFrame(null); setProg({ i: 0, total: 0 }); setRunning(false);
+    setIng({ stage: "running", label, mode: label.includes("sequential") ? "sequential" : "stream" });
+    const e = new EventSource(`/api/ingest/${job_id}/stream`); es.current = e;
+    e.onmessage = (m) => {
+      const d = JSON.parse(m.data);
+      if (d.type === "frame") onFrame(d);
+      else if (d.type === "progress") setIng((x: any) => ({ ...x, ...d }));
+      else if (d.type === "first_alert") setIng((x: any) => ({ ...x, ttfa_ms: d.ttfa_ms }));
+      else if (d.type === "done") { setIng((x: any) => ({ ...x, ...d, stage: "done" })); setRuns((r) => [{ label, ...d }, ...r].slice(0, 6)); e.close(); api.videos().then(setVideos); setVid(video_id); }
+      else if (d.type === "failed") { setIng((x: any) => ({ ...x, stage: "error", error: d.error })); e.close(); }
+    };
+    e.onerror = () => { e.close(); };
   };
-  const pct = up?.sampled ? Math.round(100 * ((up.described ?? 0) + (up.stage === "done" ? 0 : 0)) / Math.max(up.kept ?? up.sampled, 1)) : 0;
+  const startJob = async (url: string, init?: RequestInit, label = "") => {
+    setIng({ stage: "starting", label });
+    const r = await fetch(url, init);
+    if (!r.ok) { let t = await r.text(); try { t = JSON.parse(t).detail ?? t; } catch { /* keep text */ } setIng({ stage: "error", error: String(t) }); return; }
+    const j = await r.json(); follow(j.job_id, j.video_id, label || `${j.mode} clip`);
+  };
+  const upload = (f: File) => { const fd = new FormData(); fd.append("file", f); fd.append("mode", mode); startJob("/api/ingest/clip", { method: "POST", body: fd }, `${mode} · ${f.name}`); };
+  const sample = (m: "stream" | "sequential") => startJob(`/api/ingest/sample?mode=${m}&latency_ms=800&workers=6`, { method: "POST" }, `${m} · sample clip, 800 ms VLM`);
   const sevColor: Record<string, string> = { critical: "var(--critical)", high: "var(--high)", medium: "var(--medium)", low: "var(--low)" };
 
   return (
@@ -52,10 +72,12 @@ export default function Live() {
         <select value={speed} onChange={(e) => setSpeed(+e.target.value)}>{[1, 2, 4, 8].map((s) => <option key={s} value={s}>{s}× speed</option>)}</select>
         {running ? <button onClick={stop}>Stop</button> : <button onClick={() => start()}>Start replay</button>}
         <span style={{ flex: 1 }} />
-        <label className="btn ghost" style={{ cursor: "pointer" }}>Upload clip<input type="file" accept="video/mp4,video/*" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
-        {up && <div style={{ minWidth: 240 }}><div style={{ fontSize: 12 }}>{up.stage === "done" ? `done · ${up.kept}/${up.sampled} frames described · ${up.vlm_calls_saved_pct}% saved` : up.stage === "error" ? `error: ${up.error}` : `${up.stage}… sampled ${up.sampled ?? 0} · kept ${up.kept ?? 0} · alerts ${up.alerts ?? 0}`}</div>
-          <div className="progress"><i style={{ width: `${up.stage === "done" ? 100 : pct}%` }} /></div></div>}
+        <select value={mode} onChange={(e) => setMode(e.target.value as any)} title="how an uploaded clip is processed"><option value="stream">streaming (parallel VLM)</option><option value="sequential">sequential (baseline)</option></select>
+        <label className="btn ghost" style={{ cursor: "pointer" }}>Upload clip<input type="file" accept="video/mp4,video/quicktime,video/webm" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
+        <button className="ghost" onClick={() => sample("stream")}>Sample clip · streaming</button>
+        <button className="ghost" onClick={() => sample("sequential")}>Sample clip · sequential</button>
       </div>
+      {ing && <IngestStrip ing={ing} />}
       <div className="grid g12" style={{ marginBottom: 16 }}>
         <div className="card"><FrameView frame={frame} /></div>
         <div className="grid" style={{ gridTemplateRows: "auto 1fr" }}>
@@ -65,6 +87,7 @@ export default function Live() {
             <div className="r">{a.recommendation}</div></div>)}</div>
         </div>
       </div>
+      {runs.length > 0 && <RunsTable runs={runs} />}
       <div className="card">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}><h2 style={{ margin: 0 }}>Timeline</h2>
           <span className="mono" style={{ color: "var(--muted)" }}>frame {prog.i}/{prog.total}{metrics ? ` · ${metrics.events} events · ${metrics.alerts} alerts · ${metrics.avg_rules_checked}/${metrics.total_rules} rules/event` : ""}</span></div>

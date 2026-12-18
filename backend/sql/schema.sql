@@ -26,3 +26,8 @@ create table if not exists alerts (
 create index if not exists alerts_ts_idx on alerts (ts);
 create index if not exists alerts_sev_idx on alerts (severity, ts);
 create table if not exists baseline (zone text, hour int, object_type text, count int not null default 0, primary key (zone, hour, object_type));
+create table if not exists ingest_jobs (
+  job_id text primary key, video_id text, status text not null check (status in ('queued','running','done','failed')),
+  mode text, started_at text, finished_at text, metrics text not null default '{}');
+create table if not exists dead_letters (
+  id integer primary key autoincrement, job_id text, seq int, jpg_path text, error text, created_at text);
