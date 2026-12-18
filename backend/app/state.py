@@ -1,0 +1,45 @@
+"""Process-wide singletons (single worker prototype; see README for the multi-worker story)."""
+from __future__ import annotations
+import logging
+import tempfile
+from datetime import datetime
+
+from app.config import settings
+from app.ingest.clip_pipeline import ingest_clip
+from app.ingest.synth import render_clip
+from app.lifecycle import RuleManager
+from app.seed import seed, TITLES
+from app.store import Store
+from app.summary import summarize
+
+log = logging.getLogger("state")
+
+
+class State:
+    def __init__(self) -> None:
+        self.store = Store(settings.db_path)
+        self.metrics: dict = {}
+        self.ingest_stats: dict = {}
+        self.jobs: dict[str, dict] = {}
+        self.manager: RuleManager | None = None
+        self.ready = False
+
+    def boot(self) -> None:
+        self.metrics = seed(self.store)
+        self.manager = RuleManager(self.store)
+        self._synthetic_clip()
+        self.ready = True
+
+    def _synthetic_clip(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            clip = render_clip(f"{td}/patrol.mp4")
+            start = datetime.fromisoformat("2026-12-17T23:55:00").replace(tzinfo=settings.tz)
+            plan = [("main_gate", 12), ("driveway", 10), ("garage", 2), ("parking", 12)]
+            self.ingest_stats = ingest_clip(clip, "synthetic_patrol", plan, start, self.store, self.manager.active_rules(),
+                                            title="Synthetic aerial patrol clip", live=True)
+        vid = "synthetic_patrol"
+        self.store.set_summary(vid, summarize(TITLES.get(vid, "Synthetic aerial patrol clip"), self.store.query_frames(video_id=vid, limit=1000),
+                                              self.store.query_alerts(video_id=vid), self.store.object_counts(video_id=vid)))
+
+
+state = State()

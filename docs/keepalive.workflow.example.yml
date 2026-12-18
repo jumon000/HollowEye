@@ -1,0 +1,9 @@
+name: keep-alive
+on:
+  schedule: [{ cron: "0 6 */2 * *" }]   # every 2 days: stops the free Render service from sleeping for long
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 90 "${{ vars.API_URL }}/health"

@@ -1,0 +1,15 @@
+# Render blueprint. The React build (frontend/dist) is committed, so the build step only installs Python deps.
+services:
+  - type: web
+    name: hollow-eye
+    runtime: python
+    plan: free
+    rootDir: .
+    buildCommand: pip install -r requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: TZ_OFFSET_MIN
+        value: "330"

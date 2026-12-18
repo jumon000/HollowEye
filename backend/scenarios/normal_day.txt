@@ -1,0 +1,23 @@
+# A quiet day at the property (also builds the anomaly baseline). Format: local ISO time | zone | what the drone sees
+2026-12-17T07:00:00 | main_gate | guard walking at main gate
+2026-12-17T07:05:00 | driveway | guard walking along the driveway
+2026-12-17T07:10:00 | parking | guard walking near the parking
+2026-12-17T08:15:00 | driveway | white Toyota Camry car entering the driveway
+2026-12-17T08:20:00 | parking | white Toyota Camry car parked at the parking
+2026-12-17T09:30:00 | main_gate | delivery van arriving at main gate and a worker carrying a package
+2026-12-17T09:36:00 | main_gate | delivery van leaving main gate
+2026-12-17T10:00:00 | garage | blue Ford F150 truck entering the garage
+2026-12-17T10:08:00 | garage | blue Ford F150 truck parked at the garage
+2026-12-17T12:00:00 | garage | blue Ford F150 truck spotted at the garage
+2026-12-17T12:05:00 | garage | blue Ford F150 truck exiting the garage
+2026-12-17T13:30:00 | dock | worker standing at the dock
+2026-12-17T14:00:00 | garage | guard walking near the garage
+2026-12-17T15:30:00 | backyard | dog walking in the backyard
+2026-12-17T16:45:00 | parking | red sedan car parked at the parking
+2026-12-17T18:20:00 | main_gate | visitor walking at main gate
+2026-12-17T18:25:00 | driveway | visitor walking along the driveway
+2026-12-17T19:40:00 | driveway | white Toyota Camry car entering the driveway
+2026-12-17T21:30:00 | main_gate | guard standing at main gate
+2026-12-17T23:15:00 | backyard | cat walking in the backyard
+2026-12-18T03:05:00 | backyard | cat walking near the backyard
+2026-12-18T03:40:00 | backyard | cat walking in the backyard

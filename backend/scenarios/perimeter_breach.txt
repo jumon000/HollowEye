@@ -1,0 +1,8 @@
+# Emergency + dynamic inputs: climbing, a burst of people, a malformed line, an out-of-order timestamp.
+2026-12-18T02:00:00 | perimeter_north | person climbing the fence at the perimeter
+2026-12-18T02:01:00 | perimeter_north | person still climbing the fence
+2026-12-18T02:10:00 | main_gate | 5 people standing at main gate
+2026-12-18T02:11:00 | main_gate | 5 people standing at main gate
+this line is malformed and must be skipped
+2026-12-18T02:20:00 | warehouse | person carrying a box inside the warehouse
+2026-12-18T02:05:00 | perimeter_south | person running along the south perimeter
