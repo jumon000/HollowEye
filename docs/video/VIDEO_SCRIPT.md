@@ -63,7 +63,7 @@ Speak naturally and change any wording — the lines are a base, not a contract.
 
 ### 11 · How I worked with AI — 55 s   *(process)*
 **Screen:** Spec file → PROCESS_LOG → terminal with 53 passing tests.
-> Process. Before prompting, I broke the problem into phases: core logic on text frames first, then rules, storage, the agent, the interface, and last the real video path. I gave Claude Code that plan and had it write each piece, then I checked the output. Where I changed its direction: it matched vehicles within fifteen minutes, which could never count a truck returning hours later, so I split strong and weak identity. Its first agent used free-form SQL; I replaced it with typed tools. There are 106 tests, 53 from the brief and 53 of my own inputs written to break it: hostile strings, boundary times, gibberish rules. They found six real bugs, like a rule that said \u201calert on everything\u201d, and they all pass now.
+> Process. Before prompting, I broke the problem into phases: core logic on text frames first, then rules, storage, the agent, the interface, and last the real video path. I gave Claude Code that plan and had it write each piece, then I checked the output. Where I changed its direction: it matched vehicles within fifteen minutes, which could never count a truck returning hours later, so I split strong and weak identity. Its first agent used free-form SQL; I replaced it with typed tools. There are 108 tests, 53 from the brief and 55 of my own inputs written to break it: hostile strings, boundary times, gibberish rules. They found seven real findings, like a rule that said \u201calert on everything\u201d, and they all pass now.
 
 ### 12 · Limits and next steps — 25 s   *(process)*
 **Screen:** Report, "Known gaps" and "Next steps".

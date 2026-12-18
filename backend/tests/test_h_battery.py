@@ -41,7 +41,9 @@ QUESTIONS = [
     ("why was the 3:10 alert raised", ["white van"]),
     ("Why was the 07:00 alert raised?", ["No alert"]),
     ("give me a summary of the patrols", ["Night: gate loiterer"]),
-    ("how many alerts were critical?", ["1"]),
+    ("how many alerts were critical?", ["1 critical alert", "Person climbing"]),
+    ("how many alerts are there in total?", ["15 alerts"]),
+    ("how many people did you see?", ["distinct person"]),
 ]
 
 

@@ -70,6 +70,25 @@ def answer(message: str, tools: Tools, history: list | None = None) -> dict:
             if e["object_type"] not in seen:
                 seen.add(e["object_type"]); firsts.append(e)
         return done(f"Objects tracked: {txt}.", _frames(firsts))
+    # --- how many alerts (optionally of one severity)
+    if re.search(r"how many (alerts?|alarms?|warnings?)|number of alerts?|count (the )?alerts?", q):
+        used.append("query_alerts")
+        sev = next((x for x in ("critical", "high", "medium", "low") if x in q), None)
+        al = [a for a in tools.query_alerts(severity=sev, limit=1000) if not a["is_info"]]
+        if not al:
+            return done(f"Not found: no {sev + ' ' if sev else ''}alerts.")
+        return done(f"{len(al)} {sev + ' ' if sev else ''}alert{'s' if len(al) != 1 else ''}: " + "; ".join(f"{a['message']} [{a['severity']}]" for a in al[:6]) + (" ..." if len(al) > 6 else ""), _frames(al))
+    # --- how many people / vehicles / animals were there
+    mo = re.search(r"how many (people|persons?|vehicles?|cars?|trucks?|animals?|objects?)\b(?! times)", q)
+    if mo:
+        used.append("object_counts")
+        word = mo.group(1)
+        kind = "person" if word.startswith(("people", "person")) else "vehicle" if word.startswith(("vehicle", "car", "truck")) else "animal" if word.startswith("animal") else None
+        rows = [r for r in tools.object_counts() if not kind or r["object_type"] == kind]
+        n = sum(r["tracks"] for r in rows)
+        if not n:
+            return done(f"Not found: no {kind or 'object'} tracks.")
+        return done(f"{n} distinct {kind or 'object'}{'s' if n != 1 else ''} tracked across all patrols (a track is one individual followed over time).")
     # --- how many times did the <colour> <vehicle> come in
     if re.search(r"how many times|how often", q):
         used += ["query_events"]

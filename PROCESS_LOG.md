@@ -24,5 +24,5 @@ How HollowEye was built with AI assistance (Claude Code), what was kept, and wha
 ## What was AI-written vs hand-checked
 Tests were drafted with AI and every assertion reviewed by hand against the spec's expected strings (for example `Blue Ford F150 spotted at garage, 12:00.` and `Person at main gate at night, 00:01.`).
 
-## Self-test battery (53 inputs I chose to break it with)
+## Self-test battery (55 inputs I chose to break it with)
 Found and fixed: (1) two vehicles in one description parsed as one; (2) `exiting` started a new visit instead of ending one (08:00 in, 08:30 out, 14:00 in counted 3 visits); (3) the gibberish rule `blorp florp zzz` compiled into "alert on any object anywhere"; (4) a rule for "moon base" silently became property-wide; (5) `?start=garbage` returned HTTP 500; (6) unknown `/api/...` paths returned the web page with 200. Also: the server could report "ready" while re-seeding.

@@ -81,7 +81,7 @@ HollowEye/
 │   ├── rules/default_rules.yaml      8 shipped rules
 │   ├── scenarios/                    4 text-simulated patrols
 │   ├── sql/                          schema (SQLite) + schema_postgres
-│   └── tests/                        106 tests, run offline
+│   └── tests/                        108 tests, run offline
 ├── frontend/src/{pages,components,lib}   7 pages, navy / cream / grey theme
 └── render.yaml · PROCESS_LOG.md · docs/keepalive.workflow.example.yml  (cron ping to keep a free Render service awake)
 ```
@@ -115,7 +115,7 @@ No API key needed. Set `GOOGLE_API_KEY`, `VLM_MODEL`, `LLM_MODEL` (see `backend/
 
 ## 4 · Testing
 
-**106 automated tests, all offline, ~20 s** (`cd backend && pytest`): **53 spec-driven** (groups A–G, mirroring the brief) + a **53-case self-test battery** of inputs I chose to break it with (`tests/test_h_battery.py`).
+**108 automated tests, all offline, ~20 s** (`cd backend && pytest`): **53 spec-driven** (groups A–G, mirroring the brief) + a **55-case self-test battery** of inputs I chose to break it with (`tests/test_h_battery.py`).
 
 | Group | Covers |
 |---|---|
@@ -126,13 +126,13 @@ No API key needed. Set `GOOGLE_API_KEY`, `VLM_MODEL`, `LLM_MODEL` (see `backend/
 | E · Emergencies | climbing → critical, **burst of 5 people ≠ flood**, malformed lines skipped, bad VLM JSON skipped, out-of-order timestamps, pipeline survives a bad frame |
 | F · Query + agent | truck events in time order, time-range filter, `EXPLAIN` index use, semantic search, the six brief questions with frame references, "not found" over guessing, replay == stored alerts |
 | G · Ingest | telemetry crossing midnight, dedup + clip pipeline, VLM JSON shape, embedding ranking |
-| **H · Self-test battery (53)** | see below |
+| **H · Self-test battery (55)** | see below |
 
-### Self-testing: 53 inputs I invented to break it
+### Self-testing: 55 inputs I invented to break it
 
 | Area | Inputs (examples) |
 |---|---|
-| **17 question phrasings** | `SHOW ALL TRUCK EVENTS` · `show me every pickup` · `any people at the main gate?` · `how often did the grey Honda Civic come?` · `why was the 3:10 alert raised` · `Why was the 07:00 alert raised?` (→ "No alert") · `how many alerts were critical?` |
+| **19 question phrasings** | `SHOW ALL TRUCK EVENTS` · `show me every pickup` · `any people at the main gate?` · `how often did the grey Honda Civic come?` · `why was the 3:10 alert raised` · `Why was the 07:00 alert raised?` (→ "No alert") · `how many alerts were critical?` |
 | **6 hostile inputs** | empty · blank · 6,000 characters · `'; DROP TABLE events; --` · emoji · `<script>` → never crashes, **data intact** |
 | **1 nonsense query** | `show all unicorn events` → "not found", not a guess |
 | **7 night-boundary times** | 21:59 ✗ · 22:00 ✓ · 23:59 ✓ · 00:00 ✓ · 04:59 ✓ · 05:00 ✗ · 12:00 ✗ |
@@ -140,13 +140,14 @@ No API key needed. Set `GOOGLE_API_KEY`, `VLM_MODEL`, `LLM_MODEL` (see `backend/
 | **6 rule-compiler inputs** | plain English → rule · gibberish `blorp florp zzz` · `on the moon base` · empty text · activate an invalid spec · disable a rule that doesn't exist |
 | **8 API abuse cases** | `limit=-5` · `limit=99999999` · `limit=abc` · `start=garbage` · unknown zone / colour / severity · unknown `/api/…` route · uploading a `.txt` as a video |
 
-**What the battery found (6 real bugs, all fixed, now regression tests):**
+**What the battery found (7 real findings, all fixed, now regression tests):**
 1. A description with **two vehicles** (`a blue Ford F150 and a red Toyota Camry`) produced one object: the parser only split on known nouns, not makes/models or colours.
 2. A truck that **entered at 08:00, exited at 08:30 and returned at 14:00** counted 3 visits: *exiting* started a new visit instead of ending one.
 3. The **gibberish rule** `blorp florp zzz` compiled into "alert on any object, anywhere", which would have alerted constantly. It is now refused with an explanation.
 4. A rule for **an unknown place** (`moon base`) silently became a rule for the whole property. It is now rejected with the list of known zones.
 5. `?start=garbage` returned **HTTP 500**; it now returns 400.
 6. An unknown `/api/...` path returned the **web page with 200**; it is now 404. (Also found while running the suite: the server could report "ready" while it was still re-seeding.)
+7. **Found by re-running my inputs against the live site:** `how many alerts were critical?` fell through to a vague "closest frames" answer, and my local test had passed only because the digit `1` appears in any frame id. The agent now counts alerts (by severity) and objects, and the test asserts the real answer. Note: the host's edge filter returns 403 for the SQL-injection string before it reaches the app; locally the app handles it.
 
 **Bugs earlier tests and screenshots caught** (full list in [`PROCESS_LOG.md`](PROCESS_LOG.md)): YAML turning `on:` into `True`; a midnight reset that wiped dwell time; "delivery" parsed as a person; track ids colliding across videos; summaries counting other videos' objects; five identical alerts cluttering the dashboard.
 

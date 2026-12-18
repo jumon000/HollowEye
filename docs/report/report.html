@@ -60,7 +60,7 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; }
   </g>
   <g stroke="#0b1f3a" stroke-width="1.6" fill="none" marker-end="url(#a)">
     <path d="M140 43 L150 43 L150 112 L165 120"/><path d="M140 123 L165 123"/><path d="M295 123 L320 123"/><path d="M450 118 L475 90"/><path d="M605 83 L630 83"/>
-    <path d="M695 106 L695 140"/><path d="M630 163 L605 163"/><path d="M760 83 L790 83"/><path d="M695 186 L695 230"/><path d="M790 256 L760 256"/><path d="M320 256 L290 256"/>
+    <path d="M695 108 L695 140"/><path d="M630 163 L605 163"/><path d="M760 83 L790 83"/><path d="M695 186 L695 230"/><path d="M790 256 L760 256"/><path d="M320 256 L290 256"/>
   </g>
 </svg>
 <p><b>Data flow.</b> Each frame arrives with telemetry. Perceptually-identical frames are dropped before any model call; the rest are described, and the description becomes typed events. The tracker assigns each event to a long-lived track; the rule engine checks only rules that could apply to this (hour, object, zone); borderline cases go through statistical anomaly scoring and one LLM-style judgement per rule per frame. Everything lands in one store the dashboard and the chat agent read through typed queries.</p>
@@ -116,7 +116,7 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; }
 </ul>
 
 <h2>6 · Testing</h2>
-<p><b>106 automated tests, all offline (~20 s)</b>: <b>53 spec-driven</b> tests in groups mirroring the brief, plus a <b>53-case self-test battery</b> of inputs I invented to break the system.</p>
+<p><b>108 automated tests, all offline (~20 s)</b>: <b>53 spec-driven</b> tests in groups mirroring the brief, plus a <b>55-case self-test battery</b> of inputs I invented to break the system.</p>
 <table>
 <tr><th style="width:22%">Group</th><th>Behaviours checked</th></tr>
 <tr><td>A · Logging</td><td>Exact log string for the F150 (“Blue Ford F150 spotted at garage, 12:00.”); person log; empty frame yields no event.</td></tr>
@@ -126,12 +126,12 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; }
 <tr><td>E · Dynamic + emergency</td><td>Climbing → CRITICAL; a <b>burst of 5 people</b> → 5 alerts, not a flood; malformed lines skipped; bad VLM JSON skipped; out-of-order timestamps sorted; the pipeline survives a bad frame.</td></tr>
 <tr><td>F · Query + agent</td><td>“Show all truck events” in time order; time-range filter; index use via <code>EXPLAIN</code>; semantic search; the six brief-style questions answered with frame references; “not found” instead of guessing; replay stream equals stored alerts.</td></tr>
 <tr><td>G · Ingest</td><td>Deterministic telemetry crossing midnight; dedup + clip pipeline; VLM JSON shape; embedding ranking.</td></tr>
-<tr><td><b>H · Self-test battery (53)</b></td><td>See the next table.</td></tr>
+<tr><td><b>H · Self-test battery (55)</b></td><td>See the next table.</td></tr>
 </table>
 <h3>Self-test battery — inputs I chose to break it with</h3>
 <table>
 <tr><th style="width:24%">Area</th><th>Inputs</th></tr>
-<tr><td>17 question phrasings</td><td><code>SHOW ALL TRUCK EVENTS</code> · <code>show me every pickup</code> · <code>any people at the main gate?</code> · <code>how often did the grey Honda Civic come?</code> · <code>why was the 3:10 alert raised</code> · <code>Why was the 07:00 alert raised?</code> (→ “No alert”) · <code>how many alerts were critical?</code></td></tr>
+<tr><td>19 question phrasings</td><td><code>SHOW ALL TRUCK EVENTS</code> · <code>show me every pickup</code> · <code>any people at the main gate?</code> · <code>how often did the grey Honda Civic come?</code> · <code>why was the 3:10 alert raised</code> · <code>Why was the 07:00 alert raised?</code> (→ “No alert”) · <code>how many alerts were critical?</code></td></tr>
 <tr><td>6 hostile inputs</td><td>empty · blank · 6,000 characters · <code>'; DROP TABLE events; --</code> · emoji · <code>&lt;script&gt;</code> → never crashes, data intact afterwards</td></tr>
 <tr><td>1 nonsense query</td><td><code>show all unicorn events</code> → “not found”, not a guess</td></tr>
 <tr><td>7 night-boundary times</td><td>21:59 ✗ · 22:00 ✓ · 23:59 ✓ · 00:00 ✓ · 04:59 ✓ · 05:00 ✗ · 12:00 ✗</td></tr>
@@ -139,7 +139,7 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; }
 <tr><td>6 rule-compiler inputs</td><td>plain English → rule · gibberish · “on the moon base” · empty text · activating an invalid spec · disabling a rule that does not exist</td></tr>
 <tr><td>8 API abuse cases</td><td><code>limit=-5</code> · <code>limit=99999999</code> · <code>limit=abc</code> · <code>start=garbage</code> · unknown zone / colour / severity · unknown <code>/api/…</code> route · a <code>.txt</code> uploaded as a video</td></tr>
 </table>
-<h3>What testing found — 6 real bugs from the battery, all fixed</h3>
+<h3>What testing found — 7 findings from the battery, all fixed</h3>
 <ol>
 <li><b>Two vehicles in one description</b> (“a blue Ford F150 and a red Toyota Camry”) produced one object: the parser only split clauses on known nouns, not on makes/models or colours.</li>
 <li><b>Visits:</b> a truck that entered at 08:00, exited at 08:30 and returned at 14:00 counted 3 visits — <i>exiting</i> started a new visit instead of ending one.</li>
@@ -147,6 +147,7 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; }
 <li><b>Rule for an unknown place</b> (“moon base”) silently became a property-wide rule. Now rejected with the list of known zones.</li>
 <li><code>?start=garbage</code> returned <b>HTTP 500</b>; now 400.</li>
 <li>An unknown <code>/api/…</code> path returned the web page with 200; now 404. (The suite also exposed that the server could report “ready” while re-seeding.)</li>
+<li><b>Found by re-running my inputs on the live site:</b> “how many alerts were critical?” gave a vague “closest frames” answer, and my local test had only passed because the digit “1” appears in any frame id. The agent now counts alerts by severity and objects, and the test asserts the real answer. (The host’s edge filter also returns 403 for the SQL-injection string before it reaches the app.)</li>
 </ol>
 <h3>Earlier bugs the tests and screenshots caught</h3>
 <ol>
