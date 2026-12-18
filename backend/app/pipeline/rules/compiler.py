@@ -54,7 +54,17 @@ def _heuristic(text: str) -> dict:
             "message": "{object_h} at {zone_h} (custom rule), {time}.", "recommendation": "Review the live feed and decide whether to dispatch a guard.", "requires": []}
     interp = (f"Alert ({sev}) when {'any object' if otype == '*' else 'a ' + otype} is at {zlabel}"
               + (f" and {', '.join(notes)}" if notes else "") + ". Cooldown 15 min per track.")
-    return {"spec": spec, "interpretation": interp, "source": "heuristic"}
+    problems: list[str] = []
+    recognised = otype != "*" or zones or active or any(w["field"] != "dwell_seconds" or w["value"] for w in when)
+    if not recognised:
+        problems.append("I could not find an object (person, vehicle…), a place, a time or a condition in that sentence — try e.g. 'alert if a person is at the main gate at night'.")
+    known = {t for z in ZONES for t in zone_h(z).split()} | {"property", "premises", "site", "home", "house", "night", "day", "time", "all", "any", "area", "zone", "zones", "end", "least", "once", "evening", "morning", "midnight", "dark", "same", "way", "moment", "least"}
+    for ph in re.findall(r"\b(?:in|at|on|near|inside|around|by)\s+(?:the\s+)?([a-z]+(?:\s+[a-z]+)?)", t):
+        words = [w for w in ph.split() if w not in ("at", "in", "on", "the", "a", "an", "and", "or", "if", "when", "for", "after", "before", "between", "during", "than", "more", "less")]
+        if words and not (set(words) & known) and not re.match(r"\d", ph) and not any(re.search(rf"\b{w}s?\b", " ".join(sum(OBJ_WORDS.values(), []))) for w in words):
+            problems.append(f"Unknown place '{ph.strip()}'. Known zones: {', '.join(zone_h(z) for z in ZONES)}.")
+            break
+    return {"spec": spec, "interpretation": interp, "source": "heuristic", "problems": problems}
 
 
 def compile_rule(text: str) -> dict:

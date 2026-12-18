@@ -79,7 +79,7 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; }
 <tr><td>Chat agent = typed tools</td><td>A deterministic intent router over parameterised queries (time range, object, zone, colour, frame, alert reasoning). It cannot invent rows and answers “not found” when the index has nothing. I did not use LangGraph; a model-driven agent over the same tools is the natural next step.</td></tr>
 <tr><td>Describer = mock by default</td><td>The Gemini describer, rule compiler and escalation are implemented behind an API key, with a heuristic fallback for each. <b>The deployed demo runs the fallbacks</b> — I have not verified the Gemini paths live.</td></tr>
 </table>
-<p><b>Assumptions.</b> One property, nine named zones (three restricted); “night” is 20:00–06:00 local; dataset is four hand-written patrol scenarios plus one synthetic aerial clip, because no licensed drone footage was available. Local time zone is a configuration value.</p>
+<p><b>Assumptions.</b> One property, nine named zones (three restricted); “night” is 22:00–05:00 local (configurable); dataset is four hand-written patrol scenarios plus one synthetic aerial clip, because no licensed drone footage was available. Local time zone is a configuration value.</p>
 
 <h2 class="pb">4 · Results</h2>
 <div class="kpis">
@@ -116,7 +116,7 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; }
 </ul>
 
 <h2>6 · Testing</h2>
-<p><b>53 automated tests, all offline (~7–16 s)</b>, in groups mirroring the brief: logging, memory, rules, rule lifecycle, dynamic/emergency inputs, query + agent + API, ingest.</p>
+<p><b>106 automated tests, all offline (~20 s)</b>: <b>53 spec-driven</b> tests in groups mirroring the brief, plus a <b>53-case self-test battery</b> of inputs I invented to break the system.</p>
 <table>
 <tr><th style="width:22%">Group</th><th>Behaviours checked</th></tr>
 <tr><td>A · Logging</td><td>Exact log string for the F150 (“Blue Ford F150 spotted at garage, 12:00.”); person log; empty frame yields no event.</td></tr>
@@ -126,8 +126,29 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; }
 <tr><td>E · Dynamic + emergency</td><td>Climbing → CRITICAL; a <b>burst of 5 people</b> → 5 alerts, not a flood; malformed lines skipped; bad VLM JSON skipped; out-of-order timestamps sorted; the pipeline survives a bad frame.</td></tr>
 <tr><td>F · Query + agent</td><td>“Show all truck events” in time order; time-range filter; index use via <code>EXPLAIN</code>; semantic search; the six brief-style questions answered with frame references; “not found” instead of guessing; replay stream equals stored alerts.</td></tr>
 <tr><td>G · Ingest</td><td>Deterministic telemetry crossing midnight; dedup + clip pipeline; VLM JSON shape; embedding ranking.</td></tr>
+<tr><td><b>H · Self-test battery (53)</b></td><td>See the next table.</td></tr>
 </table>
-<h3>Bugs the tests and screenshots caught</h3>
+<h3>Self-test battery — inputs I chose to break it with</h3>
+<table>
+<tr><th style="width:24%">Area</th><th>Inputs</th></tr>
+<tr><td>17 question phrasings</td><td><code>SHOW ALL TRUCK EVENTS</code> · <code>show me every pickup</code> · <code>any people at the main gate?</code> · <code>how often did the grey Honda Civic come?</code> · <code>why was the 3:10 alert raised</code> · <code>Why was the 07:00 alert raised?</code> (→ “No alert”) · <code>how many alerts were critical?</code></td></tr>
+<tr><td>6 hostile inputs</td><td>empty · blank · 6,000 characters · <code>'; DROP TABLE events; --</code> · emoji · <code>&lt;script&gt;</code> → never crashes, data intact afterwards</td></tr>
+<tr><td>1 nonsense query</td><td><code>show all unicorn events</code> → “not found”, not a guess</td></tr>
+<tr><td>7 night-boundary times</td><td>21:59 ✗ · 22:00 ✓ · 23:59 ✓ · 00:00 ✓ · 04:59 ✓ · 05:00 ✗ · 12:00 ✗</td></tr>
+<tr><td>8 dynamic inputs</td><td>two vehicles in one frame · “three people” · <code>BLUE FORD F150 PARKED</code> with CRLF and padding · unknown zone · bad timestamp · empty scene · same frame ×4 (one alert) · truck leaves and returns 6 h later (2 visits)</td></tr>
+<tr><td>6 rule-compiler inputs</td><td>plain English → rule · gibberish · “on the moon base” · empty text · activating an invalid spec · disabling a rule that does not exist</td></tr>
+<tr><td>8 API abuse cases</td><td><code>limit=-5</code> · <code>limit=99999999</code> · <code>limit=abc</code> · <code>start=garbage</code> · unknown zone / colour / severity · unknown <code>/api/…</code> route · a <code>.txt</code> uploaded as a video</td></tr>
+</table>
+<h3>What testing found — 6 real bugs from the battery, all fixed</h3>
+<ol>
+<li><b>Two vehicles in one description</b> (“a blue Ford F150 and a red Toyota Camry”) produced one object: the parser only split clauses on known nouns, not on makes/models or colours.</li>
+<li><b>Visits:</b> a truck that entered at 08:00, exited at 08:30 and returned at 14:00 counted 3 visits — <i>exiting</i> started a new visit instead of ending one.</li>
+<li><b>Gibberish rule</b> (“blorp florp zzz”) compiled into “alert on any object, anywhere” — it would have alerted constantly. Now refused with an explanation.</li>
+<li><b>Rule for an unknown place</b> (“moon base”) silently became a property-wide rule. Now rejected with the list of known zones.</li>
+<li><code>?start=garbage</code> returned <b>HTTP 500</b>; now 400.</li>
+<li>An unknown <code>/api/…</code> path returned the web page with 200; now 404. (The suite also exposed that the server could report “ready” while re-seeding.)</li>
+</ol>
+<h3>Earlier bugs the tests and screenshots caught</h3>
 <ol>
 <li>YAML 1.1 parsed a bare <code>on:</code> as boolean <code>True</code>, silently dropping rule conditions.</li>
 <li>A midnight reset also reset dwell time, so the 00:04 loitering alert vanished.</li>
@@ -136,7 +157,7 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; }
 <li>Per-video summaries counted objects from every video.</li>
 <li>Seeing five identical “Person at main gate” alerts on the dashboard led to grouping them by frame.</li>
 </ol>
-<div class="note"><b>Known gaps.</b> Escalation reached <b>15.4%</b> of events on my stress scenarios, above my own 10% target (0% on the normal day). The Gemini paths and the Render deployment’s cold-start behaviour are the least-tested parts; the Render service was checked by hand (health, UI, chat, replay stream), not by an automated suite.</div>
+<div class="note"><b>Known gaps.</b> Escalation reached <b>15.4%</b> of events on my stress scenarios, above my own 10% target (0% on the normal day). The Gemini paths are not verified live. The Render deployment was checked by hand (health, UI, chat, replay stream), not by an automated suite. No load test.</div>
 
 <h2>7 · How I used AI tools</h2>
 <p>[Rewrite this section in your own words before submitting — the facts below are what the build log shows.]</p>

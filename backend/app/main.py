@@ -4,7 +4,8 @@ import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -20,11 +21,17 @@ DIST = ROOT.parent / "frontend" / "dist"
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    state.ready = False
     threading.Thread(target=state.boot, daemon=True).start()     # /api/health answers while the demo data loads
     yield
 
 
 app = FastAPI(title="HollowEye", version="1.0.0", lifespan=lifespan)
+
+
+@app.exception_handler(ValueError)
+async def bad_input(_: Request, exc: ValueError):
+    return JSONResponse({"detail": f"invalid input: {exc}"}, status_code=400)
 app.add_middleware(CORSMiddleware, allow_origins=settings.allowed_origins.split(","), allow_methods=["*"], allow_headers=["*"])
 app.include_router(router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
@@ -40,5 +47,7 @@ if DIST.exists():
 
     @app.get("/{path:path}")
     def spa(path: str):
+        if path.startswith("api/") or path == "api":
+            raise HTTPException(404, "unknown API route")
         f = DIST / path
         return FileResponse(f if path and f.is_file() else DIST / "index.html")

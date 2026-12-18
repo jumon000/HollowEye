@@ -25,6 +25,7 @@ class State:
         self.ready = False
 
     def boot(self) -> None:
+        self.ready = False                      # a restart re-seeds: never report ready while the data is being rebuilt
         self.metrics = seed(self.store)
         self.manager = RuleManager(self.store)
         self._synthetic_clip()

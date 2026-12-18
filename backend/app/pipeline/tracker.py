@@ -109,7 +109,7 @@ class Tracker:
         t = best
         gap = (ev.ts - t.last_seen).total_seconds()
         new_day = local(ev.ts).date() != local(t.last_visit_start or t.last_seen).date()
-        new_visit = gap > settings.visit_gap_s
+        new_visit = gap > settings.visit_gap_s and not (ev.action == "exiting" and t.action not in (None, "exiting"))   # leaving ends a visit; it never starts one
         if new_day:                              # visits_today resets at property-local midnight ...
             t.visits_today, t.last_visit_start = 1, ev.ts
         elif new_visit:

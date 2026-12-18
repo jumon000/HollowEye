@@ -30,6 +30,8 @@ class RuleManager:
     def compile(self, text: str) -> dict:
         out = compiler.compile_rule(text)
         out["validation"] = validator.validate(out["spec"], self.active_rules())
+        if out.get("problems"):                           # the keyword compiler did not understand the sentence: refuse, do not guess
+            out["validation"] = {**out["validation"], "valid": False, "errors": list(out["validation"].get("errors", [])) + out["problems"]}
         return out
 
     def validate(self, spec: dict) -> dict:

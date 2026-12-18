@@ -40,6 +40,8 @@ ACTION_WORDS = [
     ("standing", "standing"), ("stands", "standing"), ("loitering", "standing"), ("waiting", "standing"),
     ("walking", "moving"), ("moving", "moving"), ("driving", "moving"), ("passing", "moving"), ("walks", "moving"),
 ]
+_VEH_WORDS = sorted(set(list(MAKES) + list(MODELS)), key=len, reverse=True)
+_veh_re = re.compile(r"\b(" + "|".join(re.escape(w) for w in _VEH_WORDS) + r")\b", re.I)
 _noun_re = re.compile(r"\b(" + "|".join(sorted(map(re.escape, NOUNS), key=len, reverse=True)) + r")\b", re.I)
 
 
@@ -53,14 +55,17 @@ def parse_description(text: str) -> dict:
     scene = {"lighting": "night" if re.search(r"\bnight|dark|midnight\b", low) else "day", "notable": None}
     objects: list[dict] = []
     # split compound sentences into object clauses
-    clauses = [c for c in re.split(r";|,| and (?=(?:a |an |the |\d+ |two |three |four |five |six )?(?:" +
-                                  "|".join(NOUNS) + r")\b)", low) if c and c.strip()]
+    clauses = [c for c in re.split(r";|,| and (?=(?:a |an |the |\d+ |two |three |four |five |six )?(?:(?:" + "|".join(COLORS) + r") )?(?:" +
+                                  "|".join(list(NOUNS) + _VEH_WORDS) + r")\b)", low) if c and c.strip()]
     for cl in clauses:
         m = _noun_re.search(cl)
-        if not m:
+        if m:
+            noun = m.group(1).lower()
+            otype, subtype = NOUNS[noun]
+        elif _veh_re.search(cl):                     # "a red Toyota Camry" has a make/model but no noun
+            noun, otype, subtype = _veh_re.search(cl).group(1).lower(), "vehicle", None
+        else:
             continue
-        noun = m.group(1).lower()
-        otype, subtype = NOUNS[noun]
         color = next((_norm_color(c) for c in COLORS if re.search(rf"\b{c}\b", cl)), None)
         make = next((v for k, v in MAKES.items() if re.search(rf"\b{re.escape(k)}\b", cl)), None)
         model = next((v for k, v in MODELS.items() if re.search(rf"(?<![a-z0-9]){re.escape(k)}(?![a-z0-9])", cl)), None)
