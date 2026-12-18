@@ -1,14 +1,15 @@
 import asyncio, sys
 from playwright.async_api import async_playwright
 
-OUT = "docs/screenshots"
+import os
+OUT = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "screenshots")
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={"width": 1440, "height": 900})
         await pg.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='.side{position:static!important;height:auto!important}';document.head.appendChild(st)})")
-        base = "http://localhost:8000"
-        await pg.goto(base); await pg.wait_for_selector("text=Frames indexed"); await pg.wait_for_timeout(900)
+        base = "http://127.0.0.1:8000"
+        await pg.goto(base); await pg.wait_for_selector("text=How this meets the brief"); await pg.wait_for_timeout(900)
         await pg.screenshot(path=f"{OUT}/01-overview.png", full_page=True)
         # live replay
         await pg.goto(base + "/live"); await pg.wait_for_selector("select")
@@ -20,6 +21,8 @@ async def main():
         await pg.click("text=Start replay"); await pg.wait_for_timeout(4200)
         await pg.screenshot(path=f"{OUT}/03-live-video-frames.png", full_page=True)
         # alerts
+        await pg.goto(base + "/logs"); await pg.wait_for_selector("text=Blue Ford F150 spotted at garage, 12:00."); await pg.wait_for_timeout(500)
+        await pg.screenshot(path=f"{OUT}/04a-logs.png", full_page=True)
         await pg.goto(base + "/alerts"); await pg.wait_for_selector("text=Person loitering at main gate, 00:04.")
         await pg.click("text=Person loitering at main gate, 00:04."); await pg.wait_for_timeout(700)
         await pg.screenshot(path=f"{OUT}/04-alerts.png", full_page=True)

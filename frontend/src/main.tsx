@@ -9,8 +9,9 @@ import Alerts from "./pages/Alerts";
 import Search from "./pages/Search";
 import Rules from "./pages/Rules";
 import Chat from "./pages/Chat";
+import Logs from "./pages/Logs";
 
-const nav: [string, string][] = [["/", "Overview"], ["/live", "Live Replay"], ["/alerts", "Alerts"], ["/search", "Search"], ["/rules", "Rules"], ["/chat", "Chat"]];
+const nav: [string, string][] = [["/", "Briefing"], ["/live", "Live Analysis"], ["/logs", "Logs"], ["/alerts", "Alerts"], ["/search", "Indexed Frames"], ["/chat", "Ask the Agent"], ["/rules", "Rules"]];
 
 function Shell() {
   const [ready, setReady] = useState(false);
@@ -28,10 +29,11 @@ function Shell() {
           <div>HollowEye<small>drone security analyst</small></div>
         </div>
         <nav className="nav">{nav.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>)}</nav>
-        <div className="foot">Telemetry + vision → events → memory → rules → alerts</div>
+        <div className="foot">Telemetry + video → events → memory → rules → alerts</div>
       </aside>
       <main className="main">
-        <Routes><Route path="/" element={<Overview />} /><Route path="/live" element={<Live />} /><Route path="/alerts" element={<Alerts />} />
+        <Routes><Route path="/" element={<Overview />} /><Route path="/live" element={<Live />} />
+          <Route path="/logs" element={<Logs />} /><Route path="/alerts" element={<Alerts />} />
           <Route path="/search" element={<Search />} /><Route path="/rules" element={<Rules />} /><Route path="/chat" element={<Chat />} /></Routes>
       </main>
     </div>);

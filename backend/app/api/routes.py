@@ -69,6 +69,21 @@ def alerts(severity: str | None = None, start: str | None = None, end: str | Non
     return [_loc(r) for r in rows if include_info or not r["is_info"]]
 
 
+@router.get("/logs")
+def logs(video_id: str | None = None, object_type: str | None = None, zone: str | None = None, limit: int = 500):
+    """Human log lines ('Blue Ford F150 spotted at garage, 12:00.') for every event, oldest first."""
+    from app.pipeline.formatter import object_h
+    rows = _store().query_events(object_type, None, zone, None, None, None, video_id=video_id, limit=min(limit, 1000))
+    out = []
+    for r in rows:
+        r = _loc(r)
+        out.append({"event_id": r["event_id"], "frame_id": r["frame_id"], "video_id": r["video_id"], "time": r["time"], "ts": r["ts"], "zone": r["zone"],
+                    "track_id": r["track_id"], "object_type": r["object_type"], "action": r["action"], "image_url": r["image_url"],
+                    "line": f"{object_h(r['attrs'] or {}, r['subtype'], r['object_type'])} spotted at {r['zone'].replace('_', ' ')}, {r['time']}."})
+    out.sort(key=lambda x: (x["video_id"], x["ts"]))
+    return out
+
+
 @router.get("/search")
 def search(q: str, k: int = 12, start: str | None = None, end: str | None = None):
     return [_loc(r) for r in _store().semantic_search(q, k, start, end)]

@@ -15,7 +15,7 @@ export default function Search() {
   const chip = (label: string, o: typeof f, midnight = false) => () => { setF(o); setAfter(midnight); setTitle(label); run(o, midnight); };
   const set = (k: string, v: string) => { const n = { ...f, [k]: v }; setF(n); setTitle("Filtered events"); run(n); };
   return (
-    <Page title="Search" sub="Indexed frames, queryable by time, object, attribute and meaning.">
+    <Page title="Indexed Frames" sub="Every frame is stored with its time, zone and detected objects. Query by time, object, colour — or by meaning.">
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="row" style={{ marginBottom: 12 }}>
           <span className="chip" onClick={chip("All truck events", { ...f, object_type: "", zone: "", color: "", video_id: "", ...{ subtype: "pickup" } } as any)}>All truck events</span>

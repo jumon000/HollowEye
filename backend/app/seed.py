@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
+from app.ingest.scene import save_scene
 from app.ingest.text_sim import load_scenario
 from app.pipeline import extractor
 from app.pipeline.anomaly import AnomalyScorer
@@ -43,6 +44,9 @@ def seed(store: Store) -> dict:
     all_metrics = {}
     for vid in ORDER:
         frames = load_scenario(BASE / "scenarios" / f"{vid}.txt")
+        for f in frames:
+            lt = local(f.ts)
+            f.image_url = save_scene(f, lt.hour, lt.strftime("%H:%M"))
         store.upsert_video(vid, TITLES.get(vid, vid), source_url="text-sim scenario (scenarios/%s.txt)" % vid)
         pipe = Pipeline(RuleEngine(rules), store=store, anomaly=AnomalyScorer(store))
         pipe.run(frames)

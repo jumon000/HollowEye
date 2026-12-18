@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>HollowEye — Drone Security Analyst Agent: Report</title>
+<style>
+@page { size: A4; margin: 16mm 15mm; }
+:root { --navy:#0b1f3a; --cream:#f6f1e4; --grey:#e7e9ee; --muted:#5d6a82; }
+* { box-sizing: border-box; }
+body { font: 10.5pt/1.5 "Segoe UI", Inter, Arial, sans-serif; color: var(--navy); margin: 0; }
+h1 { font-size: 24pt; margin: 0 0 2pt; letter-spacing: -.4px; } h1 + .sub { color: var(--muted); margin: 0 0 10pt; }
+h2 { font-size: 14pt; margin: 20pt 0 6pt; padding-bottom: 3pt; border-bottom: 2px solid var(--navy); break-after: avoid; }
+h3 { font-size: 11pt; margin: 12pt 0 3pt; break-after: avoid; }
+p { margin: 4pt 0 6pt; } ul, ol { margin: 3pt 0 7pt; padding-left: 18pt; } li { margin: 2pt 0; }
+.hdr { background: var(--navy); color: var(--cream); padding: 16pt 18pt; border-radius: 10pt; margin-bottom: 10pt; }
+.hdr h1 { color: var(--cream); } .hdr .sub { color: #aab6cc; margin: 0; }
+.links { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8pt; margin: 8pt 0; } .links div { background: var(--cream); border: 1px solid #d8d0b8; border-radius: 7pt; padding: 7pt 9pt; font-size: 9.5pt; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+th { background: var(--navy); color: var(--cream); text-align: left; padding: 4pt 7pt; } td { padding: 4pt 7pt; border-bottom: 1px solid var(--grey); vertical-align: top; } tr:nth-child(even) td { background: #faf8f1; }
+code, .m { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: var(--grey); padding: 0 3pt; border-radius: 3pt; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7pt; margin: 8pt 0; } .kpi { background: var(--cream); border: 1px solid #d8d0b8; border-radius: 8pt; padding: 7pt 9pt; } .kpi b { display: block; font-size: 17pt; line-height: 1.1; } .kpi span { font-size: 8.5pt; color: var(--muted); }
+figure { margin: 8pt 0; break-inside: avoid; } figure img { width: 100%; border: 1px solid #cfd4de; border-radius: 6pt; } figcaption { font-size: 8.8pt; color: var(--muted); margin-top: 2pt; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+.note { background: #fff7e6; border-left: 4px solid #b8921f; padding: 6pt 10pt; border-radius: 4pt; margin: 8pt 0; font-size: 10pt; }
+.pb { break-before: page; }
+svg text { font-family: "Segoe UI", Arial, sans-serif; }
+</style></head><body>
+
+<div class="hdr"><h1>HollowEye</h1><div class="sub">A Drone Security Analyst Agent — report for the FlytBase Agentic AI Engineer assignment</div></div>
+
+<div class="links">
+  <div><b>Deployed app</b><br>https://hollow-eye.onrender.com</div>
+  <div><b>Video walkthrough</b><br>[add link]</div>
+  <div><b>Free tier note</b><br>first load after idle can take ~1 min</div>
+</div>
+
+<h2>1 · Feature spec</h2>
+<h3>Value to a property owner</h3>
+<p>A docked drone produces hours of footage that nobody watches. HollowEye turns each patrol into three things an owner actually uses: a <b>plain-English log</b> of what was there (“Blue Ford F150 spotted at garage, 12:00.”), <b>immediate alerts with a recommended action</b> (“Person loitering at main gate, 00:04. → send a guard”), and an <b>index they can question</b> afterwards (“show all truck events”, “what happened after midnight?”). Because it remembers across frames, it can say what a single frame never could: this is the <i>same</i> person who has stood here for 7 minutes; this Civic has come in 4 times today.</p>
+<h3>Key requirements</h3>
+<ol>
+  <li><b>Understand the stream.</b> Fuse telemetry (time, zone, altitude) with a description of each frame; extract typed events (object, colour, make, action, zone).</li>
+  <li><b>Remember and reason across time.</b> Keep a track per object — visits today, dwell time, history — so alerts like loitering, repeat visitor and “unusual for this zone at this hour” are possible.</li>
+  <li><b>Alert fast, quietly and explainably.</b> Rule-based alerts with severity, reasoning and a recommended action, without flooding the owner; rules editable by the owner in plain English and tested on past footage before they go live.</li>
+</ol>
+
+<h2>2 · Architecture</h2>
+<svg viewBox="0 0 900 330" width="100%" role="img" aria-label="architecture">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b1f3a"/></marker></defs>
+  <g font-size="12" fill="#0b1f3a">
+    <rect x="10" y="20" width="130" height="46" rx="8" fill="#f6f1e4" stroke="#0b1f3a"/><text x="75" y="40" text-anchor="middle" font-weight="700">Telemetry</text><text x="75" y="56" text-anchor="middle" font-size="10">time · zone · altitude</text>
+    <rect x="10" y="100" width="130" height="46" rx="8" fill="#f6f1e4" stroke="#0b1f3a"/><text x="75" y="120" text-anchor="middle" font-weight="700">Video / frames</text><text x="75" y="136" text-anchor="middle" font-size="10">clip upload · text-sim</text>
+    <rect x="165" y="100" width="130" height="46" rx="8" fill="#e7e9ee" stroke="#0b1f3a"/><text x="230" y="120" text-anchor="middle" font-weight="700">Sample + pHash</text><text x="230" y="136" text-anchor="middle" font-size="10">drop near-duplicates</text>
+    <rect x="320" y="100" width="130" height="46" rx="8" fill="#e7e9ee" stroke="#0b1f3a"/><text x="385" y="120" text-anchor="middle" font-weight="700">Describe (VLM)</text><text x="385" y="136" text-anchor="middle" font-size="10">Gemini · mock · text parser</text>
+    <rect x="475" y="60" width="130" height="46" rx="8" fill="#0b1f3a"/><text x="540" y="80" text-anchor="middle" font-weight="700" fill="#f6f1e4">Extractor</text><text x="540" y="96" text-anchor="middle" font-size="10" fill="#aab6cc">typed events</text>
+    <rect x="630" y="60" width="130" height="46" rx="8" fill="#0b1f3a"/><text x="695" y="80" text-anchor="middle" font-weight="700" fill="#f6f1e4">Tracker (memory)</text><text x="695" y="96" text-anchor="middle" font-size="10" fill="#aab6cc">re-ID · visits · dwell</text>
+    <rect x="630" y="140" width="130" height="46" rx="8" fill="#0b1f3a"/><text x="695" y="160" text-anchor="middle" font-weight="700" fill="#f6f1e4">Rule engine</text><text x="695" y="176" text-anchor="middle" font-size="10" fill="#aab6cc">hour → (object, zone) index</text>
+    <rect x="475" y="140" width="130" height="46" rx="8" fill="#0b1f3a"/><text x="540" y="160" text-anchor="middle" font-weight="700" fill="#f6f1e4">Anomaly + escalation</text><text x="540" y="176" text-anchor="middle" font-size="10" fill="#aab6cc">baseline · LLM judge</text>
+    <rect x="320" y="230" width="440" height="52" rx="8" fill="#f6f1e4" stroke="#0b1f3a" stroke-width="2"/><text x="540" y="252" text-anchor="middle" font-weight="700">SQLite store (Postgres + pgvector schema included)</text><text x="540" y="270" text-anchor="middle" font-size="10">frames · events · alerts · rules (versioned) · baseline — indexed by time / object / zone</text>
+    <rect x="790" y="60" width="100" height="46" rx="8" fill="#b3261e"/><text x="840" y="80" text-anchor="middle" font-weight="700" fill="#fff">Alerts</text><text x="840" y="96" text-anchor="middle" font-size="10" fill="#fff">+ recommendation</text>
+    <rect x="790" y="230" width="100" height="52" rx="8" fill="#e7e9ee" stroke="#0b1f3a"/><text x="840" y="252" text-anchor="middle" font-weight="700">Chat agent</text><text x="840" y="268" text-anchor="middle" font-size="10">typed tools</text>
+    <rect x="10" y="230" width="280" height="52" rx="8" fill="#e7e9ee" stroke="#0b1f3a"/><text x="150" y="252" text-anchor="middle" font-weight="700">React dashboard (FastAPI + SSE)</text><text x="150" y="268" text-anchor="middle" font-size="10">briefing · logs · alerts · frames · chat · rules</text>
+  </g>
+  <g stroke="#0b1f3a" stroke-width="1.6" fill="none" marker-end="url(#a)">
+    <path d="M140 43 L150 43 L150 112 L165 120"/><path d="M140 123 L165 123"/><path d="M295 123 L320 123"/><path d="M450 118 L475 90"/><path d="M605 83 L630 83"/>
+    <path d="M695 106 L695 140"/><path d="M630 163 L605 163"/><path d="M760 83 L790 83"/><path d="M695 186 L695 230"/><path d="M790 256 L760 256"/><path d="M320 256 L290 256"/>
+  </g>
+</svg>
+<p><b>Data flow.</b> Each frame arrives with telemetry. Perceptually-identical frames are dropped before any model call; the rest are described, and the description becomes typed events. The tracker assigns each event to a long-lived track; the rule engine checks only rules that could apply to this (hour, object, zone); borderline cases go through statistical anomaly scoring and one LLM-style judgement per rule per frame. Everything lands in one store the dashboard and the chat agent read through typed queries.</p>
+<p><b>One code path.</b> Live replay, rule backtests and the test-suite all run the same <code>Pipeline</code>. A rule’s backtest on yesterday’s footage is therefore the same computation as its live behaviour — verified by a test.</p>
+
+<h2>3 · Approach, assumptions and tool choices</h2>
+<table>
+<tr><th style="width:24%">Decision</th><th>What and why</th></tr>
+<tr><td>Text-sim first, video second</td><td>The brief allows frames as text. I built and tested the whole reasoning pipeline on text-described frames with no API dependency, then added a real video path (sampling → pHash dedup → describer) producing the same JSON shape. Reasoning quality is then testable offline.</td></tr>
+<tr><td>Indexed rule engine</td><td>Rules are bucketed by hour → (object, zone). Measured <b>1.83 of 8 rules checked per event</b> (−77% vs. looping over all rules); the cost follows the rules that could match, not the rule count.</td></tr>
+<tr><td>Tracker with two re-ID modes</td><td>“A blue Ford F150 entered twice today” needs identity over hours; “a person near the gate” cannot be matched that way. Strong signatures (≥ 2 of colour / make / model) re-identify across 24 h; weak ones only within 15 min and adjacent zones. Visits reset at local midnight; dwell time does not.</td></tr>
+<tr><td>Hybrid detection</td><td>Deterministic rules for the alerts the owner can name, a statistical rarity score for “this is unusual here at this hour”, and a judged escalation for context. Anomaly alerts have a per-track cooldown.</td></tr>
+<tr><td>Rule lifecycle</td><td>English → compiled spec → validator (unknown zone/field/op, duplicates) → backtest on stored footage → versioned activation, hot-loaded. Nothing is overwritten.</td></tr>
+<tr><td>pHash dedup before the VLM</td><td>A docked drone sees the same scene most of the time; describing every sampled frame wastes the expensive call. On the bundled clip <b>52.8%</b> of calls were avoided (17 of 36 frames described).</td></tr>
+<tr><td>SQLite, not Postgres</td><td>No external service for an easy-to-run demo; same tables and indexes. <code>schema_postgres.sql</code> (pgvector) is included but <b>not wired</b>.</td></tr>
+<tr><td>Chat agent = typed tools</td><td>A deterministic intent router over parameterised queries (time range, object, zone, colour, frame, alert reasoning). It cannot invent rows and answers “not found” when the index has nothing. I did not use LangGraph; a model-driven agent over the same tools is the natural next step.</td></tr>
+<tr><td>Describer = mock by default</td><td>The Gemini describer, rule compiler and escalation are implemented behind an API key, with a heuristic fallback for each. <b>The deployed demo runs the fallbacks</b> — I have not verified the Gemini paths live.</td></tr>
+</table>
+<p><b>Assumptions.</b> One property, nine named zones (three restricted); “night” is 20:00–06:00 local; dataset is four hand-written patrol scenarios plus one synthetic aerial clip, because no licensed drone footage was available. Local time zone is a configuration value.</p>
+
+<h2 class="pb">4 · Results</h2>
+<div class="kpis">
+  <div class="kpi"><b>60 → 72 → 27</b><span>frames → events → tracks</span></div>
+  <div class="kpi"><b>15 → 11</b><span>alerts → after grouping identical ones</span></div>
+  <div class="kpi"><b>0</b><span>alerts on the normal-day patrol (22 frames)</span></div>
+  <div class="kpi"><b>6–14 ms</b><span>median query time (p95 ≤ 31 ms)</span></div>
+</div>
+<figure><img src="../screenshots/01-overview.png"><figcaption>Briefing: one-sentence summary per patrol, with logs, alerts and indexed frames side by side.</figcaption></figure>
+<h3>Examples (from the running system)</h3>
+<table>
+<tr><th>Kind</th><th>Output</th></tr>
+<tr><td>Log</td><td>“Blue Ford F150 spotted at garage, 12:00.”  ·  “White van spotted at backyard, 03:10.”</td></tr>
+<tr><td>Alert (rule)</td><td>HIGH — “Person loitering at main gate, 00:04.” Reasoning: <i>night time; stayed 7 min in the zone; track PER-001 has 4 earlier sightings.</i> Recommendation: <i>Review the feed; if the person has no reason to be there, send a guard or sound the speaker.</i></td></tr>
+<tr><td>Alert (anomaly)</td><td>HIGH — “Unusual white van at backyard, 03:10.” — nothing in the baseline for this zone at this hour.</td></tr>
+<tr><td>Emergency</td><td>CRITICAL — “Person climbing at perimeter north, 02:00.” → <i>Dispatch security immediately and notify the on-call manager; consider contacting the police.</i></td></tr>
+<tr><td>Memory</td><td>MEDIUM — “Grey Honda Civic has entered 4 times today, latest at driveway, 16:30.”</td></tr>
+<tr><td>Follow-up</td><td>Q: “Why was the 00:04 alert raised?” A: “…raised by rule ‘loitering’ v1 with high severity…” with frame citations.</td></tr>
+</table>
+<div class="two">
+<figure><img src="../screenshots/04-alerts.png"><figcaption>Alerts: grouped (×5 = five people in one frame), expandable with reasoning, recommendation and track history.</figcaption></figure>
+<figure><img src="../screenshots/07-chat.png"><figcaption>Follow-up questions answered from the index, with frame references.</figcaption></figure>
+</div>
+<div class="two">
+<figure><img src="../screenshots/03-live-video-frames.png"><figcaption>Video path: sampled frames stream through the tracker and rules live.</figcaption></figure>
+<figure><img src="../screenshots/06-rules-backtest.png"><figcaption>An owner’s English rule → validation → backtest before it goes live.</figcaption></figure>
+</div>
+
+<h2>5 · Scale</h2>
+<ul>
+<li><b>Per-event cost is bounded</b> — rule lookup depends on the matching bucket, not the total rule count; every documented query uses an index (<code>EXPLAIN</code> shown on the Briefing page).</li>
+<li><b>Model cost is the bottleneck, so it is gated twice</b>: pHash dedup before the describer (52.8% saved on the demo clip) and one escalation judgement per rule per frame.</li>
+<li><b>What I measured</b>: 72 events, i.e. small. I have <b>not</b> load-tested. The design for growth: one worker per property (state is per-property), tracker state in Redis, Postgres/Timescale partitioned by day, pgvector for semantic search, <code>LISTEN/NOTIFY</code> to hot-reload rules across workers.</li>
+</ul>
+
+<h2>6 · Testing</h2>
+<p><b>53 automated tests, all offline (~7–16 s)</b>, in groups mirroring the brief: logging, memory, rules, rule lifecycle, dynamic/emergency inputs, query + agent + API, ingest.</p>
+<table>
+<tr><th style="width:22%">Group</th><th>Behaviours checked</th></tr>
+<tr><td>A · Logging</td><td>Exact log string for the F150 (“Blue Ford F150 spotted at garage, 12:00.”); person log; empty frame yields no event.</td></tr>
+<tr><td>B · Memory</td><td>Same truck = same track across frames; visit counting; different colour = new track; <b>midnight</b> resets visits but not dwell; tracker state survives serialise/restore.</td></tr>
+<tr><td>C · Rules</td><td><b>“Person at main gate at night, 00:01.”</b> raised; none at noon; loitering at 5 min but not 4; repeat vehicle on the 3rd visit; cooldown; restricted zone; absence-by-deadline rule; ≤ 3 of 8 rules evaluated; hot-add / disable.</td></tr>
+<tr><td>D · Lifecycle</td><td>Unknown zone/field/operator rejected; duplicate rule flagged; backtest writes no alerts; <b>backtest equals live</b>; versions never overwritten.</td></tr>
+<tr><td>E · Dynamic + emergency</td><td>Climbing → CRITICAL; a <b>burst of 5 people</b> → 5 alerts, not a flood; malformed lines skipped; bad VLM JSON skipped; out-of-order timestamps sorted; the pipeline survives a bad frame.</td></tr>
+<tr><td>F · Query + agent</td><td>“Show all truck events” in time order; time-range filter; index use via <code>EXPLAIN</code>; semantic search; the six brief-style questions answered with frame references; “not found” instead of guessing; replay stream equals stored alerts.</td></tr>
+<tr><td>G · Ingest</td><td>Deterministic telemetry crossing midnight; dedup + clip pipeline; VLM JSON shape; embedding ranking.</td></tr>
+</table>
+<h3>Bugs the tests and screenshots caught</h3>
+<ol>
+<li>YAML 1.1 parsed a bare <code>on:</code> as boolean <code>True</code>, silently dropping rule conditions.</li>
+<li>A midnight reset also reset dwell time, so the 00:04 loitering alert vanished.</li>
+<li>“delivery” in “delivery van” was parsed as a person.</li>
+<li>Track ids restart per video, so “how many times did the F150 come in” mixed two videos — answers now group by (video, track).</li>
+<li>Per-video summaries counted objects from every video.</li>
+<li>Seeing five identical “Person at main gate” alerts on the dashboard led to grouping them by frame.</li>
+</ol>
+<div class="note"><b>Known gaps.</b> Escalation reached <b>15.4%</b> of events on my stress scenarios, above my own 10% target (0% on the normal day). The Gemini paths and the Render deployment’s cold-start behaviour are the least-tested parts; the Render service was checked by hand (health, UI, chat, replay stream), not by an automated suite.</div>
+
+<h2>7 · How I used AI tools</h2>
+<p>[Rewrite this section in your own words before submitting — the facts below are what the build log shows.]</p>
+<ul>
+<li><b>Claude Code</b> wrote the first version of every module from a phased spec I gave it: core pipeline with text frames first, then rules, store, API, React UI, ingest, tests.</li>
+<li><b>Where I changed its direction</b>: the 15-minute re-ID window could never count a vehicle returning hours later → strong/weak signatures; the first agent design used free-form LLM SQL → replaced by typed tools; the spec’s sample rule turned out to duplicate a default rule → I kept the validator’s rejection and changed the demo rule.</li>
+<li><b>AI-drafted tests, hand-checked</b>: assertions were reviewed against the brief’s expected strings.</li>
+<li><b>Screenshots as a test</b>: Playwright captures revealed count and grouping bugs that unit tests did not.</li>
+<li><b>New to me</b>: [your own list — e.g. perceptual hashing, rule indexing, FastAPI SSE, pgvector]. </li>
+</ul>
+
+<h2>8 · Next steps</h2>
+<ol>
+<li>Run the video path with a real VLM on a licensed security clip and score it against hand-labelled frames (the biggest gap versus “describes frames meaningfully”).</li>
+<li>Wire Postgres + pgvector with real embeddings; Redis tracker state; load-test with synthetic multi-property traffic.</li>
+<li>Appearance-based re-ID for people; a model-driven agent over the same typed tools (LangGraph).</li>
+<li>An escalation budget to bring the ratio under 10% on busy nights; owner feedback (“false alarm”) to tune thresholds.</li>
+<li>Live RTSP ingest and multi-drone support.</li>
+</ol>
+</body></html>

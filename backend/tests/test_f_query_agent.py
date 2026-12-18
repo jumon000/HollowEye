@@ -99,4 +99,16 @@ def test_spec_example_is_flagged_as_duplicate_of_default_rule(client):
 def test_summaries_count_only_their_own_video(client):
     s = {x["video_id"]: x["summary"] for x in client.get("/api/summary").json()}
     assert "1 person, 1 vehicle" in s["night_loiter"] or "1 vehicle, 1 person" in s["night_loiter"]
-    assert "No alerts were raised" in s["normal_day"]
+    assert "no alerts were raised" in s["normal_day"]
+
+
+def test_logs_endpoint_returns_owner_readable_lines(client):
+    rows = client.get("/api/logs", params={"video_id": "repeat_vehicle"}).json()
+    assert rows and all(r["line"].endswith(".") and " spotted at " in r["line"] for r in rows)
+    assert any(r["line"] == "Grey Honda Civic spotted at driveway, 14:45." for r in rows)
+
+
+def test_every_text_frame_has_a_scene_image(client):
+    frames = client.get("/api/frames", params={"video_id": "night_loiter"}).json()
+    assert frames and all(f["image_url"] for f in frames)
+    assert client.get(frames[0]["image_url"]).status_code == 200

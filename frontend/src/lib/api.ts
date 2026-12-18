@@ -3,6 +3,7 @@ export type Alert = { alert_id: number; ts: string; time: string; video_id: stri
   reasoning_source: string | null; is_info: number; image_url: string | null; frame_description: string | null };
 export type Ev = { event_id: number; frame_id: number; video_id: string; ts: string; time: string; track_id: string; object_type: string; subtype: string | null; zone: string;
   action: string | null; attrs: Record<string, string>; image_url: string | null; description: string };
+export type LogLine = { event_id: number; frame_id: number; video_id: string; time: string; ts: string; zone: string; track_id: string; object_type: string; action: string | null; image_url: string | null; line: string };
 export type FrameRef = { frame_id: number; ts: string; time: string; zone: string | null; image_url: string | null; description: string | null };
 
 async function j<T>(url: string, init?: RequestInit): Promise<T> {
@@ -21,6 +22,7 @@ export const api = {
   videos: () => j<any[]>("/api/videos"),
   alerts: (o: { severity?: string; video_id?: string } = {}) => j<Alert[]>("/api/alerts" + qs(o)),
   events: (o: Record<string, string | number | undefined> = {}) => j<Ev[]>("/api/events" + qs({ limit: 300, ...o })),
+  logs: (o: Record<string, string | number | undefined> = {}) => j<LogLine[]>("/api/logs" + qs({ limit: 500, ...o })),
   search: (q: string) => j<any[]>("/api/search" + qs({ q, k: 12 })),
   explain: () => j<{ query: string; sql: string; plan: string[] }[]>("/api/explain"),
   rules: () => j<any[]>("/api/rules"),
@@ -33,3 +35,11 @@ export const api = {
 export const ZONES = ["main_gate", "driveway", "garage", "parking", "warehouse", "perimeter_north", "perimeter_south", "backyard", "dock"];
 export const RESTRICTED = ["warehouse", "perimeter_north", "perimeter_south"];
 export const zoneH = (z?: string | null) => (z ? z.replace(/_/g, " ") : "");
+
+export type AlertGroup = { head: Alert; items: Alert[] };
+/** Collapse alerts that share video + time + message (e.g. 5 people at the gate in one frame) into one row. */
+export function groupAlerts(list: Alert[]): AlertGroup[] {
+  const out: AlertGroup[] = [];
+  list.forEach((a) => { const g = out.find((x) => x.head.video_id === a.video_id && x.head.time === a.time && x.head.message === a.message); if (g) g.items.push(a); else out.push({ head: a, items: [a] }); });
+  return out;
+}

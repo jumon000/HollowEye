@@ -12,7 +12,7 @@ def summarize(title: str, frames: list[dict], alerts: list[dict], counts: list[d
     types: dict[str, int] = {}
     for c in counts:
         types[c["object_type"]] = types.get(c["object_type"], 0) + c["tracks"]
-    seen = ", ".join(f"{n} {t}{'s' if n != 1 else ''}" for t, n in sorted(types.items(), key=lambda kv: -kv[1])) or "no objects"
+    seen = ", ".join(f"{n} {('people' if t == 'person' else t + 's') if n != 1 else t}" for t, n in sorted(types.items(), key=lambda kv: -kv[1])) or "no objects"
     sev = {}
     for a in alerts:
         if not a.get("is_info"):
@@ -20,6 +20,8 @@ def summarize(title: str, frames: list[dict], alerts: list[dict], counts: list[d
     if not frames:
         return f"{title}: no frames."
     top = max(alerts, key=lambda a: ["low", "medium", "high", "critical"].index(a["severity"]), default=None)
-    tail = (f" Most serious: {top['message']}" if top else " No alerts were raised.")
     sevtxt = ", ".join(f"{n} {s}" for s, n in sev.items())
-    return f"{title}: {len(frames)} frames, {seen} tracked; {sum(sev.values())} alert(s){' (' + sevtxt + ')' if sevtxt else ''}.{tail}"
+    if not top:
+        return f"{title}: over {len(frames)} frames the drone tracked {seen} and no alerts were raised."
+    return (f"{title}: over {len(frames)} frames the drone tracked {seen} and raised {sum(sev.values())} alert{'s' if sum(sev.values()) != 1 else ''}"
+            f" ({sevtxt}), the most serious being \u201c{top['message'].rstrip('.')}\u201d.")

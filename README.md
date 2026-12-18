@@ -6,29 +6,44 @@
 
 `Python · FastAPI · SQLite (Postgres-ready) · React + TypeScript · OpenCV · pytest`
 
-![Overview dashboard](docs/screenshots/01-overview.png)
+**Live demo → https://hollow-eye.onrender.com** *(free tier: the first load after idle can take about a minute)*
 
 </div>
 
 ---
 
-## 1 · What I built
+## 1 · What it does
 
 A drone sits in a dock and patrols one property. HollowEye turns its **telemetry + video frames** into something an owner can act on:
 
-- **Describes** each frame, extracts structured **events** (object, colour, make, action, zone) and writes human logs: `Blue Ford F150 spotted at garage, 12:00.`
-- **Remembers** across frames: the same truck is the same *track*, so it can say "entered 3 times today" or "has been here 7 minutes".
-- **Alerts** with a recommendation: `Person loitering at main gate, 00:04.` → *"Review the feed; send a guard."* Hybrid detection: **8 rules + a statistical anomaly layer + an LLM-style escalation** for the few events that matter.
-- **Lets the owner write rules in English**, backtests them on past footage, then activates them live, no redeploy.
-- **Answers questions** ("Show all truck events", "Why was the 00:04 alert raised?") with times and frame references, and says *not found* instead of guessing.
+- **Logs** every detection in plain English: `Blue Ford F150 spotted at garage, 12:00.`
+- **Remembers** across frames: the same truck is the same *track*, so it can say "entered 4 times today" or "has stood here for 7 minutes".
+- **Alerts** with reasoning and a recommended action: `Person loitering at main gate, 00:04.` → *"Review the feed; send a guard."*
+- **Indexes** every frame by time, object, colour and meaning ("show all truck events").
+- **Answers follow-up questions** ("What objects were in the video?") with frame citations, and says *not found* instead of guessing.
+- **Lets the owner write rules in English**, backtests them on past footage, then activates them with no redeploy.
 
-| Live replay | Alert with reasoning |
+### Where each part of the brief lives
+
+| Brief | In the app |
 |---|---|
-| ![Live replay](docs/screenshots/02-live-replay.png) | ![Alerts](docs/screenshots/04-alerts.png) |
-| **Rule: English → backtest → activate** | **Chat with frame citations** |
-| ![Rules](docs/screenshots/06-rules-backtest.png) | ![Chat](docs/screenshots/07-chat.png) |
+| Simulated telemetry + frames | **Live Analysis** (text-sim patrols and an uploadable video clip) |
+| Objects/events logged with context | **Logs** |
+| Alerts from rules, with recommendations | **Alerts** (8 rules + anomaly layer) |
+| Frame-by-frame index, queryable by time / object | **Indexed Frames** |
+| One-sentence video summary | **Briefing** (top of the page) |
+| Follow-up questions | **Ask the Agent** |
+| Context across the whole video; scale | tracker + **Briefing → Under the hood** |
 
-More: [video-frame replay](docs/screenshots/03-live-video-frames.png) · [indexed search](docs/screenshots/05-search-truck-events.png)
+| Briefing | Logs |
+|---|---|
+| ![Briefing](docs/screenshots/01-overview.png) | ![Logs](docs/screenshots/04a-logs.png) |
+| **Alerts (grouped, with reasoning)** | **Indexed frames** |
+| ![Alerts](docs/screenshots/04-alerts.png) | ![Frames](docs/screenshots/05-search-truck-events.png) |
+| **Live analysis** | **Ask the Agent** |
+| ![Live](docs/screenshots/02-live-replay.png) | ![Chat](docs/screenshots/07-chat.png) |
+
+More: [video-clip path](docs/screenshots/03-live-video-frames.png) · [rule: English → backtest → activate](docs/screenshots/06-rules-backtest.png) · full write-up: [`docs/report`](docs/report/HollowEye_Report.pdf) · video script: [`docs/video`](docs/video/VIDEO_SCRIPT.md)
 
 ---
 
@@ -66,8 +81,8 @@ HollowEye/
 │   ├── rules/default_rules.yaml      8 shipped rules
 │   ├── scenarios/                    4 text-simulated patrols
 │   ├── sql/                          schema (SQLite) + schema_postgres
-│   └── tests/                        51 tests, run offline
-├── frontend/src/{pages,components,lib}   6 pages, navy / cream / grey theme
+│   └── tests/                        53 tests, run offline
+├── frontend/src/{pages,components,lib}   7 pages, navy / cream / grey theme
 └── render.yaml · PROCESS_LOG.md · docs/keepalive.workflow.example.yml  (cron ping to keep a free Render service awake)
 ```
 
@@ -85,14 +100,14 @@ No API key needed. Set `GOOGLE_API_KEY`, `VLM_MODEL`, `LLM_MODEL` (see `backend/
 
 | Metric | Result |
 |---|---|
-| Data indexed | **60 frames → 72 events → 27 tracks → 15 alerts** (1 critical · 12 high · 2 medium) |
+| Data indexed | **60 frames → 72 events → 27 tracks → 15 alerts** (1 critical · 12 high · 2 medium), shown as **11** after grouping identical alerts |
 | False alarms on a normal day | **0 alerts** in 22 frames of ordinary traffic |
 | Rule-engine work | **1.83 rules checked per event vs 8** with brute force (**−77%**) |
 | Vision cost | **52.8% fewer VLM calls** (17 of 36 sampled frames described) via perceptual-hash dedup |
 | Query speed | **6–14 ms median, ≤ 31 ms p95** for time / object / colour / semantic queries |
 | LLM-style escalation | **15%** of events on the stress mix (**0%** on the normal day); one judgement per rule per frame |
 | Rule lifecycle | English → validated → backtested → versioned → hot-loaded in **one click** |
-| Index proof | `EXPLAIN` on every documented query shows an index scan (Overview page) |
+| Index proof | `EXPLAIN` on every documented query shows an index scan (Briefing page) |
 
 > Honest scope: these are from a **demo dataset** (4 text-simulated patrols + 1 synthetic aerial clip), not real drone footage. The VLM saving comes from the synthetic clip, whose long static stretches favour dedup. The escalation figure misses my own < 10% target on the stress mix.
 
@@ -100,7 +115,7 @@ No API key needed. Set `GOOGLE_API_KEY`, `VLM_MODEL`, `LLM_MODEL` (see `backend/
 
 ## 4 · Testing
 
-**51 tests, all offline, ~7–16 s** (`cd backend && pytest`).
+**53 tests, all offline, ~7–16 s** (`cd backend && pytest`).
 
 | Group | Covers |
 |---|---|
@@ -114,7 +129,7 @@ No API key needed. Set `GOOGLE_API_KEY`, `VLM_MODEL`, `LLM_MODEL` (see `backend/
 
 **Bugs the tests and screenshots caught** (full list in [`PROCESS_LOG.md`](PROCESS_LOG.md)): YAML turning `on:` into `True`; a midnight reset that wiped dwell time; "delivery" parsed as a person; track ids colliding across videos; summaries counting other videos' objects.
 
-**Not tested:** the Gemini describer / LLM paths (no API key in this build, each has a tested non-LLM fallback), and the Render deployment.
+**Not tested:** the Gemini describer / LLM paths (no API key in this build, each has a tested non-LLM fallback), and the Render deployment (checked by hand: health, UI, chat, replay stream; no automated suite).
 
 ---
 

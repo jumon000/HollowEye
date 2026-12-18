@@ -1,47 +1,80 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Alert, api } from "../lib/api";
-import { Badge, Kpi, Page } from "../components/ui";
+import { Alert, api, groupAlerts, LogLine } from "../lib/api";
+import { Badge, Kpi, Page, Thumb } from "../components/ui";
 
 const SEV = ["critical", "high", "medium", "low"];
 const NAVY = "#0b1f3a";
+const BRIEF: [string, string, string][] = [
+  ["Telemetry + video frames", "Time · zone · altitude per frame; text-sim and a real clip upload", "/live"],
+  ["Objects and events, logged", "“Blue Ford F150 spotted at garage, 12:00.”", "/logs"],
+  ["Alerts from rules", "8 rules + anomaly layer, each with a recommended action", "/alerts"],
+  ["Frame-by-frame index", "Query by time, object, colour or meaning", "/search"],
+  ["Context across the video", "Tracks remember visits, dwell time and history", "/alerts"],
+  ["One-sentence summary", "Per patrol, at the top of this page", "/"],
+  ["Follow-up questions", "“What objects were in the video?”", "/chat"],
+  ["Rules you can write", "English → validate → backtest → activate", "/rules"],
+];
 
 export default function Overview() {
   const [s, setS] = useState<any>(null);
   const [sum, setSum] = useState<any[]>([]);
+  const [vid, setVid] = useState("night_loiter");
   const [al, setAl] = useState<Alert[]>([]);
+  const [logs, setLogs] = useState<LogLine[]>([]);
   const [ex, setEx] = useState<any[]>([]);
-  useEffect(() => { api.stats().then(setS); api.summary().then(setSum); api.alerts({}).then((a) => setAl(a.filter((x) => !x.is_info).reverse())); api.explain().then(setEx); }, []);
-  if (!s) return <Page title="Overview">Loading…</Page>;
-  const grouped: { a: Alert; n: number }[] = [];
-  al.forEach((a) => { const g = grouped.find((x) => x.a.message === a.message && x.a.video_id === a.video_id); if (g) g.n += 1; else grouped.push({ a, n: 1 }); });
-  grouped.splice(6);
+  useEffect(() => { api.stats().then(setS); api.summary().then(setSum); api.explain().then(setEx); }, []);
+  useEffect(() => { api.alerts({ video_id: vid }).then((a) => setAl(a.filter((x) => !x.is_info).reverse())); api.logs({ video_id: vid, limit: 200 }).then(setLogs); }, [vid]);
+  if (!s) return <Page title="Briefing">Loading…</Page>;
+  const cur = sum.find((x) => x.video_id === vid);
+  const groups = groupAlerts(al);
+  const hero = al[0]?.image_url ?? logs[0]?.image_url;
+  const frames = logs.filter((l) => l.image_url).filter((l, i, a) => a.findIndex((x) => x.frame_id === l.frame_id) === i).slice(0, 4);
   const types = Object.entries(s.events_by_type).map(([k, v]) => ({ k, v: v as number })).sort((a, b) => b.v - a.v);
   return (
-    <Page title="Overview" sub="Everything the drone saw, remembered and flagged — across all indexed patrols.">
-      <div className="card" style={{ background: NAVY, color: "#f6f1e4", marginBottom: 16 }}>
-        <h2 style={{ color: "#aab6cc", textTransform: "uppercase", fontSize: 11, letterSpacing: ".7px" }}>One-sentence summaries</h2>
-        {sum.map((v) => <p key={v.video_id} style={{ margin: "6px 0" }}><b className="mono" style={{ color: "#ffd9b0" }}>{v.video_id}</b> — {v.summary}</p>)}
+    <Page title="Briefing" sub="A drone patrols the property every night. This is what it saw, what it remembered and what it flagged.">
+      <div className="hero">
+        <div>
+          <div className="eyebrow">One-sentence summary</div>
+          <div className="sum">{cur?.summary ?? "…"}</div>
+          <div className="tabs">{sum.map((v) => <span key={v.video_id} className={v.video_id === vid ? "on" : ""} onClick={() => setVid(v.video_id)}>{v.title}</span>)}</div>
+        </div>
+        <div className="frame">{hero ? <img src={hero} alt="" /> : null}</div>
       </div>
+
+      <div className="grid g3" style={{ marginBottom: 16, alignItems: "start" }}>
+        <div className="card panel"><h2>Logs <Link to="/logs">all logs →</Link></h2>
+          {logs.slice(0, 7).map((l) => <div key={l.event_id} className="logline"><span className="t">{l.time}</span><span>{l.line}</span></div>)}</div>
+        <div className="card panel"><h2>Alerts <Link to="/alerts">all alerts →</Link></h2>
+          {groups.length === 0 && <div style={{ color: "var(--muted)" }}>Nothing needed attention in this patrol.</div>}
+          {groups.slice(0, 5).map(({ head: a, items }) => <div key={a.alert_id} className="alrow"><Badge sev={a.severity} />
+            <div><b>{a.message}</b>{items.length > 1 && <span className="count">×{items.length}</span>}<div style={{ color: "var(--muted)", fontSize: 12.5 }}>{a.recommendation}</div></div></div>)}</div>
+        <div className="card panel"><h2>Indexed frames <Link to="/search">search all →</Link></h2>
+          <div className="minis">{frames.map((l) => <Thumb key={l.frame_id} image_url={l.image_url} time={l.time} zone={l.zone} id={l.frame_id} text={l.line.replace(/ spotted at.*/, "")} />)}</div></div>
+      </div>
+
       <div className="grid g4" style={{ marginBottom: 16 }}>
         <Kpi navy label="Frames indexed" value={s.frames} note={`${s.events} events · ${s.tracks} tracks`} />
-        <Kpi label="Alerts" value={s.alerts} note={SEV.filter((k) => s.alerts_by_severity[k]).map((k) => `${s.alerts_by_severity[k]} ${k}`).join(" · ")} />
+        <Kpi label="Alerts raised" value={s.alerts} note={SEV.filter((k) => s.alerts_by_severity[k]).map((k) => `${s.alerts_by_severity[k]} ${k}`).join(" · ")} />
         <Kpi label="Rules checked / event" value={`${s.avg_rules_checked} of ${s.total_rules}`} note="indexed lookup, not brute force" />
-        <Kpi label="VLM calls saved" value={`${s.vlm_calls_saved_pct}%`} note={`pHash dedup · ${s.ingest.kept}/${s.ingest.sampled} frames described`} />
+        <Kpi label="Vision calls saved" value={`${s.vlm_calls_saved_pct}%`} note={`pHash dedup · ${s.ingest.kept}/${s.ingest.sampled} frames described`} />
       </div>
-      <div className="grid g21" style={{ marginBottom: 16 }}>
-        <div className="card"><h2>Events by hour of day (local)</h2>
-          <ResponsiveContainer width="100%" height={230}><BarChart data={s.events_by_hour}><CartesianGrid stroke="#e7e9ee" vertical={false} /><XAxis dataKey="hour" tick={{ fontSize: 11 }} /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={28} />
-            <Tooltip cursor={{ fill: "#e7e9ee" }} /><Bar dataKey="events" fill={NAVY} radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
-        <div className="card"><h2>Object breakdown</h2>
-          <ResponsiveContainer width="100%" height={230}><BarChart data={types} layout="vertical"><CartesianGrid stroke="#e7e9ee" horizontal={false} /><XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} /><YAxis type="category" dataKey="k" width={64} tick={{ fontSize: 12 }} />
-            <Tooltip cursor={{ fill: "#e7e9ee" }} /><Bar dataKey="v" radius={[0, 4, 4, 0]}>{types.map((_, i) => <Cell key={i} fill={i === 0 ? NAVY : "#8b94a7"} />)}</Bar></BarChart></ResponsiveContainer></div>
-      </div>
-      <div className="grid g12">
-        <div className="card"><h2>Latest alerts</h2>
-          <table><tbody>{grouped.map(({ a, n }) => <tr key={a.alert_id}><td><Badge sev={a.severity} /></td><td><b>{a.message}</b>{n > 1 && <span className="mono" style={{ color: "var(--muted)" }}> �{n} people</span>}<div style={{ color: "var(--muted)", fontSize: 12.5 }}>{a.recommendation}</div></td><td className="mono">{a.video_id}</td></tr>)}</tbody></table></div>
-        <div className="card"><h2>Index → query proof (EXPLAIN)</h2>
+
+      <h2>How this meets the brief</h2>
+      <div className="brief">{BRIEF.map(([t, d, to]) => <Link key={t} to={to}><b><i>✓</i>{t}</b><span>{d}</span></Link>)}</div>
+
+      <details className="hood"><summary>Under the hood — scale evidence</summary>
+        <div className="grid g21" style={{ margin: "8px 0 16px" }}>
+          <div className="card"><h2>Events by hour of day (local)</h2>
+            <ResponsiveContainer width="100%" height={210}><BarChart data={s.events_by_hour}><CartesianGrid stroke="#e7e9ee" vertical={false} /><XAxis dataKey="hour" tick={{ fontSize: 11 }} /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={28} />
+              <Tooltip cursor={{ fill: "#e7e9ee" }} /><Bar dataKey="events" fill={NAVY} radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
+          <div className="card"><h2>Objects seen</h2>
+            <ResponsiveContainer width="100%" height={210}><BarChart data={types} layout="vertical"><CartesianGrid stroke="#e7e9ee" horizontal={false} /><XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} /><YAxis type="category" dataKey="k" width={64} tick={{ fontSize: 12 }} />
+              <Tooltip cursor={{ fill: "#e7e9ee" }} /><Bar dataKey="v" radius={[0, 4, 4, 0]}>{types.map((_, i) => <Cell key={i} fill={i === 0 ? NAVY : "#8b94a7"} />)}</Bar></BarChart></ResponsiveContainer></div>
+        </div>
+        <div className="card"><h2>Every documented query uses an index (EXPLAIN)</h2>
           {ex.map((q) => <div key={q.query} style={{ marginBottom: 9 }}><div style={{ fontWeight: 600 }}>{q.query}</div><div className="mono" style={{ color: "var(--muted)" }}>{q.plan[0]}</div></div>)}</div>
-      </div>
+      </details>
     </Page>);
 }

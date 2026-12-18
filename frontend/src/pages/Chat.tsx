@@ -17,7 +17,7 @@ export default function Chat() {
     finally { setBusy(false); setTimeout(() => end.current?.scrollIntoView({ behavior: "smooth" }), 50); }
   };
   return (
-    <Page title="Chat" sub="A tool-using analyst over the index: typed queries only, no free-form SQL, and “not found” instead of guessing.">
+    <Page title="Ask the Agent" sub="A tool-using analyst over the index: typed queries only, no free-form SQL, and “not found” instead of guessing.">
       <div className="row" style={{ marginBottom: 14 }}>{SUGGEST.map((s) => <span key={s} className="chip" onClick={() => ask(s)}>{s}</span>)}</div>
       <div className="chat">{msgs.map((m, i) => <div key={i} className={`msg ${m.me ? "me" : "bot"}`}>{m.text}
         {m.frames && m.frames.length > 0 && <div className="imgs">{m.frames.map((f) => <Thumb key={f.frame_id} image_url={f.image_url} time={f.time} zone={f.zone} id={f.frame_id} text={f.description} />)}</div>}
