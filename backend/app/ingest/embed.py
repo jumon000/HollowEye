@@ -49,9 +49,9 @@ def _model(text: str) -> list[float] | None:
     if f.exists():
         return json.loads(f.read_text())
     try:
-        from google import genai
         from google.genai import types
-        r = genai.Client(api_key=settings.google_api_key).models.embed_content(
+        from app.llm import gemini_client
+        r = gemini_client().models.embed_content(
             model=settings.embed_model, contents=text, config=types.EmbedContentConfig(output_dimensionality=DIM))
         v = list(r.embeddings[0].values)
         n = math.sqrt(sum(x * x for x in v)) or 1.0
@@ -62,6 +62,31 @@ def _model(text: str) -> list[float] | None:
     except Exception as e:                                # noqa: BLE001
         log.warning("embedding model failed (%s); using the offline embedder", e)
         return None
+
+
+def _cache_file(text: str) -> Path:
+    return CACHE / (hashlib.sha256((settings.embed_model + text).encode()).hexdigest() + ".json")
+
+
+def warm(texts: list[str]) -> None:
+    """Embed many descriptions in batches so seeding does not make one API call per frame."""
+    if not SEMANTIC:
+        return
+    todo = [t for t in dict.fromkeys(texts) if t and not _cache_file(t).exists()]
+    for i in range(0, len(todo), 80):
+        chunk = todo[i:i + 80]
+        try:
+            from google.genai import types
+            from app.llm import gemini_client
+            r = gemini_client().models.embed_content(model=settings.embed_model, contents=chunk,
+                                                     config=types.EmbedContentConfig(output_dimensionality=DIM))
+            CACHE.mkdir(parents=True, exist_ok=True)
+            for t, e in zip(chunk, r.embeddings):
+                n = math.sqrt(sum(x * x for x in e.values)) or 1.0
+                _cache_file(t).write_text(json.dumps([x / n for x in e.values]))
+        except Exception as e:                            # noqa: BLE001
+            log.warning("batch embedding failed (%s); frames will be embedded one by one", e)
+            return
 
 
 def embed(text: str) -> list[float]:

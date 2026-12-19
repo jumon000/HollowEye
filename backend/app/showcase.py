@@ -27,7 +27,7 @@ def manifests(root: Path = SHOWCASE) -> list[dict]:
     out = []
     for m in sorted(root.glob("*/manifest.json")):
         try:
-            d = json.loads(m.read_text())
+            d = json.loads(m.read_text(encoding="utf-8"))
             d["_dir"] = m.parent
             out.append(d)
         except Exception:                                   # noqa: BLE001 - a broken manifest must not stop the boot
@@ -55,8 +55,20 @@ def load_one(man: dict, store, rules) -> dict:
         pipe.process_frame(Frame(video_id=vid, seq=fr["raw_idx"], ts=t["ts"], zone=t["zone"], lat=t["lat"], lon=t["lon"], alt_m=t["alt_m"],
                                  image_url=f"/static/frames/{vid}/{fr['file']}", description=intent.get("description") or "No description",
                                  vlm_json=intent, source="video"))
+    pipe.flush()
     refresh(store, vid, man.get("title", vid))
     return {"video_id": vid, **pipe.metrics(), **man.get("stats", {})}
+
+
+def materialize(root: Path = SHOWCASE) -> None:
+    """Copy the showcase frames into static/ without touching the database."""
+    for man in manifests(root):
+        dst = STATIC / man["video_id"]
+        dst.mkdir(parents=True, exist_ok=True)
+        for fr in man["frames"]:
+            src = Path(man["_dir"]) / fr["file"]
+            if src.exists():
+                shutil.copyfile(src, dst / fr["file"])
 
 
 def load_all(store, rules, root: Path = SHOWCASE) -> list[dict]:

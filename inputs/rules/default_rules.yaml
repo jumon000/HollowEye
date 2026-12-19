@@ -17,7 +17,9 @@
   name: Person loitering (5+ minutes)
   on: {object_type: person, zone: "*"}
   when: [{field: dwell_seconds, op: ">=", value: 300}, {field: attrs.subtype, op: "!=", value: guard},
-         {field: action, op: "!=", value: lying}, {field: action, op: "!=", value: running}]   # lying = person_down; running is not loitering
+         {field: action, op: "!=", value: lying}, {field: action, op: "!=", value: running},
+         {field: behavior_label, op: "!=", value: crossing}]   # lying = person_down; running is not loitering
+  context: {exclude_if: verified_authorized_guard}
   severity: medium
   severity_night: high
   cooldown_s: 900
@@ -29,6 +31,7 @@
   on: {object_type: person, zone: [utility, terrace, boundary_north, boundary_south]}
   when: [{field: zone_is_restricted, op: "==", value: true}, {field: attrs.subtype, op: "!=", value: guard},
          {field: attrs.subtype, op: "!=", value: worker}, {field: attrs.subtype, op: "!=", value: staff}]   # guards / maintenance staff are allowed
+  context: {exclude_if: verified_authorized_guard}
   severity: high
   cooldown_s: 600
   message: "{object_h} detected in restricted zone {zone_h}, {time}."
@@ -145,3 +148,27 @@
   cooldown_s: 900
   message: "Person lingering among parked cars at {zone_h} after dark, {time}."
   recommendation: "Possible car tampering: check the person against residents and staff, and send the guard to the car park."
+
+# ---- guard presence (only time the drone was actually watching the gate counts) ------------------------------
+- id: guard_absent_gate
+  name: No guard at the main gate for 15 minutes
+  type: absence
+  require_observed: true
+  expect_within_s: 900
+  on: {object_type: person, zone: main_gate, subtype: guard}
+  severity: medium
+  severity_night: high
+  cooldown_s: 3600
+  message: "No guard seen at {zone_h} for {absent_min} min, {time}."
+  recommendation: "Call the duty guard or the security supervisor; the gate is unattended."
+
+- id: visitor_at_unmanned_gate
+  name: Visitor waiting at an unmanned gate
+  on: {object_type: person, zone: main_gate}
+  when: [{field: guard_absent_seconds, op: ">=", value: 600}, {field: attrs.subtype, op: "!=", value: guard},
+         {field: dwell_seconds, op: ">=", value: 120}]
+  severity: medium
+  severity_night: high
+  cooldown_s: 1800
+  message: "Person waiting at {zone_h} with no guard present, {time}."
+  recommendation: "Answer through the gate intercom and send the guard back to the gate."

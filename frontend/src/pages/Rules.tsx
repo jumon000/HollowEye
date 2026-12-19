@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import { Badge, Page } from "../components/ui";
 
+const IDEAS = ["Alert if no guard is at the main gate for 20 minutes", "Alert if the guard is missing from the gate for 10 minutes at night",
+  "Alert if a person stays in the basement for more than 10 minutes at night", "Alert if any vehicle is in the garden at night"];
+
 export default function Rules({ embedded }: { embedded?: boolean }) {
   const [rules, setRules] = useState<any[]>([]);
   const [text, setText] = useState("Alert if any vehicle is in the garden at night");
@@ -24,6 +27,7 @@ export default function Rules({ embedded }: { embedded?: boolean }) {
   );
   const composer = (
         <div className="card"><h2>New rule</h2>
+          <div className="row" style={{ marginBottom: 8, gap: 6 }}>{IDEAS.map((s) => <span key={s} className="chip" onClick={() => { setText(s); setC(null); setBt(null); setMsg(""); }}>{s}</span>)}</div>
           <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} />
           <div className="row" style={{ marginTop: 10 }}><button disabled={busy} onClick={compile}>Compile</button>
             {c && v?.valid && <button className="ghost" disabled={busy} onClick={backtest}>Backtest</button>}

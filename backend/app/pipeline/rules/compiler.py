@@ -15,11 +15,36 @@ def _hour(h: str, ap: str) -> int:
     return n + 12 if ap == "pm" else n
 
 
+def _guard_absence(t: str) -> dict | None:
+    """'alert if no guard is at the gate for 20 minutes' -> an absence rule that counts only observed time."""
+    if not re.search(r"\bguards?\b", t) or not re.search(r"\bno\b|\bnot\b|n't\b|absent|missing|unmanned|unattended|without|away|leaves?\b", t):
+        return None
+    zones = [z for z in ZONES if zone_h(z) in t or z in t] or (["main_gate"] if "gate" in t else [])
+    if not zones:
+        return None
+    m = re.search(r"(\d+)\s*(minutes?|mins?|hours?|hrs?)", t)
+    secs = int(m.group(1)) * (3600 if m.group(2).startswith("h") else 60) if m else 600
+    active = "22:00-05:00" if re.search(r"\b(at night|overnight|after dark|night time|nighttime)\b", t) else None
+    zone = zones[0]
+    spec = {"id": f"custom_no_guard_{zone}{'_night' if active else ''}", "name": f"No guard at {zone_h(zone)} for {secs // 60} min", "type": "absence",
+            "require_observed": True, "expect_within_s": secs, "on": {"object_type": "person", "zone": zone, "subtype": "guard"}, "active": active,
+            "when": [], "severity": "high" if active else "medium", "cooldown_s": 3600, "message": "No guard seen at {zone_h} for {absent_min} min, {time}.",
+            "recommendation": "Call the duty guard or the security supervisor.", "requires": []}
+    interp = (f"Alert ({spec['severity']}) when the drone has watched the {zone_h(zone)} for {secs // 60} min without seeing a guard"
+              + (" at night" if active else "") + ".")
+    return {"spec": spec, "interpretation": interp, "source": "heuristic", "problems": []}
+
+
 def _heuristic(text: str) -> dict:
     t = text.lower()
+    guard = _guard_absence(t)
+    if guard:
+        return guard
     notes: list[str] = []
     otype = next((k for k, ws in OBJ_WORDS.items() if any(re.search(rf"\b{w}s?\b", t) for w in ws)), "*")
     zones = [z for z in ZONES if zone_h(z) in t or z in t]
+    if not zones and re.search(r"\bat (the )?gate\b", t):
+        zones = ["main_gate"]
     when: list[dict] = []
     active = None
     m = re.search(r"(\d+)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)", t)

@@ -3,16 +3,16 @@
   "status": "no labels yet: run `prepare-labels`, then fill docs/eval/labels.json"
  },
  "alerts": {
-  "text_scenarios": 20,
-  "expected_alerts": 38,
+  "text_scenarios": 21,
+  "expected_alerts": 46,
   "recall": 100.0,
   "false_positives": 2,
-  "precision": 95.0,
+  "precision": 95.8,
   "per_scenario": [
    {
     "scenario": "cab_blocking_gate",
-    "expected": 1,
-    "fired_ok": 1,
+    "expected": 2,
+    "fired_ok": 2,
     "missed": [],
     "extra": []
    },
@@ -32,8 +32,8 @@
    },
    {
     "scenario": "child_abduction_attempt",
-    "expected": 2,
-    "fired_ok": 2,
+    "expected": 3,
+    "fired_ok": 3,
     "missed": [],
     "extra": []
    },
@@ -125,8 +125,8 @@
    },
    {
     "scenario": "suspicious_suv_idle",
-    "expected": 4,
-    "fired_ok": 4,
+    "expected": 6,
+    "fired_ok": 6,
     "missed": [],
     "extra": []
    },
@@ -145,6 +145,13 @@
     "extra": [
      "drone_over_complex@20:23"
     ]
+   },
+   {
+    "scenario": "unmanned_gate_night",
+    "expected": 4,
+    "fired_ok": 4,
+    "missed": [],
+    "extra": []
    },
    {
     "scenario": "wall_climber",

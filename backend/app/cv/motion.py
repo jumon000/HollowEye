@@ -143,6 +143,8 @@ class EgoMotionTracker:
             t.box, t.age, t.hits = b, 0, t.hits + 1
             moving = (sum(t.speeds) / len(t.speeds)) > self.moving_thr if A is not None else None
             o["box_track"], o["motion"] = t.tid, round(speed, 2)
+            if A is not None:
+                o["disp"] = [round(float((c_now[0] - c_pred[0]) / diag), 4), round(float((c_now[1] - c_pred[1]) / diag), 4)]
             if moving is not None and o.get("action_source") != "vlm":
                 if o.get("type") == "vehicle":
                     o["action"] = "moving" if moving else "parked"

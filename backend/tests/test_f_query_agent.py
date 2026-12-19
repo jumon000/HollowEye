@@ -41,7 +41,7 @@ def test_semantic_search(client):
 
 def test_stats_shape(client):
     s = client.get("/api/stats").json()
-    assert s["total_rules"] == 15 and s["avg_rules_checked"] < s["total_rules"] and s["vlm_calls_saved_pct"] > 0
+    assert s["total_rules"] == 17 and s["avg_rules_checked"] < s["total_rules"] and s["vlm_calls_saved_pct"] > 0
 
 
 QUESTIONS = [

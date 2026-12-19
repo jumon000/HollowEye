@@ -42,7 +42,7 @@ QUESTIONS = [
     ("Why was the 07:00 alert raised?", ["No alert"]),
     ("give me a summary of the patrols", ["Night: loiterer at the gate"]),
     ("how many alerts were critical?", ["3 critical alerts", "Person climbing"]),   # perimeter_breach + fence_climber
-    ("how many alerts are there in total?", ["53 alerts"]),
+    ("how many alerts are there in total?", ["61 alerts"]),
     ("how many people did you see?", ["distinct person"]),
 ]
 

@@ -92,6 +92,39 @@ class Store:
             r["metrics"] = json.loads(r["metrics"] or "{}")
         return rows
 
+    def save_tracks(self, session_id: str, tracks: list[dict], observations: list[tuple]) -> None:
+        """Multi-row upsert of track summaries + box observations."""
+        with self.lock:
+            for i in range(0, len(tracks), 50):
+                chunk = tracks[i:i + 50]
+                params: list = []
+                for t in chunk:
+                    params += [t["track_key"], session_id or t["video_id"], t["video_id"], t["track_id"], t["object_type"],
+                               utc(t["first_seen"]), utc(t["last_seen"]), json.dumps(t)]
+                self.conn.execute("insert into object_tracks(track_key,tracking_session_id,video_id,tracker_id,object_type,first_seen,last_seen,context) values "
+                                  + ",".join(["(?,?,?,?,?,?,?,?)"] * len(chunk))
+                                  + " on conflict(track_key) do update set last_seen=excluded.last_seen, context=excluded.context", tuple(params))
+            for i in range(0, len(observations), 100):
+                chunk = observations[i:i + 100]
+                self.conn.execute("insert into track_observations(track_key,frame_id,ts,bbox,confidence,zone) values "
+                                  + ",".join(["(?,?,?,?,?,?)"] * len(chunk)),
+                                  tuple(v for o in chunk for v in (o[0], o[1], utc(o[2]), o[3], o[4], o[5])))
+            self.conn.commit()
+
+    def tracks(self, video_id: Optional[str] = None, limit: int = 300) -> list[dict]:
+        rows = self._rows("select context from object_tracks" + (" where video_id=?" if video_id else "") + " order by last_seen desc limit ?",
+                          ((video_id,) if video_id else ()) + (max(1, min(limit, 1000)),))
+        return [json.loads(r["context"]) for r in rows]
+
+    def get_meta(self, key: str) -> Optional[str]:
+        r = self._rows("select value from seed_meta where key=?", (key,))
+        return r[0]["value"] if r else None
+
+    def set_meta(self, key: str, value: str) -> None:
+        with self.lock:
+            self.conn.execute("insert into seed_meta(key,value) values(?,?) on conflict(key) do update set value=excluded.value", (key, value))
+            self.conn.commit()
+
     def insert_event(self, e: EventDraft) -> int:
         with self.lock:
             cur = self.conn.execute(
@@ -119,7 +152,8 @@ class Store:
 
     def clear(self) -> None:
         with self.lock:
-            for t in ("alerts", "events", "frames", "videos", "baseline", "rules", "dead_letters", "ingest_jobs"):
+            for t in ("alerts", "events", "frames", "videos", "baseline", "rules", "dead_letters", "ingest_jobs",
+                      "tracking_sessions", "object_tracks", "track_observations", "authorization_observations", "seed_meta"):
                 self.conn.execute(f"delete from {t}")
             self.conn.commit()
 

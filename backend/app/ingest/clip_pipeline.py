@@ -2,9 +2,10 @@
 Two orchestrators: `ingest_clip` (sequential, the baseline) and `ingest_clip_stream` (parallel VLM workers + ordered consumer)."""
 from __future__ import annotations
 import asyncio
+import json
 import logging
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -69,12 +70,28 @@ def ingest_clip(path: str, video_id: str, patrol_plan: list[tuple[str, int]], st
             store.insert_frame(frame)
             store.commit()
         cb({"stage": "described", "sampled": len(samples), "kept": kept, "described": described, "alerts": n_alerts})
+    if pipe is not None:
+        pipe.flush()
     stats = {"video_id": video_id, "sampled": len(samples), "kept": kept, "skipped": dedup.skipped, "vlm_calls": described,
              "vlm_calls_saved_pct": round(100 * dedup.skipped / max(len(samples), 1), 1),
              "avg_vlm_latency_ms": round(1000 * sum(latencies) / max(len(latencies), 1), 1), "alerts": n_alerts, "describer": vlm.name,
              "latencies_ms": [int(1000 * x) for x in latencies]}
     cb({"stage": "done", **stats})
     return stats
+
+
+def make_tracking_stream(vlm, session_id: str):
+    """MOT stream for real-video describers; None (with a logged reason) when tracking is off or unavailable."""
+    det = getattr(getattr(vlm, "inner", vlm), "detect_objects", None)
+    if not settings.tracking_enabled or det is None:
+        return None
+    try:
+        from app.pipeline.mot import make_tracker
+        from app.pipeline.mot.stream import TrackingStream
+        return TrackingStream(det, make_tracker(session_id=session_id))
+    except Exception:                                      # noqa: BLE001 - tracking must never stop the VLM/index path
+        log.exception("tracking unavailable")
+        return None
 
 
 # ------------------------------------------------------------------ streaming orchestrator
@@ -109,13 +126,24 @@ async def ingest_clip_stream(path: str, video_id: str, patrol_plan: list[tuple[s
 
     async def decoder() -> None:
         dedup, gate = Deduper(settings.phash_threshold), MotionGate(settings.motion_threshold)
-        gen = sample_frames(path, settings.sample_fps, settings.sample_max_width)
-        seq = 0
+        mot = make_tracking_stream(vlm, job.job_id)
+        every = max(1, round(settings.tracking_fps / settings.sample_fps)) if mot else 1    # tracking frames per kept-candidate frame
+        gen = sample_frames(path, settings.sample_fps * every, settings.sample_max_width)
+        seq, n_track = 0, -1
         while True:
             item = await asyncio.to_thread(next, gen, None)
             if item is None:
                 break
-            raw_idx, img = item
+            fine_idx, img = item
+            n_track += 1
+            if mot is not None:                            # every consecutive frame, in order, no dedup
+                try:
+                    await asyncio.to_thread(mot.feed, img, start_ts + timedelta(seconds=n_track / (settings.sample_fps * every)))
+                except Exception:                          # noqa: BLE001 - a tracking gap, not a failed job
+                    log.exception("tracking gap at frame %s", n_track)
+            if fine_idx % every:
+                continue
+            raw_idx = fine_idx // every
             job.m.sampled += 1
             keep, ph = dedup.keep_hash(img)
             if not keep or not gate.moved(img):
@@ -124,7 +152,7 @@ async def ingest_clip_stream(path: str, video_id: str, patrol_plan: list[tuple[s
             t = tele[min(raw_idx, len(tele) - 1)]
             jpg = out_dir / f"{raw_idx}.jpg"
             await asyncio.to_thread(cv2.imwrite, str(jpg), img, [cv2.IMWRITE_JPEG_QUALITY, 80])
-            await frames_q.put(FrameRef(job.job_id, video_id, seq, raw_idx, str(jpg), ph, t["ts"], t["zone"], t["lat"], t["lon"], t["alt_m"]))
+            await frames_q.put(FrameRef(job.job_id, video_id, seq, raw_idx, str(jpg), ph, t["ts"], t["zone"], t["lat"], t["lon"], t["alt_m"], tracks=mot.take() if mot else None))
             seq += 1
             job.m.kept = seq
         for _ in range(n):
@@ -142,7 +170,10 @@ async def ingest_clip_stream(path: str, video_id: str, patrol_plan: list[tuple[s
                 buf.add(msg)
             for ready in buf.pop_ready():                 # strictly increasing seq; timed-out gaps are skipped with a warning
                 ref, d = ready.frame_ref, (ready.intent or {"description": "", "objects": [], "scene": {"lighting": "night", "notable": None}})
-                if any(o.get("bbox") for o in d.get("objects") or []):
+                if ref.tracks is not None and ready.intent is not None:
+                    from app.pipeline.mot.stream import merge_tracks
+                    d = merge_tracks(json.loads(json.dumps(d)), ref.tracks)
+                elif any(o.get("bbox") for o in d.get("objects") or []):
                     d = postprocess(motion, await asyncio.to_thread(cv2.imread, ref.jpg_path), d)
                 frame = Frame(video_id=video_id, seq=ref.raw_idx, ts=ref.ts, zone=ref.zone, lat=ref.lat, lon=ref.lon, alt_m=ref.alt_m,
                               image_url=f"/static/frames/{video_id}/{ref.raw_idx}.jpg",
@@ -160,6 +191,8 @@ async def ingest_clip_stream(path: str, video_id: str, patrol_plan: list[tuple[s
                 job.progress()
                 i += 1
         job.m.skipped_gaps = buf.skipped
+        if pipe is not None:
+            await asyncio.to_thread(pipe.flush)
 
     tasks = [asyncio.create_task(decoder()), asyncio.create_task(consumer())] + \
             [asyncio.create_task(vlm_worker(frames_q, intents_q, job, vlm, cache, store)) for _ in range(n)]

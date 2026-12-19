@@ -67,3 +67,12 @@ Adapted the spec to this codebase (SQLite, sync VLM): decoder -> bounded queue -
 | Time compression | The rainy-street clip raised 18 false loitering alerts because 26 s were stretched to 9 min → that clip runs in real time | 0 alerts on normal street traffic |
 | Agent | "How many critical alerts" and "was there an abduction" fell through to search → severity counting + incident lookup | 10/10 Q&A |
 | Measurement | `scripts/measure.py` (7.1-7.7) with expected alerts written into every text scenario before running it | `docs/metrics/METRICS.md` |
+
+## MOT, behaviour, guard rules, new UI
+| Change | Finding / decision | Verified by |
+|---|---|---|
+| Green/cream UI: eye splash, dashboard (upload, rules, chat), Search, Replay, light/dark | | screenshots, upload -> replay handoff in a real browser |
+| `guard_absent_gate`, `visitor_at_unmanned_gate`, plain-English "no guard at the gate for N minutes" | Absence must mean "watched and not seen", not "drone was elsewhere" | `test_guard_absent_fires_only_while_the_gate_is_watched`; 4 alerts added to existing patrols were each checked and added to their `# expect:` lines |
+| MOT + behaviour + authorisation | BoT-SORT needs torch, so it is optional; loitering excludes `crossing` and never relies on a uniform | `tests/test_l_mot_context.py` |
+| Database | Gemini client was garbage-collected mid-request; every boot re-seeded a remote database -> cached client, batched embeddings, re-seed only when the seed fingerprint changes | deploy logs |
+| `measure.py` | crashed on Windows (cp1252) | run with UTF-8 |

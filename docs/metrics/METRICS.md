@@ -1,6 +1,6 @@
 # HollowEye measurements
 
-_Generated 2026-12-19 14:36 by `scripts/measure.py`._
+_Generated 2026-12-19 20:37 by `scripts/measure.py`._
 
 ## 7.1 Detection quality
 
@@ -8,14 +8,14 @@ no labels yet: run `prepare-labels`, then fill docs/eval/labels.json
 
 ## 7.2 Alert correctness
 
-20 text scenarios, 38 expected alerts: **recall 100.0%**, **2 extra alerts** (precision 95.0%).
+21 text scenarios, 46 expected alerts: **recall 100.0%**, **2 extra alerts** (precision 95.8%).
 
 | Scenario | Expected | Fired correctly | Missed | Extra |
 |---|---|---|---|---|
-| cab_blocking_gate | 1 | 1 | - | - |
+| cab_blocking_gate | 2 | 2 | - | - |
 | car_break_in | 2 | 2 | - | - |
 | casing_motorcycle | 2 | 2 | - | - |
-| child_abduction_attempt | 2 | 2 | - | - |
+| child_abduction_attempt | 3 | 3 | - | - |
 | delivery_rush | 1 | 1 | - | - |
 | elderly_fall | 1 | 1 | - | - |
 | fight_in_parking | 3 | 3 | - | - |
@@ -28,9 +28,10 @@ no labels yet: run `prepare-labels`, then fill docs/eval/labels.json
 | repeat_vehicle | 2 | 2 | - | - |
 | society_party | 2 | 2 | - | - |
 | stalker_following | 2 | 2 | - | - |
-| suspicious_suv_idle | 4 | 4 | - | - |
+| suspicious_suv_idle | 6 | 6 | - | - |
 | tailgating_gate | 2 | 2 | - | - |
 | unknown_drone | 1 | 1 | - | drone_over_complex@20:23 |
+| unmanned_gate_night | 4 | 4 | - | - |
 | wall_climber | 4 | 4 | - | - |
 
 | Real clip | Expected rules | Fired | OK |

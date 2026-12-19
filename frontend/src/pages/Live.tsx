@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { api } from "../lib/api";
+import Tracks from "../components/Tracks";
 import { Badge, FrameView, IngestStrip, Page, RunsTable } from "../components/ui";
 
 type Msg = any;
@@ -99,6 +100,7 @@ export default function Live() {
         </div>
       </div>
       {runs.length > 0 && <RunsTable runs={runs} />}
+      <Tracks videoId={vid} refresh={running ? 0 : prog.i} />
       <div className="card">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}><h2 style={{ margin: 0 }}>Timeline</h2>
           <span className="mono" style={{ color: "var(--muted)" }}>frame {prog.i}/{prog.total}{metrics ? ` · ${metrics.events} events · ${metrics.alerts} alerts · ${metrics.avg_rules_checked}/${metrics.total_rules} rules/event` : ""}</span></div>

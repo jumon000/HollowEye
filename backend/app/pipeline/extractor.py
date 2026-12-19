@@ -19,7 +19,8 @@ def extract(frame: Frame) -> list[EventDraft]:
                 drafts.append(EventDraft(ts=frame.ts, frame_id=frame.frame_id, video_id=frame.video_id,
                                          object_type=obj.get("type") or "other", subtype=obj.get("subtype"),
                                          zone=frame.zone, action=obj.get("action"), attrs=dict(attrs),
-                                         hint=hint, bbox=obj.get("bbox")))
+                                         hint=hint, bbox=obj.get("bbox"), disp=obj.get("disp"),
+                                         confidence=float(obj["confidence"]) if obj.get("confidence") is not None else None))
         except Exception:   # malformed VLM object: skip, keep pipeline alive
             continue
     return drafts

@@ -1,0 +1,17 @@
+# Duty roster for the complex (demo data). Authorisation needs roster + shift + zone permission + a trusted access event;
+# a uniform or a caption saying "guard" is never enough on real video. Times are property-local.
+personnel:
+  - {id: G-01, name: "Night guard", role: night_guard, active: true,
+     zones: [main_gate, driveway, parking, basement, boundary_north, boundary_south],
+     shifts: [{start: "22:00", end: "06:00"}]}
+  - {id: G-02, name: "Day guard", role: day_guard, active: true, zones: [main_gate, driveway, parking, lobby],
+     shifts: [{start: "06:00", end: "22:00"}]}
+patrol_routes:
+  - route_id: perimeter
+    name: Night perimeter round
+    active: true
+    checkpoints: [{zone: main_gate}, {zone: driveway}, {zone: boundary_south}, {zone: boundary_north}, {zone: basement}]
+# Trusted events (badge reader / patrol device). One is linked to a track only when exactly one person is in that zone.
+access_events:
+  - {personnel_id: G-01, zone: boundary_north, at: "2026-12-12T02:10:00", type: badge_scan}
+  - {personnel_id: G-01, zone: basement, at: "2026-12-12T02:16:00", type: patrol_device}

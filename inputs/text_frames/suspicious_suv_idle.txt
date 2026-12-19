@@ -1,6 +1,6 @@
 # title: SUV idling at the gate after midnight
 # A black SUV waits at the gate with its lights off for half an hour; the driver gets out to look in.
-# expect: gate_blocked@01:09, vehicle_night_dwell@01:18, night_person_gate@01:24, loitering@01:29
+# expect: gate_blocked@01:09, vehicle_night_dwell@01:18, night_person_gate@01:24, loitering@01:29, guard_absent_gate@01:09, visitor_at_unmanned_gate@01:29
 # Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
 2026-12-13T00:52:00 | main_gate | black SUV stops at main gate with headlights off
 2026-12-13T01:00:00 | main_gate | black SUV parked at main gate

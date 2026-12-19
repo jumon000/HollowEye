@@ -3,7 +3,10 @@ from typing import Any, Literal, Optional, Union
 import yaml
 from pydantic import BaseModel, Field, field_validator
 
-ALLOWED_FIELDS = {"dwell_seconds", "visits_today", "seconds_since_first_seen", "is_night", "zone_is_restricted", "action"}
+ALLOWED_FIELDS = {"dwell_seconds", "visits_today", "seconds_since_first_seen", "is_night", "zone_is_restricted", "action",
+                  "behavior_label", "movement_score", "movement_distance", "observation_coverage", "track_confidence",
+                  "authorization_status", "authorized_role", "authorized_for_zone", "on_valid_shift", "patrol_route_match",
+                  "checkpoint_confirmed", "track_lost", "people_in_zone", "guard_absent_seconds"}
 OPS = {"==", "!=", ">", ">=", "<", "<=", "in"}
 
 
@@ -33,6 +36,11 @@ class On(BaseModel):
     subtype: Optional[str] = None
 
 
+class Context(BaseModel):
+    model_config = {"extra": "forbid"}
+    exclude_if: Optional[Literal["verified_authorized_guard"]] = None
+
+
 class Rule(BaseModel):
     id: str
     name: str = ""
@@ -44,6 +52,8 @@ class Rule(BaseModel):
     severity_night: Optional[Literal["low", "medium", "high", "critical"]] = None
     cooldown_s: int = 600
     expect_within_s: Optional[int] = None         # absence rules
+    require_observed: bool = False                # absence: only time the zone was actually being watched counts
+    context: Context = Field(default_factory=Context)
     message: str
     recommendation: str = ""
     requires: list[str] = Field(default_factory=list)

@@ -119,5 +119,6 @@ class PgStore(Store):
 
     def clear(self) -> None:
         with self.lock:
-            self.conn.execute("truncate alerts, events, frames, videos, baseline, rules, dead_letters, ingest_jobs restart identity")
+            self.conn.execute("truncate alerts, events, frames, videos, baseline, rules, dead_letters, ingest_jobs, tracking_sessions, object_tracks, "
+                              "track_observations, authorization_observations, seed_meta restart identity cascade")
             self.conn.commit()

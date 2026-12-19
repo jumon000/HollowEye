@@ -153,6 +153,12 @@ def explain():
     return [{"query": k, "sql": v[0], "plan": s.explain(v[0], v[1])} for k, v in qs.items()]
 
 
+@router.get("/tracks")
+def tracks(video_id: str | None = None, limit: int = 300):
+    """Per-object behaviour, dwell, authorisation status and supporting evidence (no personal names are returned)."""
+    return _store().tracks(video_id, limit)
+
+
 # ---------- replay (SSE) ----------
 @router.get("/replay/stream")
 async def replay_stream(video_id: str, speed: float = 1.0):

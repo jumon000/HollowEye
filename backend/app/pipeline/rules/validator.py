@@ -35,10 +35,12 @@ def validate(spec: dict, existing: list[Rule] | None = None) -> dict:
             for other in existing or []:
                 if other.id == rule.id:
                     continue
-                same_bucket = other.on.object_type == rule.on.object_type and set(other.zones()) & set(rule.zones())
+                same_bucket = (other.on.object_type == rule.on.object_type and set(other.zones()) & set(rule.zones())
+                               and other.type == rule.type and other.on.subtype == rule.on.subtype)
                 overlap = other.hours() & rule.hours()
                 if same_bucket and overlap:
-                    same_when = [c.model_dump() for c in other.when] == [c.model_dump() for c in rule.when]
+                    same_when = ([c.model_dump() for c in other.when] == [c.model_dump() for c in rule.when]
+                                 and other.expect_within_s == rule.expect_within_s and other.active == rule.active)
                     (errors if same_when else warnings).append(
                         f"{'duplicate of' if same_when else 'overlaps with'} active rule '{other.id}' (same bucket and hours)")
     return {"valid": not errors, "errors": errors, "warnings": warnings, "rule": rule.model_dump(mode="json") if rule and not errors else None}

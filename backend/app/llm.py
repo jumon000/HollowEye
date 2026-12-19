@@ -36,10 +36,20 @@ def _cached(key_src: str):
     return f, (json.loads(f.read_text()) if f.exists() else None)
 
 
+_CLIENT = None
+
+
+def gemini_client():
+    global _CLIENT
+    if _CLIENT is None:
+        from google import genai
+        _CLIENT = genai.Client(api_key=settings.google_api_key)
+    return _CLIENT
+
+
 def _gemini(model: str, prompt: str, image_jpg: Optional[bytes], system: Optional[str]) -> str:
-    from google import genai
     from google.genai import types
-    client = genai.Client(api_key=settings.google_api_key)
+    client = gemini_client()
     contents: list = []
     if image_jpg is not None:
         contents.append(types.Part.from_bytes(data=image_jpg, mime_type="image/jpeg"))

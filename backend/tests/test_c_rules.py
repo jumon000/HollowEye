@@ -60,7 +60,7 @@ def test_absence_rule_deadline():
 
 def test_rule_index_candidates():
     pipe, _ = run("2026-12-17T12:00:00 | basement | blue Ford F150 truck parked")
-    assert pipe.engine.total_rules == 15
+    assert pipe.engine.total_rules == 17
     assert pipe.engine.candidates_checked <= 3                         # not 15: only the matching buckets are looked at
 
 

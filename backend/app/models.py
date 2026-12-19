@@ -31,6 +31,8 @@ class EventDraft(BaseModel):
     track_id: str = ""
     hint: Optional[str] = None          # box-tracker id from the detector (same object across consecutive frames)
     bbox: Optional[list[float]] = None  # normalised x1,y1,x2,y2 when the frame came from the detector
+    disp: Optional[list[float]] = None  # camera-compensated movement since the previous frame (box diagonals)
+    confidence: Optional[float] = None
 
 
 class AlertDraft(BaseModel):
@@ -61,3 +63,18 @@ class TrackView(BaseModel):
     is_night: bool
     zone_is_restricted: bool
     hour: int
+    # behaviour / authorisation context (None = not measured, e.g. text-sim frames)
+    behavior_label: str = "unknown"
+    movement_score: Optional[float] = None
+    movement_distance: Optional[float] = None
+    observation_coverage: Optional[float] = None
+    track_confidence: Optional[float] = None
+    authorization_status: str = "not_verified"
+    authorized_role: Optional[str] = None
+    authorized_for_zone: Optional[bool] = None
+    on_valid_shift: Optional[bool] = None
+    patrol_route_match: bool = False
+    checkpoint_confirmed: bool = False
+    track_lost: bool = False
+    people_in_zone: int = 0
+    guard_absent_seconds: float = 0

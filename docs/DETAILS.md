@@ -246,3 +246,16 @@ No API key needed. Set `GOOGLE_API_KEY`, `VLM_MODEL`, `LLM_MODEL` (see `backend/
 5. **Agent memory across sessions** and a LangGraph graph for multi-step investigations (the LLM tool loop is in place).
 6. **Escalation budget** to get the LLM ratio under 10% on busy nights; human feedback to tune anomaly thresholds.
 7. **Live RTSP ingest and multi-drone** support; warm-start and retro-check when a new rule activates.
+
+## Tracking, behaviour and authorisation
+**Three separate questions.** Tracking: which detection is the same continuously observed object? Behaviour: what is it doing? Authorisation: is that allowed here and now?
+
+| Layer | Where | Notes |
+|---|---|---|
+| Multi-object tracker | `app/pipeline/mot/` | BoT-SORT (Ultralytics) for offline processing; a camera-motion-compensated IoU tracker on OpenCV for the 512 MB server, which cannot load torch. Track ids are temporary and scoped to camera + session. |
+| Tracking stream | `mot/stream.py` | `TRACKING_FPS` consecutive frames, no VLM dedup; movement accumulates between the frames the vision model sees. A tracker error leaves a gap, never a failed job. |
+| Behaviour | `app/pipeline/behavior/` | crossing / walking / stationary / patrolling_candidate / parked_candidate / unknown, per track. Dwell and coverage count observed time only. |
+| Authorisation | `app/pipeline/authorization.py`, `inputs/roster/roster.yaml` | roster + shift + zone permission + a trusted access event, linked only when exactly one person is in the zone. A uniform or caption never exempts anyone on real video. |
+| Rules | `guard_absent_gate`, `visitor_at_unmanned_gate`, fields such as `behavior_label`, `movement_score`, `authorization_status` | "No guard" counts only time the drone was actually watching the gate. |
+
+**Limits.** Movement is measured in camera-compensated image space (box diagonals), not calibrated ground metres. Tracks can switch or fragment under occlusion. Patrol-route similarity is shown as context and never whitelists anyone. Text frames carry no boxes, so their behaviour is `unknown`. Live uploads use `TRACKING_ENABLED=off` on the free server. Not built from the spec: `rule_track_state` table, checkpoint time windows, appearance re-identification. The spec names Supabase / Next.js / LangGraph; this project keeps its existing Postgres / Vite React / tool-calling agent.

@@ -41,6 +41,16 @@ class Settings:
     max_active_jobs: int = field(default_factory=lambda: int(_f("MAX_ACTIVE_JOBS", 2)))
     max_upload_mb: int = field(default_factory=lambda: int(_f("MAX_UPLOAD_MB", 50)))
     max_clip_seconds: int = field(default_factory=lambda: int(_f("MAX_CLIP_SECONDS", 120)))
+    # multi-object tracking, behaviour and authorisation (CONTEXT_UPDATE_MOT_CONTEXT.md). All thresholds are tunable.
+    tracking_enabled: bool = field(default_factory=lambda: os.environ.get("TRACKING_ENABLED", "off").lower() in ("on", "1", "true"))
+    tracking_fps: float = field(default_factory=lambda: _f("TRACKING_FPS", 5))
+    tracker_backend: str = field(default_factory=lambda: os.environ.get("TRACKER_BACKEND", "botsort"))
+    tracking_confidence: float = field(default_factory=lambda: _f("TRACKING_CONFIDENCE", 0.25))
+    track_lost_grace_s: float = field(default_factory=lambda: _f("TRACK_LOST_GRACE_S", 45))
+    stationary_score: float = field(default_factory=lambda: _f("STATIONARY_SCORE", 0.15))       # mean movement, box diagonals per sample
+    crossing_straightness: float = field(default_factory=lambda: _f("CROSSING_STRAIGHTNESS", 0.75))
+    crossing_distance: float = field(default_factory=lambda: _f("CROSSING_DISTANCE", 2.0))      # box diagonals of net travel
+    zone_watch_gap_s: int = field(default_factory=lambda: int(_f("ZONE_WATCH_GAP_S", 900)))     # drone away longer than this -> watch restarts
     allowed_origins: str = field(default_factory=lambda: os.environ.get("ALLOWED_ORIGINS", "*"))
     # object detection (app/cv): auto = YOLO if the ONNX weights exist, else the Gemini/mock describer
     detector: str = field(default_factory=lambda: os.environ.get("DETECTOR", "auto"))           # auto | yolo | vlm | mock

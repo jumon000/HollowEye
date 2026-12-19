@@ -12,6 +12,7 @@ import json
 import sys
 import time
 from collections import Counter
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import cv2
@@ -24,6 +25,8 @@ from app.cv.describer import DroneCVDescriber, draw_marks, postprocess   # noqa:
 from app.cv.motion import EgoMotionTracker                       # noqa: E402
 from app.ingest.dedup import Deduper                             # noqa: E402
 from app.ingest.sampler import sample_frames                     # noqa: E402
+from app.pipeline.mot import make_tracker                        # noqa: E402
+from app.pipeline.mot.stream import TrackingStream, merge_tracks  # noqa: E402
 from app.zones import ZONES                                      # noqa: E402
 
 
@@ -56,11 +59,13 @@ def main() -> None:
     ap.add_argument("--enrich", action="store_true")
     ap.add_argument("--out", default=str(ROOT / "showcase"))
     ap.add_argument("--previews", type=int, default=3)
+    ap.add_argument("--track-fps", type=float, default=settings.tracking_fps, help="0 = old 1 fps ego-motion only")
+    ap.add_argument("--tracker", default=settings.tracker_backend, help="botsort (needs ultralytics) | egomotion")
     a = ap.parse_args()
     if a.all:
         import yaml
         folder = ROOT.parent / "inputs" / "clips"
-        clips = yaml.safe_load((folder / "clips.yaml").read_text()) or []
+        clips = yaml.safe_load((folder / "clips.yaml").read_text(encoding="utf-8")) or []
         done = 0
         for c in clips:
             f = folder / c["file"]
@@ -88,13 +93,27 @@ def run(a) -> None:
         old.unlink()
     frames, ms, classes, sampled = [], [], Counter(), 0
     t_all = time.time()
-    for idx, img in sample_frames(a.video, a.fps, a.width):
+    mot, every = None, 1
+    if a.track_fps > 0:
+        mot = TrackingStream(det.detect_objects, make_tracker(a.tracker, session_id=a.id))
+        every = max(1, round(a.track_fps / a.fps))
+    base = datetime.fromisoformat(a.start)
+    for fine, (fine_idx, img) in enumerate(sample_frames(a.video, a.fps * every, a.width)):
+        idx = fine_idx // every
         if idx / a.fps > a.max_seconds:
             break
+        if mot is not None:
+            mot.feed(img, base + timedelta(seconds=fine / (a.fps * every)))
+        if fine_idx % every:
+            continue
         sampled += 1
+        tracks = mot.take() if mot is not None else None
         if not dedup.keep(img):
             continue
-        intent = postprocess(motion, img, det.describe(img))
+        intent = det.describe(img)
+        intent = merge_tracks(intent, tracks) if mot is not None else postprocess(motion, img, intent)
+        if mot is not None:
+            intent["detector"]["tracker"] = mot.tracker.backend
         ms.append(intent["detector"]["ms"])
         classes.update(o.get("subtype") or o["type"] for o in intent["objects"])
         name = f"{idx}.jpg"
@@ -105,9 +124,11 @@ def run(a) -> None:
     stats = {"sampled": sampled, "kept": len(frames), "detector": det.name, "weights": Path(a.weights).name,
              "avg_detect_ms": round(sum(ms) / max(len(ms), 1)), "detections": sum(classes.values()), "classes": dict(classes.most_common()),
              "frame_wh": frames[0]["intent"]["detector"]["frame_wh"] if frames else None, "wall_s": round(time.time() - t_all, 1)}
+    if mot is not None:
+        stats.update(tracker=mot.tracker.backend, tracking_fps=round(a.fps * every, 2), tracking_frames=mot.frames, track_ids=len(mot.ids))
     man = {"video_id": a.id, "title": a.title, "source": a.source, "plan": parse_plan(a.plan), "start": a.start, "step_s": a.step,
            "stats": stats, "frames": frames}
-    (out / "manifest.json").write_text(json.dumps(man, indent=1))
+    (out / "manifest.json").write_text(json.dumps(man, indent=1), encoding="utf-8")
     prev = ROOT.parent / "docs" / "samples"
     prev.mkdir(parents=True, exist_ok=True)
     for f in sorted(frames, key=lambda f: -len(f["intent"]["objects"]))[:a.previews]:

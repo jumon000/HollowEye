@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
+from app.ingest.embed import warm
 from app.ingest.scene import save_scene
 from app.ingest.text_sim import load_scenario
 from app.pipeline import extractor
@@ -60,6 +61,7 @@ def seed(store: Store) -> dict:
     for r in rules:
         store.save_rule(r.id, r.version, "active", r.model_dump(mode="json"), "default rule")
     all_metrics = {}
+    warm([f.description for vid in ORDER for f in load_scenario(SCENARIOS / f"{vid}.txt")])
     for vid in ORDER:
         frames = load_scenario(SCENARIOS / f"{vid}.txt")
         for f in frames:
@@ -72,3 +74,11 @@ def seed(store: Store) -> dict:
         all_metrics[vid] = pipe.metrics()
     store.commit()
     return all_metrics
+
+
+def materialize_scenes() -> None:
+    """Re-draw the text-frame pictures (the disk is ephemeral) without touching the database."""
+    for vid in ORDER:
+        for f in load_scenario(SCENARIOS / f"{vid}.txt"):
+            lt = local(f.ts)
+            save_scene(f, lt.hour, lt.strftime("%H:%M"))

@@ -18,6 +18,7 @@ class FrameRef:                      # frames queue
     lat: float
     lon: float
     alt_m: float
+    tracks: Optional[list] = None     # tracker output for this frame when the MOT stream is on
 
 
 @dataclass

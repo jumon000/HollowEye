@@ -10,7 +10,7 @@ const BRIEF: [string, string, string][] = [
   ["Telemetry + video frames", "Time · zone · altitude per frame; real drone footage, text-sim and clip upload", "/replay"],
   ["Real object detection", "YOLO11 + tiled inference for small aerial objects, boxes on every frame", "/search"],
   ["Objects and events, logged", "“Blue Ford F150 spotted at basement, 12:00.”", "/logs"],
-  ["Alerts from rules", "11 residential rules + anomaly layer, each with a recommended action", "/alerts"],
+  ["Alerts from rules", "17 residential rules + anomaly layer, each with a recommended action", "/alerts"],
   ["Frame-by-frame index", "Query by time, object, colour or meaning", "/search"],
   ["Context across the video", "Tracks remember visits, dwell time and history", "/alerts"],
   ["One-sentence summary", "Per patrol, at the top of this page", "/briefing"],

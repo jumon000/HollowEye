@@ -72,7 +72,7 @@ def prepare_labels(n_per_clip: int = 10) -> None:
     (EVAL / "frames").mkdir(parents=True, exist_ok=True)
     labels = {}
     for man in sorted(SHOWCASE.glob("*/manifest.json")):
-        m = json.loads(man.read_text())
+        m = json.loads(man.read_text(encoding="utf-8"))
         frames = m["frames"]
         step = max(1, len(frames) // n_per_clip)
         for f in frames[::step][:n_per_clip]:
@@ -81,9 +81,9 @@ def prepare_labels(n_per_clip: int = 10) -> None:
             labels[key] = {t: None for t in TYPES}
     p = EVAL / "labels.json"
     if p.exists():
-        old = json.loads(p.read_text())
+        old = json.loads(p.read_text(encoding="utf-8"))
         labels.update({k: v for k, v in old.items() if k in labels})
-    p.write_text(json.dumps(labels, indent=1))
+    p.write_text(json.dumps(labels, indent=1), encoding="utf-8")
     print(f"{len(labels)} frames in {EVAL/'frames'}; fill in the true count of each type per frame in {p}")
 
 
@@ -92,13 +92,13 @@ def detection(manifest_dir: Path = SHOWCASE) -> dict:
     p = EVAL / "labels.json"
     if not p.exists():
         return {"status": "no labels yet: run `prepare-labels`, then fill docs/eval/labels.json"}
-    labels = {k: v for k, v in json.loads(p.read_text()).items() if all(v.get(t) is not None for t in TYPES)}
+    labels = {k: v for k, v in json.loads(p.read_text(encoding="utf-8")).items() if all(v.get(t) is not None for t in TYPES)}
     if not labels:
         return {"status": "labels.json has no completed frames"}
     pred: dict[str, Counter] = {}
     source = Counter()
     for man in sorted(manifest_dir.glob("*/manifest.json")):
-        m = json.loads(man.read_text())
+        m = json.loads(man.read_text(encoding="utf-8"))
         for f in m["frames"]:
             c = Counter(o["type"] for o in f["intent"]["objects"] if not o.get("tentative"))
             pred[f"{m['video_id']}/{f['file']}"] = c
@@ -139,7 +139,7 @@ def alert_correctness(state) -> dict:
                      "extra": sorted(map("@".join, extra))})
     clips = []
     cfg = REPO / "inputs" / "clips" / "clips.yaml"
-    for c in (yaml.safe_load(cfg.read_text()) or []) if cfg.exists() else []:
+    for c in (yaml.safe_load(cfg.read_text(encoding="utf-8")) or []) if cfg.exists() else []:
         if not (SHOWCASE / c["id"] / "manifest.json").exists():
             continue
         got = sorted({a["rule_id"] or a["kind"] for a in state.store.query_alerts(video_id=c["id"], limit=10000) if not a["is_info"]})
@@ -280,7 +280,7 @@ def _stream_vs_sequential() -> bool:
 # ----------------------------------------------------------------------------------------------- report
 def write(results: dict) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "metrics.json").write_text(json.dumps(results, indent=1, default=str))
+    (OUT / "metrics.json").write_text(json.dumps(results, indent=1, default=str), encoding="utf-8")
     L = ["# HollowEye measurements", "", f"_Generated {time.strftime('%Y-%m-%d %H:%M')} by `scripts/measure.py`._", ""]
     d = results.get("detection")
     if d and "per_type" in d:
@@ -327,7 +327,7 @@ def write(results: dict) -> None:
               f"- Backtest == live (rule alerts): **{t['backtest_equals_live']}/{t['videos']}** videos",
               f"- Streaming == sequential ingest: **{'yes' if t['streaming_equals_sequential'] else 'NO'}**",
               f"- Mismatches: {', '.join(t['mismatched_videos']) or 'none'}", ""]
-    (OUT / "METRICS.md").write_text("\n".join(L))
+    (OUT / "METRICS.md").write_text("\n".join(L), encoding="utf-8")
     print("\n".join(L))
 
 
@@ -340,7 +340,7 @@ def main() -> None:
     if a.what == "prepare-labels":
         prepare_labels(); return
     prev = OUT / "metrics.json"
-    results = json.loads(prev.read_text()) if prev.exists() else {}
+    results = json.loads(prev.read_text(encoding="utf-8")) if prev.exists() else {}
     need_state = a.what in ("all", "alerts", "memory", "determinism")
     state = boot() if need_state else None
     c = client(a.base) if a.what in ("all", "agent", "speed", "efficiency") else None

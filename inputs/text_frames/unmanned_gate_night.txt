@@ -1,0 +1,11 @@
+# title: Night: the gate is left without a guard
+# The guard walks off; the drone keeps watching the gate. A visitor arrives and waits.
+# expect: night_person_gate@23:30, guard_absent_gate@23:21, visitor_at_unmanned_gate@23:34, loitering@23:36
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-19T23:00:00 | main_gate | guard standing at main gate
+2026-12-19T23:05:00 | main_gate | guard walking away from the main gate
+2026-12-19T23:12:00 | main_gate | empty gate, nothing moving
+2026-12-19T23:21:00 | main_gate | empty gate, nothing moving
+2026-12-19T23:30:00 | main_gate | person standing at main gate
+2026-12-19T23:34:00 | main_gate | person still standing at main gate
+2026-12-19T23:36:00 | main_gate | person still standing at main gate
