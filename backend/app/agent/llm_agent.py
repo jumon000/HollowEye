@@ -20,7 +20,8 @@ log = logging.getLogger("agent")
 
 TOOL_DOCS = """Tools (call ONE per step):
 - query_events(object_type?, subtype?, zone?, color?, video_id?, start?, end?, limit?)  detections, oldest first
-- query_alerts(severity?, video_id?, start?, end?, limit?)                                alerts raised by rules / anomaly layer
+- query_alerts(severity?, rule?, video_id?, start?, end?)      alerts raised by rules / anomaly layer: counts per rule over ALL
+                                                                 matches, then the most severe ones (rule names are in by_rule)
 - object_counts(video_id?)                                       distinct tracked objects per type/subtype/colour
 - track_history(track_id)                                        every sighting of one tracked object (dwell, path)
 - semantic_search(text, k?)                                      frames whose description is closest to the text
@@ -83,9 +84,19 @@ class LLMAgent:
             self._remember(rows)
             return {"count": len(rows), "events": [_compact_event(e) for e in rows]}
         if name == "query_alerts":
-            rows = [a for a in s.query_alerts(limit=lim, **{k: args[k] for k in ("severity", "start", "end", "video_id") if k in args})]
-            self._remember(rows)
-            return {"count": len(rows), "alerts": [_compact_alert(a) for a in rows]}
+            rows = s.query_alerts(limit=2000, **{k: args[k] for k in ("severity", "start", "end", "video_id") if k in args})
+            if args.get("rule"):
+                want = str(args["rule"]).lower()
+                rows = [a for a in rows if want in str(a.get("rule_id") or a.get("kind")).lower()]
+            by_rule: dict[str, int] = {}
+            for a in rows:
+                key = a.get("rule_id") or a.get("kind")
+                by_rule[key] = by_rule.get(key, 0) + 1
+            rank = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+            top = sorted(rows, key=lambda a: (rank.get(a.get("severity"), 4), a["ts"]))[:20]
+            self._remember(top)
+            return {"count": len(rows), "by_rule": by_rule,
+                    "alerts": [{k: v for k, v in _compact_alert(a).items() if k not in ("recommendation", "track", "info_only")} for a in top]}
         if name == "object_counts":
             return s.object_counts(video_id=args.get("video_id"))
         if name == "track_history":
@@ -142,7 +153,7 @@ class LLMAgent:
             except Exception as e:                       # noqa: BLE001 - a bad argument is reported back to the model
                 res = {"error": f"{type(e).__name__}: {e}"}
             used.append(name)
-            scratch.append(f"[{step + 1}] {name}({json.dumps(out.get('args') or {})}) -> {json.dumps(res, default=str)[:3500]}")
+            scratch.append(f"[{step + 1}] {name}({json.dumps(out.get('args') or {})}) -> {json.dumps(res, default=str)[:6000]}")
         return None
 
     def _frames(self, ids: list[int]) -> list[dict]:
