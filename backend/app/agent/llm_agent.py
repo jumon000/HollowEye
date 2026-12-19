@@ -138,7 +138,6 @@ class LLMAgent:
         if self.router is not None:                  # ground the model: counting and incident lookups are done exactly, in code
             try:
                 facts = self.run_tool("precise_answer", {"question": message})
-                used.append("precise_answer")
                 scratch.append(f"[0] precise_answer (exact database lookup; trust its counts, days and incidents unless it says "
                                f"it only found the closest matches) -> {json.dumps(facts, default=str)[:3000]}")
             except Exception as e:                   # noqa: BLE001 - the model can still use the other tools
