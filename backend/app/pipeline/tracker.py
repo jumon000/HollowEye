@@ -35,6 +35,7 @@ class Track:
     frames_seen: int = 1
     action: Optional[str] = None
     last_hint: Optional[str] = None
+    last_bbox: Optional[list] = None
 
     @property
     def signature(self) -> str:
@@ -74,6 +75,15 @@ def _compatible(t: Track, ev: EventDraft) -> bool:
     return True
 
 
+def _same_spot(a: Optional[list], b: Optional[list]) -> bool:
+    """The box tracker dropped the object and gave it a new id: it is the same one if it reappears where it was last seen."""
+    if not a or not b:
+        return False
+    dist = ((a[0] + a[2] - b[0] - b[2]) ** 2 + (a[1] + a[3] - b[1] - b[3]) ** 2) ** 0.5 / 2
+    size = max(((a[2] - a[0]) ** 2 + (a[3] - a[1]) ** 2) ** 0.5, ((b[2] - b[0]) ** 2 + (b[3] - b[1]) ** 2) ** 0.5)
+    return dist <= size
+
+
 class Tracker:
     def __init__(self) -> None:
         self.tracks: dict[str, Track] = {}
@@ -99,7 +109,7 @@ class Tracker:
                 continue
             # a NEW box track next to a recently box-tracked object is a different object (the box tracker would have
             # linked it otherwise); re-ID across a longer gap (the drone came back later) is still allowed
-            if ev.hint and t.last_hint and t.last_hint != ev.hint and gap <= settings.hint_window_s:
+            if ev.hint and t.last_hint and t.last_hint != ev.hint and gap <= settings.hint_window_s and not _same_spot(t.last_bbox, ev.bbox):
                 continue
             strong = t.strong and sum(1 for k in ID_FIELDS if ev.attrs.get(k)) >= 2
             window = settings.reid_window_s if strong else settings.track_gap_s
@@ -114,7 +124,7 @@ class Tracker:
             t = Track(track_id=self._new_id(ev), object_type=ev.object_type, subtype=ev.subtype,
                       attrs={k: v for k, v in ev.attrs.items() if k in ID_FIELDS},
                       first_seen=ev.ts, last_seen=ev.ts, zone=ev.zone, zone_enter_ts=ev.ts, visits_today=1,
-                      last_visit_start=ev.ts, action=ev.action, last_hint=ev.hint)
+                      last_visit_start=ev.ts, action=ev.action, last_hint=ev.hint, last_bbox=ev.bbox)
             self.tracks[t.track_id] = t
             ev.track_id = t.track_id
             if ev.hint:
@@ -138,6 +148,7 @@ class Tracker:
         if ev.subtype and not t.subtype:
             t.subtype = ev.subtype
         t.last_seen, t.frames_seen, t.action = ev.ts, t.frames_seen + 1, ev.action or t.action
+        t.last_bbox = ev.bbox or t.last_bbox
         ev.track_id = t.track_id
         if ev.hint:
             t.last_hint = ev.hint

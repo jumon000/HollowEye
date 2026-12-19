@@ -24,7 +24,7 @@
   start: "2026-12-18T01:50:00"
   step: 10
   expect: "restricted_zone_intrusion (YOLO); wall_climbing needs the VLM (--enrich) to read the 'climbing' action"
-  expect_rules: [restricted_zone_intrusion]
+  expect_rules: [restricted_zone_intrusion, wall_climbing]   # wall_climbing added once the VLM labels read "climbing"
 
 - file: shop_street_rain.mp4
   id: shop_street_rain

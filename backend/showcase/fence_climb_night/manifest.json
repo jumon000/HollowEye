@@ -13,19 +13,23 @@
  "stats": {
   "sampled": 17,
   "kept": 16,
-  "detector": "yolo11m+tiles",
+  "detector": "yolo11m+tiles+gemini-marks",
   "weights": "yolo11m.onnx",
-  "avg_detect_ms": 3438,
-  "detections": 11,
+  "avg_detect_ms": 14128,
+  "detections": 8,
   "classes": {
-   "person": 10,
+   "person": 7,
    "bird": 1
   },
   "frame_wh": [
    772,
    1100
   ],
-  "wall_s": 56.4
+  "wall_s": 466.4,
+  "tracker": "botsort",
+  "tracking_fps": 5.0,
+  "tracking_frames": 85,
+  "track_ids": 3
  },
  "frames": [
   {
@@ -42,14 +46,15 @@
      "passes": 5,
      "raw": 0,
      "kept": 0,
-     "ms": 3154.3,
-     "model": "yolo11m+tiles",
+     "ms": 8897.4,
+     "model": "yolo11m+tiles+gemini-marks",
      "templated": true,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -67,14 +72,15 @@
      "passes": 5,
      "raw": 0,
      "kept": 0,
-     "ms": 3509.0,
-     "model": "yolo11m+tiles",
+     "ms": 9641.7,
+     "model": "yolo11m+tiles+gemini-marks",
      "templated": true,
      "conf_threshold": 0.35,
      "frame_wh": [
       772,
       1100
-     ]
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -92,14 +98,15 @@
      "passes": 5,
      "raw": 0,
      "kept": 0,
-     "ms": 3686.1,
-     "model": "yolo11m+tiles",
+     "ms": 23983.6,
+     "model": "yolo11m+tiles+gemini-marks",
      "templated": true,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -117,14 +124,15 @@
      "passes": 5,
      "raw": 0,
      "kept": 0,
-     "ms": 3424.6,
-     "model": "yolo11m+tiles",
+     "ms": 24903.3,
+     "model": "yolo11m+tiles+gemini-marks",
      "templated": true,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -142,14 +150,15 @@
      "passes": 5,
      "raw": 0,
      "kept": 0,
-     "ms": 3652.5,
-     "model": "yolo11m+tiles",
+     "ms": 8291.0,
+     "model": "yolo11m+tiles+gemini-marks",
      "templated": true,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -167,14 +176,15 @@
      "passes": 5,
      "raw": 0,
      "kept": 0,
-     "ms": 3813.9,
-     "model": "yolo11m+tiles",
+     "ms": 40861.4,
+     "model": "yolo11m+tiles+gemini-marks",
      "templated": true,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -182,31 +192,8 @@
    "raw_idx": 6,
    "file": "6.jpg",
    "intent": {
-    "description": "Night camera view: 1 person.",
-    "objects": [
-     {
-      "type": "person",
-      "subtype": null,
-      "color": null,
-      "make": null,
-      "model": null,
-      "action": null,
-      "count": 1,
-      "confidence": 0.218,
-      "det_label": "person",
-      "bbox": [
-       0.8807,
-       0.0002,
-       0.9992,
-       0.0925
-      ],
-      "source": "yolo",
-      "mark": 1,
-      "box_track": "B1",
-      "motion": null,
-      "tentative": true
-     }
-    ],
+    "description": "An aerial view shows a fenced property with a paved courtyard at night, including a red car on the street.",
+    "objects": [],
     "scene": {
      "lighting": "night",
      "notable": null
@@ -215,20 +202,15 @@
      "passes": 5,
      "raw": 1,
      "kept": 1,
-     "ms": 3740.0,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 20495.9,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": false
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -236,12 +218,12 @@
    "raw_idx": 7,
    "file": "7.jpg",
    "intent": {
-    "description": "Night camera view: 1 person standing.",
+    "description": "An aerial grayscale view of a paved driveway and yard with a fence and potted plants.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "black",
       "make": null,
       "model": null,
       "action": "standing",
@@ -254,10 +236,9 @@
        0.9989,
        0.0939
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.02
+      "action_source": "vlm"
      }
     ],
     "scene": {
@@ -268,24 +249,15 @@
      "passes": 5,
      "raw": 1,
      "kept": 1,
-     "ms": 3735.6,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 27483.3,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.004,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -293,7 +265,7 @@
    "raw_idx": 8,
    "file": "8.jpg",
    "intent": {
-    "description": "Night camera view: 1 person standing.",
+    "description": "An aerial grayscale night-vision shot shows a paved yard and garden area with a gate and a small person near the top.",
     "objects": [
      {
       "type": "person",
@@ -311,10 +283,9 @@
        0.9989,
        0.0908
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.01
+      "action_source": "vlm"
      }
     ],
     "scene": {
@@ -325,24 +296,15 @@
      "passes": 5,
      "raw": 1,
      "kept": 1,
-     "ms": 3731.1,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 12423.3,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.002,
-      "dy": -0.001,
-      "scale": 1.0,
-      "inliers": 399
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -350,30 +312,8 @@
    "raw_idx": 10,
    "file": "10.jpg",
    "intent": {
-    "description": "Night camera view: 1 person standing.",
-    "objects": [
-     {
-      "type": "person",
-      "subtype": null,
-      "color": null,
-      "make": null,
-      "model": null,
-      "action": "standing",
-      "count": 1,
-      "confidence": 0.224,
-      "det_label": "person",
-      "bbox": [
-       0.8922,
-       0.0003,
-       0.9994,
-       0.0931
-      ],
-      "source": "yolo",
-      "mark": 1,
-      "box_track": "B1",
-      "motion": 0.03
-     }
-    ],
+    "description": "An aerial security frame shows a person climbing a fence.",
+    "objects": [],
     "scene": {
      "lighting": "night",
      "notable": null
@@ -382,24 +322,15 @@
      "passes": 5,
      "raw": 1,
      "kept": 1,
-     "ms": 3483.7,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 7342.1,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.007,
-      "dy": 0.003,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -417,14 +348,15 @@
      "passes": 5,
      "raw": 0,
      "kept": 0,
-     "ms": 3442.0,
-     "model": "yolo11m+tiles",
+     "ms": 7339.9,
+     "model": "yolo11m+tiles+gemini-marks",
      "templated": true,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -432,15 +364,15 @@
    "raw_idx": 12,
    "file": "12.jpg",
    "intent": {
-    "description": "Night camera view: 1 person moving.",
+    "description": "An aerial security view shows a person climbing a fence at night.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "red",
       "make": null,
       "model": null,
-      "action": "moving",
+      "action": "climbing",
       "count": 1,
       "confidence": 0.258,
       "det_label": "person",
@@ -450,10 +382,9 @@
        0.3681,
        0.1797
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 2.5
+      "action_source": "vlm"
      }
     ],
     "scene": {
@@ -464,24 +395,15 @@
      "passes": 5,
      "raw": 1,
      "kept": 1,
-     "ms": 3274.8,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 6625.7,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.007,
-      "dy": 0.007,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -489,12 +411,12 @@
    "raw_idx": 13,
    "file": "13.jpg",
    "intent": {
-    "description": "Night camera view: 1 person moving.",
+    "description": "An aerial security view shows a person moving near a gate at night.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "black",
       "make": null,
       "model": null,
       "action": "moving",
@@ -507,10 +429,9 @@
        0.2065,
        0.2887
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 1.58
+      "action_source": "vlm"
      }
     ],
     "scene": {
@@ -521,24 +442,15 @@
      "passes": 5,
      "raw": 1,
      "kept": 1,
-     "ms": 3081.0,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 6698.4,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.002,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 398
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -546,15 +458,15 @@
    "raw_idx": 14,
    "file": "14.jpg",
    "intent": {
-    "description": "Night camera view: 2 people 1 moving.",
+    "description": "Security camera view showing two individuals interacting near a walled enclosure.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
-      "action": "moving",
+      "action": "climbing",
       "count": 1,
       "confidence": 0.819,
       "det_label": "person",
@@ -564,18 +476,22 @@
        0.5177,
        0.1649
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 1.53
+      "action_source": "vlm",
+      "box_track": "T6",
+      "disp": [
+       0.0269,
+       -0.0018
+      ]
      },
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "black",
       "make": null,
       "model": null,
-      "action": null,
+      "action": "moving",
       "count": 1,
       "confidence": 0.481,
       "det_label": "person",
@@ -585,10 +501,14 @@
        0.189,
        0.3542
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 2,
-      "box_track": "B2",
-      "motion": null
+      "action_source": "vlm",
+      "box_track": "T4",
+      "disp": [
+       -0.0602,
+       -0.0495
+      ]
      }
     ],
     "scene": {
@@ -599,24 +519,15 @@
      "passes": 5,
      "raw": 5,
      "kept": 2,
-     "ms": 3196.0,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 7097.9,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.007,
-      "dy": -0.0,
-      "scale": 0.999,
-      "inliers": 400
-     },
-     "box_tracks": 2
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -624,7 +535,7 @@
    "raw_idx": 15,
    "file": "15.jpg",
    "intent": {
-    "description": "Night camera view: 1 bird and 1 person moving.",
+    "description": "An aerial security camera frame captures a person climbing over a fence.",
     "objects": [
      {
       "type": "animal",
@@ -643,9 +554,7 @@
        0.117
       ],
       "source": "yolo",
-      "mark": 1,
-      "box_track": "B3",
-      "motion": null
+      "mark": 1
      },
      {
       "type": "person",
@@ -653,7 +562,7 @@
       "color": null,
       "make": null,
       "model": null,
-      "action": "moving",
+      "action": "climbing",
       "count": 1,
       "confidence": 0.374,
       "det_label": "person",
@@ -663,10 +572,9 @@
        0.5526,
        0.2226
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 2,
-      "box_track": "B1",
-      "motion": 0.15
+      "action_source": "vlm"
      }
     ],
     "scene": {
@@ -677,24 +585,15 @@
      "passes": 5,
      "raw": 3,
      "kept": 2,
-     "ms": 3033.6,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 6838.9,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.011,
-      "dy": -0.004,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 3
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -702,30 +601,8 @@
    "raw_idx": 16,
    "file": "16.jpg",
    "intent": {
-    "description": "Night camera view: 1 person standing.",
-    "objects": [
-     {
-      "type": "person",
-      "subtype": null,
-      "color": null,
-      "make": null,
-      "model": null,
-      "action": "standing",
-      "count": 1,
-      "confidence": 0.222,
-      "det_label": "person",
-      "bbox": [
-       0.0004,
-       0.0004,
-       0.1344,
-       0.2615
-      ],
-      "source": "yolo",
-      "mark": 1,
-      "box_track": "B2",
-      "motion": 0.38
-     }
-    ],
+    "description": "An aerial security camera frame shows a person running across a paved yard near a fence.",
+    "objects": [],
     "scene": {
      "lighting": "night",
      "notable": null
@@ -734,24 +611,15 @@
      "passes": 5,
      "raw": 1,
      "kept": 1,
-     "ms": 3052.9,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 7131.9,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       772,
       1100
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.007,
-      "dy": -0.003,
-      "scale": 0.999,
-      "inliers": 400
-     },
-     "box_tracks": 3
+     ],
+     "tracker": "botsort"
     }
    }
   }

@@ -13,34 +13,38 @@
  "stats": {
   "sampled": 11,
   "kept": 8,
-  "detector": "yolo11m+tiles",
+  "detector": "yolo11m+tiles+gemini-marks",
   "weights": "yolo11m.onnx",
-  "avg_detect_ms": 5080,
-  "detections": 18,
+  "avg_detect_ms": 13310,
+  "detections": 15,
   "classes": {
-   "person": 10,
-   "car": 8
+   "car": 8,
+   "person": 7
   },
   "frame_wh": [
    1280,
    701
   ],
-  "wall_s": 41.7
+  "wall_s": 232.5,
+  "tracker": "botsort",
+  "tracking_fps": 5.0,
+  "tracking_frames": 54,
+  "track_ids": 4
  },
  "frames": [
   {
    "raw_idx": 0,
    "file": "0.jpg",
    "intent": {
-    "description": "Night camera view: 1 person and 1 car.",
+    "description": "An infrared surveillance camera captures a person walking near a car parked outside at night.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "gray",
       "make": null,
       "model": null,
-      "action": null,
+      "action": "moving",
       "count": 1,
       "confidence": 0.891,
       "det_label": "person",
@@ -50,18 +54,19 @@
        0.5927,
        0.9133
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": null
+      "action_source": "vlm",
+      "box_track": "T1",
+      "disp": null
      },
      {
       "type": "vehicle",
       "subtype": "car",
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
-      "action": null,
+      "action": "parked",
       "count": 1,
       "confidence": 0.718,
       "det_label": "car",
@@ -71,10 +76,11 @@
        0.9084,
        0.9884
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 2,
-      "box_track": "B2",
-      "motion": null
+      "action_source": "vlm",
+      "box_track": "T2",
+      "disp": null
      }
     ],
     "scene": {
@@ -85,20 +91,15 @@
      "passes": 7,
      "raw": 10,
      "kept": 2,
-     "ms": 5333.6,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 11435.4,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       1280,
       701
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": false
-     },
-     "box_tracks": 2
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -106,12 +107,12 @@
    "raw_idx": 1,
    "file": "1.jpg",
    "intent": {
-    "description": "Night camera view: 1 person standing and 1 car parked.",
+    "description": "An infrared security camera view shows a person standing next to a car at night.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "grey",
       "make": null,
       "model": null,
       "action": "standing",
@@ -124,15 +125,19 @@
        0.603,
        0.9811
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.17
+      "action_source": "vlm",
+      "box_track": "T1",
+      "disp": [
+       0.0092,
+       0.153
+      ]
      },
      {
       "type": "vehicle",
       "subtype": "car",
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "parked",
@@ -145,10 +150,14 @@
        0.9088,
        0.9886
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 2,
-      "box_track": "B2",
-      "motion": 0.01
+      "action_source": "vlm",
+      "box_track": "T2",
+      "disp": [
+       0.0052,
+       0.0001
+      ]
      }
     ],
     "scene": {
@@ -159,24 +168,15 @@
      "passes": 7,
      "raw": 8,
      "kept": 2,
-     "ms": 5244.2,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 13862.7,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       1280,
       701
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 2
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -184,7 +184,7 @@
    "raw_idx": 2,
    "file": "2.jpg",
    "intent": {
-    "description": "Night camera view: 1 person standing and 1 car parked.",
+    "description": "An infrared outdoor security camera shows a person standing near a parked car at night.",
     "objects": [
      {
       "type": "person",
@@ -202,15 +202,19 @@
        0.6367,
        0.9883
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.14
+      "action_source": "vlm",
+      "box_track": "T1",
+      "disp": [
+       0.0738,
+       0.1047
+      ]
      },
      {
       "type": "vehicle",
       "subtype": "car",
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "parked",
@@ -223,10 +227,14 @@
        0.9089,
        0.9894
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 2,
-      "box_track": "B2",
-      "motion": 0.0
+      "action_source": "vlm",
+      "box_track": "T2",
+      "disp": [
+       -0.0006,
+       0.0008
+      ]
      }
     ],
     "scene": {
@@ -237,24 +245,15 @@
      "passes": 7,
      "raw": 8,
      "kept": 2,
-     "ms": 5250.5,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 13326.3,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       1280,
       701
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 2
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -262,12 +261,12 @@
    "raw_idx": 3,
    "file": "3.jpg",
    "intent": {
-    "description": "Night camera view: 1 person standing and 1 car parked.",
+    "description": "At night, an infrared security camera captures a person near a parked car.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "standing",
@@ -280,15 +279,19 @@
        0.6397,
        0.9994
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.04
+      "action_source": "vlm",
+      "box_track": "T1",
+      "disp": [
+       0.0126,
+       0.0384
+      ]
      },
      {
       "type": "vehicle",
       "subtype": "car",
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "parked",
@@ -301,10 +304,14 @@
        0.9086,
        0.9898
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 2,
-      "box_track": "B2",
-      "motion": 0.0
+      "action_source": "vlm",
+      "box_track": "T2",
+      "disp": [
+       -0.0037,
+       0.0005
+      ]
      }
     ],
     "scene": {
@@ -315,24 +322,15 @@
      "passes": 7,
      "raw": 6,
      "kept": 2,
-     "ms": 5097.9,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 14081.5,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       1280,
       701
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 2
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -340,15 +338,15 @@
    "raw_idx": 4,
    "file": "4.jpg",
    "intent": {
-    "description": "Night camera view: 1 person standing and 1 car parked.",
+    "description": "An infrared surveillance view shows a person walking near a car at night.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "gray",
       "make": null,
       "model": null,
-      "action": "standing",
+      "action": "moving",
       "count": 1,
       "confidence": 0.897,
       "det_label": "person",
@@ -358,15 +356,19 @@
        0.6185,
        0.9963
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.07
+      "action_source": "vlm",
+      "box_track": "T1",
+      "disp": [
+       -0.07,
+       0.0138
+      ]
      },
      {
       "type": "vehicle",
       "subtype": "car",
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "parked",
@@ -379,10 +381,14 @@
        0.9081,
        0.9898
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 2,
-      "box_track": "B2",
-      "motion": 0.0
+      "action_source": "vlm",
+      "box_track": "T2",
+      "disp": [
+       0.0007,
+       -0.0008
+      ]
      }
     ],
     "scene": {
@@ -393,24 +399,15 @@
      "passes": 7,
      "raw": 8,
      "kept": 2,
-     "ms": 5019.0,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 14480.5,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       1280,
       701
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 2
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -418,7 +415,7 @@
    "raw_idx": 5,
    "file": "5.jpg",
    "intent": {
-    "description": "Night camera view: 4 people 1 standing and 1 car parked.",
+    "description": "An infrared outdoor security camera view shows a person walking near a parked car at night.",
     "objects": [
      {
       "type": "person",
@@ -426,7 +423,7 @@
       "color": null,
       "make": null,
       "model": null,
-      "action": "standing",
+      "action": "moving",
       "count": 1,
       "confidence": 0.833,
       "det_label": "person",
@@ -436,15 +433,19 @@
        0.5374,
        0.9997
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.41
+      "action_source": "vlm",
+      "box_track": "T1",
+      "disp": [
+       -0.3194,
+       0.1521
+      ]
      },
      {
       "type": "vehicle",
       "subtype": "car",
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "parked",
@@ -457,76 +458,14 @@
        0.9081,
        0.989
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 2,
-      "box_track": "B2",
-      "motion": 0.0
-     },
-     {
-      "type": "person",
-      "subtype": null,
-      "color": null,
-      "make": null,
-      "model": null,
-      "action": null,
-      "count": 1,
-      "confidence": 0.348,
-      "det_label": "person",
-      "bbox": [
-       0.5752,
-       0.9044,
-       0.6046,
-       0.9705
-      ],
-      "source": "yolo",
-      "mark": 3,
-      "box_track": "B3",
-      "motion": null,
-      "tentative": true
-     },
-     {
-      "type": "person",
-      "subtype": null,
-      "color": null,
-      "make": null,
-      "model": null,
-      "action": null,
-      "count": 1,
-      "confidence": 0.267,
-      "det_label": "person",
-      "bbox": [
-       0.5387,
-       0.8999,
-       0.5887,
-       0.9978
-      ],
-      "source": "yolo",
-      "mark": 4,
-      "box_track": "B4",
-      "motion": null,
-      "tentative": true
-     },
-     {
-      "type": "person",
-      "subtype": null,
-      "color": null,
-      "make": null,
-      "model": null,
-      "action": null,
-      "count": 1,
-      "confidence": 0.229,
-      "det_label": "person",
-      "bbox": [
-       0.5,
-       0.8159,
-       0.599,
-       0.9126
-      ],
-      "source": "yolo",
-      "mark": 5,
-      "box_track": "B5",
-      "motion": null,
-      "tentative": true
+      "action_source": "vlm",
+      "box_track": "T2",
+      "disp": [
+       -0.0021,
+       -0.0022
+      ]
      }
     ],
     "scene": {
@@ -537,24 +476,15 @@
      "passes": 7,
      "raw": 13,
      "kept": 5,
-     "ms": 5253.4,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 13280.1,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       1280,
       701
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 5
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -562,7 +492,7 @@
    "raw_idx": 6,
    "file": "6.jpg",
    "intent": {
-    "description": "Night camera view: 1 person standing and 1 car parked.",
+    "description": "An infrared security camera view shows a person walking in the yard and a car parked on the right.",
     "objects": [
      {
       "type": "person",
@@ -570,7 +500,7 @@
       "color": null,
       "make": null,
       "model": null,
-      "action": "standing",
+      "action": "moving",
       "count": 1,
       "confidence": 0.852,
       "det_label": "person",
@@ -580,15 +510,19 @@
        0.419,
        0.9996
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.84
+      "action_source": "vlm",
+      "box_track": "T1",
+      "disp": [
+       -0.7154,
+       0.2341
+      ]
      },
      {
       "type": "vehicle",
       "subtype": "car",
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "parked",
@@ -601,10 +535,14 @@
        0.9082,
        0.9899
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 2,
-      "box_track": "B2",
-      "motion": 0.0
+      "action_source": "vlm",
+      "box_track": "T2",
+      "disp": [
+       -0.0008,
+       0.0024
+      ]
      }
     ],
     "scene": {
@@ -615,24 +553,15 @@
      "passes": 7,
      "raw": 7,
      "kept": 2,
-     "ms": 4984.3,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 13030.3,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       1280,
       701
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 5
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -640,12 +569,12 @@
    "raw_idx": 7,
    "file": "7.jpg",
    "intent": {
-    "description": "Night camera view: 1 car parked.",
+    "description": "An infrared outdoor security camera view shows a parked car in the driveway at night.",
     "objects": [
      {
       "type": "vehicle",
       "subtype": "car",
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "parked",
@@ -658,10 +587,14 @@
        0.9083,
        0.9894
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B2",
-      "motion": 0.0
+      "action_source": "vlm",
+      "box_track": "T2",
+      "disp": [
+       -0.0006,
+       -0.0031
+      ]
      }
     ],
     "scene": {
@@ -672,24 +605,15 @@
      "passes": 7,
      "raw": 4,
      "kept": 1,
-     "ms": 4454.9,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 12985.8,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.2,
      "frame_wh": [
       1280,
       701
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 5
+     ],
+     "tracker": "botsort"
     }
    }
   }

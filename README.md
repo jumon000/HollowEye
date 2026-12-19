@@ -98,7 +98,48 @@ pytest                                                      # 145 tests offline 
 `EMBED_MODEL=gemini-embedding-001`. Without a key everything still runs: YOLO detection, router agent, template summary,
 offline embeddings. **Deploy:** `render.yaml` creates the web service and a Postgres database (free tier: 30 days).
 
-## 7 · Honest scope
+## 7 · What broke, and how it was fixed
+
+Each of these worked on the first try, then failed on real input.
+
+**Found by running the real clips**
+
+| What broke | Why | Fix |
+|---|---|---|
+| Dedup dropped the gate clip: only 3 of 27 frames kept | a walking person barely changes a whole-frame fingerprint | added a local block-change test (22 of 27 kept) |
+| The night climber was invisible | low light pushed the score (0.22-0.32) below the cut-off | night frames use a lower threshold; a weak first sighting is *tentative* until a second frame confirms it |
+| A white SUV was reported as black | infrared footage has no real colour | no colour on black-and-white footage |
+| 18 false loitering alerts on the street clip | 26 s had been stretched to about 9 min | that clip runs in real time |
+| A child and an adult merged into one track | same zone, same class | children never merge with adults |
+| The gate loiterer became two people, so the loitering alert vanished | the box tracker dropped them and issued a new id; a new id now rejoins if it reappears on the same spot |
+| A man picked up the colour of the car beside him | the parser read "man next to a red car" as a red man | attributes stay with the vehicle |
+
+**Still open:** the fence clip has two climbers but raises three climbing alerts. One climber is picked up again as a new identity (clothing colour changes under infrared-like light).
+
+**Found by tests and hostile inputs**
+
+| What broke | Fix |
+|---|---|
+| YAML read the rule key `on:` as `True` | normalise the key |
+| Midnight reset dwell time, so the 00:04 loitering alert vanished | only the daily visit count resets |
+| On-duty guards raised "loitering at main gate" | guards exempted in scripted patrols; on real video only a verified badge exempts |
+| `blorp florp zzz` compiled into "alert on anything, anywhere"; a "moon base" rule became property-wide | the compiler refuses what it does not understand |
+| Entering then leaving counted as an extra visit | leaving ends a visit and never starts one |
+| "a blue F150 and a red Camry" was read as one vehicle | clause splitting handles colour and make |
+| `?start=garbage` returned HTTP 500; unknown `/api/...` returned the web page | 400 and 404 |
+| One bad query left the Postgres connection broken for every later request | roll back on error, clamp limits |
+
+**Found after deploying**
+
+| What broke | Why | Fix |
+|---|---|---|
+| Gemini embeddings failed with "client has been closed" | a new client per call was garbage-collected mid-request | one client per process, batched embeddings |
+| Every restart re-seeded a remote database (minutes of warm-up) | seeding was unconditional | re-seed only when the seed data changes |
+| 28 of 30 model calls failed with 429 | `gemini-3.8-flash` free tier allows 20 requests a day | use flash-lite; stop calling a model that is out of quota |
+| The agent said no abduction was attempted | its alert list was cut off before reaching it | counts for every rule, most severe alerts first |
+| The timeline read "undefined events" after a streaming upload | pipeline metrics missing from the frame payload | included them |
+
+## 8 · Honest scope
 
 - 3 of the 4 clips are public CCTV clips (credited in `clips.yaml`), not drone footage; telemetry for all clips is simulated, and
   short clips use a time step (e.g. 27 s of pacing = ~9 min of loitering) that is declared per clip.

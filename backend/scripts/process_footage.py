@@ -95,7 +95,8 @@ def run(a) -> None:
     t_all = time.time()
     mot, every = None, 1
     if a.track_fps > 0:
-        mot = TrackingStream(det.detect_objects, make_tracker(a.tracker, session_id=a.id))
+        fast = DroneCVDescriber(weights=a.weights, enrich=False, tiles="off", conf=a.conf)   # one pass per tracking frame
+        mot = TrackingStream(fast.detect_objects, make_tracker(a.tracker, session_id=a.id))
         every = max(1, round(a.track_fps / a.fps))
     base = datetime.fromisoformat(a.start)
     for fine, (fine_idx, img) in enumerate(sample_frames(a.video, a.fps * every, a.width)):

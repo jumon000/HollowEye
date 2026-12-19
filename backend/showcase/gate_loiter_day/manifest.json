@@ -13,18 +13,23 @@
  "stats": {
   "sampled": 27,
   "kept": 22,
-  "detector": "yolo11m+tiles",
+  "detector": "yolo11m+tiles+gemini-marks",
   "weights": "yolo11m.onnx",
-  "avg_detect_ms": 4668,
+  "avg_detect_ms": 15405,
   "detections": 17,
   "classes": {
-   "person": 17
+   "person": 16,
+   "adult": 1
   },
   "frame_wh": [
    720,
    1280
   ],
-  "wall_s": 104.9
+  "wall_s": 646.7,
+  "tracker": "botsort",
+  "tracking_fps": 5.0,
+  "tracking_frames": 135,
+  "track_ids": 3
  },
  "frames": [
   {
@@ -41,14 +46,15 @@
      "passes": 7,
      "raw": 2,
      "kept": 1,
-     "ms": 5074.8,
-     "model": "yolo11m+tiles",
+     "ms": 19431.2,
+     "model": "yolo11m+tiles+gemini-marks",
      "templated": true,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -66,14 +72,15 @@
      "passes": 7,
      "raw": 4,
      "kept": 1,
-     "ms": 5173.9,
-     "model": "yolo11m+tiles",
+     "ms": 10265.3,
+     "model": "yolo11m+tiles+gemini-marks",
      "templated": true,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -81,7 +88,7 @@
    "raw_idx": 6,
    "file": "6.jpg",
    "intent": {
-    "description": "Day camera view: 1 person.",
+    "description": "An outdoor courtyard with a brick walkway and trees where a person is standing in the distance.",
     "objects": [
      {
       "type": "person",
@@ -89,7 +96,7 @@
       "color": null,
       "make": null,
       "model": null,
-      "action": null,
+      "action": "standing",
       "count": 1,
       "confidence": 0.459,
       "det_label": "person",
@@ -99,10 +106,9 @@
        0.4791,
        0.4699
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": null
+      "action_source": "vlm"
      }
     ],
     "scene": {
@@ -113,20 +119,15 @@
      "passes": 7,
      "raw": 4,
      "kept": 1,
-     "ms": 4560.7,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 10307.8,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": false
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -144,14 +145,15 @@
      "passes": 7,
      "raw": 1,
      "kept": 1,
-     "ms": 4447.1,
-     "model": "yolo11m+tiles",
+     "ms": 10160.1,
+     "model": "yolo11m+tiles+gemini-marks",
      "templated": true,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -169,14 +171,15 @@
      "passes": 7,
      "raw": 1,
      "kept": 1,
-     "ms": 4720.7,
-     "model": "yolo11m+tiles",
+     "ms": 11271.5,
+     "model": "yolo11m+tiles+gemini-marks",
      "templated": true,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -184,15 +187,15 @@
    "raw_idx": 10,
    "file": "10.jpg",
    "intent": {
-    "description": "Day camera view: 1 person moving.",
+    "description": "An outdoor paved area flanked by trees contains a person standing near a dark gate in the background.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
-      "action": "moving",
+      "action": "standing",
       "count": 1,
       "confidence": 0.513,
       "det_label": "person",
@@ -202,10 +205,9 @@
        0.5924,
        0.4856
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.69
+      "action_source": "vlm"
      }
     ],
     "scene": {
@@ -216,24 +218,15 @@
      "passes": 7,
      "raw": 5,
      "kept": 1,
-     "ms": 4883.8,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 10310.3,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -241,12 +234,12 @@
    "raw_idx": 11,
    "file": "11.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "An outdoor paved path bordered by lush trees with a person standing in the background.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "standing",
@@ -259,10 +252,14 @@
        0.6229,
        0.4879
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.16
+      "action_source": "vlm",
+      "box_track": "T3",
+      "disp": [
+       0.1362,
+       0.0024
+      ]
      }
     ],
     "scene": {
@@ -273,24 +270,15 @@
      "passes": 7,
      "raw": 5,
      "kept": 1,
-     "ms": 5113.8,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 10414.7,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -298,12 +286,12 @@
    "raw_idx": 12,
    "file": "12.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "An outdoor paved pathway leading to a gate, with a person visible in the distance.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "standing",
@@ -316,10 +304,14 @@
        0.5729,
        0.4846
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.27
+      "action_source": "vlm",
+      "box_track": "T3",
+      "disp": [
+       -0.2591,
+       -0.027
+      ]
      }
     ],
     "scene": {
@@ -330,24 +322,15 @@
      "passes": 7,
      "raw": 3,
      "kept": 1,
-     "ms": 4494.0,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 10893.4,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -355,12 +338,12 @@
    "raw_idx": 13,
    "file": "13.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "An outdoor pathway paved with interlocking bricks leads toward a gate under leafy trees.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "standing",
@@ -373,10 +356,14 @@
        0.5173,
        0.4748
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.39
+      "action_source": "vlm",
+      "box_track": "T3",
+      "disp": [
+       -0.3897,
+       -0.062
+      ]
      }
     ],
     "scene": {
@@ -387,24 +374,15 @@
      "passes": 7,
      "raw": 6,
      "kept": 2,
-     "ms": 4174.5,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 10075.5,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -422,14 +400,15 @@
      "passes": 7,
      "raw": 0,
      "kept": 0,
-     "ms": 4102.5,
-     "model": "yolo11m+tiles",
+     "ms": 10402.9,
+     "model": "yolo11m+tiles+gemini-marks",
      "templated": true,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -437,7 +416,7 @@
    "raw_idx": 15,
    "file": "15.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "A person is standing near the gate in a paved courtyard.",
     "objects": [
      {
       "type": "person",
@@ -455,10 +434,9 @@
        0.5133,
        0.4697
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.04
+      "action_source": "vlm"
      }
     ],
     "scene": {
@@ -469,24 +447,15 @@
      "passes": 7,
      "raw": 3,
      "kept": 1,
-     "ms": 4027.7,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 9824.6,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": -0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -494,12 +463,12 @@
    "raw_idx": 16,
    "file": "16.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "An outdoor paved path leads towards a gated entrance under trees, with a person visible.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "standing",
@@ -512,10 +481,14 @@
        0.5714,
        0.4829
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.36
+      "action_source": "vlm",
+      "box_track": "T4",
+      "disp": [
+       0.1841,
+       0.0103
+      ]
      }
     ],
     "scene": {
@@ -526,24 +499,15 @@
      "passes": 7,
      "raw": 5,
      "kept": 1,
-     "ms": 4384.6,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 10351.0,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -551,7 +515,7 @@
    "raw_idx": 17,
    "file": "17.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "A person stands at the end of a paved path outdoors.",
     "objects": [
      {
       "type": "person",
@@ -569,10 +533,14 @@
        0.6081,
        0.4891
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.11
+      "action_source": "vlm",
+      "box_track": "T4",
+      "disp": [
+       0.1202,
+       0.0233
+      ]
      }
     ],
     "scene": {
@@ -583,24 +551,15 @@
      "passes": 7,
      "raw": 1,
      "kept": 1,
-     "ms": 5037.7,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 10250.4,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": -0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -608,12 +567,12 @@
    "raw_idx": 18,
    "file": "18.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "An outdoor paved area showing a person standing in the distance.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white and black",
       "make": null,
       "model": null,
       "action": "standing",
@@ -626,10 +585,14 @@
        0.6229,
        0.4921
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.2
+      "action_source": "vlm",
+      "box_track": "T4",
+      "disp": [
+       0.1786,
+       0.0002
+      ]
      }
     ],
     "scene": {
@@ -640,24 +603,15 @@
      "passes": 7,
      "raw": 3,
      "kept": 1,
-     "ms": 4433.3,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 10180.2,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -665,12 +619,12 @@
    "raw_idx": 19,
    "file": "19.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "A sunny outdoor pathway flanked by trees with a person standing in the distance.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "standing",
@@ -683,10 +637,14 @@
        0.625,
        0.4937
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.07
+      "action_source": "vlm",
+      "box_track": "T4",
+      "disp": [
+       -0.0502,
+       -0.0065
+      ]
      }
     ],
     "scene": {
@@ -697,24 +655,15 @@
      "passes": 7,
      "raw": 2,
      "kept": 1,
-     "ms": 4674.3,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 39449.3,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -722,12 +671,12 @@
    "raw_idx": 20,
    "file": "20.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "An outdoor pathway has a person standing near the background gate under sunlight.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "standing",
@@ -740,10 +689,14 @@
        0.6167,
        0.4997
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.11
+      "action_source": "vlm",
+      "box_track": "T4",
+      "disp": [
+       -0.0827,
+       -0.0269
+      ]
      }
     ],
     "scene": {
@@ -754,24 +707,15 @@
      "passes": 7,
      "raw": 5,
      "kept": 1,
-     "ms": 4598.9,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 36294.4,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -779,12 +723,12 @@
    "raw_idx": 21,
    "file": "21.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "An outdoor paved pathway leading to a gate where a person stands.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "standing",
@@ -797,10 +741,14 @@
        0.5204,
        0.4936
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.39
+      "action_source": "vlm",
+      "box_track": "T4",
+      "disp": [
+       -0.4398,
+       -0.0321
+      ]
      }
     ],
     "scene": {
@@ -811,24 +759,15 @@
      "passes": 7,
      "raw": 5,
      "kept": 1,
-     "ms": 5252.1,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 34283.7,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -836,12 +775,12 @@
    "raw_idx": 22,
    "file": "22.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "An outdoor paved area features lush trees and a person standing in the background.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "standing",
@@ -854,10 +793,14 @@
        0.4269,
        0.484
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.48
+      "action_source": "vlm",
+      "box_track": "T4",
+      "disp": [
+       -0.4655,
+       -0.0561
+      ]
      }
     ],
     "scene": {
@@ -868,24 +811,15 @@
      "passes": 7,
      "raw": 5,
      "kept": 1,
-     "ms": 4865.1,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 26847.3,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -893,12 +827,12 @@
    "raw_idx": 23,
    "file": "23.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "An outdoor paved path has a person standing near a gate under trees.",
     "objects": [
      {
       "type": "person",
-      "subtype": null,
-      "color": null,
+      "subtype": "adult",
+      "color": "white",
       "make": null,
       "model": null,
       "action": "standing",
@@ -911,10 +845,14 @@
        0.4481,
        0.4841
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.02
+      "action_source": "vlm",
+      "box_track": "T4",
+      "disp": [
+       0.0573,
+       0.0057
+      ]
      }
     ],
     "scene": {
@@ -925,24 +863,15 @@
      "passes": 7,
      "raw": 7,
      "kept": 2,
-     "ms": 4761.0,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 11003.0,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": -0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -950,15 +879,15 @@
    "raw_idx": 24,
    "file": "24.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "An outdoor area with a paved path featuring a person walking in the background.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
-      "action": "standing",
+      "action": "moving",
       "count": 1,
       "confidence": 0.827,
       "det_label": "person",
@@ -968,10 +897,14 @@
        0.4967,
        0.4858
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.3
+      "action_source": "vlm",
+      "box_track": "T4",
+      "disp": [
+       0.2898,
+       0.0131
+      ]
      }
     ],
     "scene": {
@@ -982,24 +915,15 @@
      "passes": 7,
      "raw": 5,
      "kept": 1,
-     "ms": 4704.5,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 10238.6,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": -0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -1007,12 +931,12 @@
    "raw_idx": 25,
    "file": "25.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "An outdoor paved path leads towards a person standing in the background surrounded by lush trees.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "standing",
@@ -1025,10 +949,9 @@
        0.5545,
        0.4931
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.26
+      "action_source": "vlm"
      }
     ],
     "scene": {
@@ -1039,24 +962,15 @@
      "passes": 7,
      "raw": 4,
      "kept": 1,
-     "ms": 4619.3,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 11957.5,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": -0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   },
@@ -1064,12 +978,12 @@
    "raw_idx": 26,
    "file": "26.jpg",
    "intent": {
-    "description": "Day camera view: 1 person standing.",
+    "description": "A person is standing in an outdoor pathway.",
     "objects": [
      {
       "type": "person",
       "subtype": null,
-      "color": null,
+      "color": "white",
       "make": null,
       "model": null,
       "action": "standing",
@@ -1082,10 +996,14 @@
        0.6058,
        0.4977
       ],
-      "source": "yolo",
+      "source": "yolo+vlm",
       "mark": 1,
-      "box_track": "B1",
-      "motion": 0.24
+      "action_source": "vlm",
+      "box_track": "T4",
+      "disp": [
+       0.2808,
+       0.0233
+      ]
      }
     ],
     "scene": {
@@ -1096,24 +1014,15 @@
      "passes": 7,
      "raw": 6,
      "kept": 2,
-     "ms": 4599.7,
-     "model": "yolo11m+tiles",
-     "templated": true,
+     "ms": 14689.2,
+     "model": "yolo11m+tiles+gemini-marks",
+     "templated": false,
      "conf_threshold": 0.35,
      "frame_wh": [
       720,
       1280
-     ]
-    },
-    "motion": {
-     "camera": {
-      "ok": true,
-      "dx": 0.0,
-      "dy": 0.0,
-      "scale": 1.0,
-      "inliers": 400
-     },
-     "box_tracks": 1
+     ],
+     "tracker": "botsort"
     }
    }
   }
