@@ -135,6 +135,14 @@ class LLMAgent:
                 convo += f"{'Owner' if h.get('me') else 'You'}: {h['text']}\n"
         scratch: list[str] = []
         used: list[str] = []
+        if self.router is not None:                  # ground the model: counting and incident lookups are done exactly, in code
+            try:
+                facts = self.run_tool("precise_answer", {"question": message})
+                used.append("precise_answer")
+                scratch.append(f"[0] precise_answer (exact database lookup; trust its counts, days and incidents unless it says "
+                               f"it only found the closest matches) -> {json.dumps(facts, default=str)[:3000]}")
+            except Exception as e:                   # noqa: BLE001 - the model can still use the other tools
+                log.warning("precise_answer failed: %s", e)
         for step in range(self.max_steps):
             prompt = (f"{convo}Owner: {message}\n\n" + ("Tool results so far:\n" + "\n".join(scratch) + "\n\n" if scratch else "")
                       + ("Answer now." if step == self.max_steps - 1 else "Next step (JSON):"))

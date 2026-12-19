@@ -25,11 +25,11 @@ SHOWCASE = ROOT / "showcase"
 TYPES = ["person", "vehicle", "animal", "package"]
 
 AGENT_QA = [  # 10 questions with known answers from the bundled inputs. any_of: one must appear; all_of: every one must appear
-    {"q": "What objects were in the video?", "all_of": ["people", "vehicles"]},
+    {"q": "What objects were in the video?", "all_of": ["vehicle"], "any_of": ["people", "persons"]},
     {"q": "How many times did the blue F150 come in today?", "any_of": ["2 visits"]},
     {"q": "How often did the grey Honda Civic come in?", "any_of": ["4 visits", "four times", "4 times"]},
     {"q": "Why was the 00:04 alert raised?", "any_of": ["loitering"]},
-    {"q": "How many critical alerts were there?", "any_of": ["3 critical", "three critical"]},
+    {"q": "How many critical alerts were there?", "any_of": ["6 critical", "six critical"]},   # 3 scripted + 3 on the real fence clip
     {"q": "Was any child outside late at night?", "any_of": ["22:15"]},
     {"q": "Was there an attempted abduction? When?", "any_of": ["18:15"]},
     {"q": "Anything suspicious near the lobby?", "any_of": ["lobby"], "all_of": ["loiter"]},

@@ -1,230 +1,230 @@
 {
  "driveway_car_night/0.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 1,
+  "animal": 0,
+  "package": 0
  },
  "driveway_car_night/1.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 1,
+  "animal": 0,
+  "package": 0
  },
  "driveway_car_night/2.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 1,
+  "animal": 0,
+  "package": 0
  },
  "driveway_car_night/3.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 1,
+  "animal": 0,
+  "package": 0
  },
  "driveway_car_night/4.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 1,
+  "animal": 0,
+  "package": 0
  },
  "driveway_car_night/5.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 1,
+  "animal": 0,
+  "package": 0
  },
  "driveway_car_night/6.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 1,
+  "animal": 0,
+  "package": 0
  },
  "driveway_car_night/7.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 0,
+  "vehicle": 1,
+  "animal": 0,
+  "package": 0
  },
  "fence_climb_night/0.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 0,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "fence_climb_night/1.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 0,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "fence_climb_night/2.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 0,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "fence_climb_night/3.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 0,
+  "vehicle": 1,
+  "animal": 0,
+  "package": 0
  },
  "fence_climb_night/4.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 1,
+  "animal": 0,
+  "package": 0
  },
  "fence_climb_night/5.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 1,
+  "animal": 0,
+  "package": 0
  },
  "fence_climb_night/6.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 1,
+  "animal": 0,
+  "package": 0
  },
  "fence_climb_night/7.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 2,
+  "vehicle": 1,
+  "animal": 0,
+  "package": 0
  },
  "fence_climb_night/8.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 2,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "fence_climb_night/10.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "gate_loiter_day/0.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 0,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "gate_loiter_day/6.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "gate_loiter_day/9.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "gate_loiter_day/11.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "gate_loiter_day/13.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "gate_loiter_day/15.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "gate_loiter_day/17.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "gate_loiter_day/19.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "gate_loiter_day/21.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "gate_loiter_day/23.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 1,
+  "vehicle": 0,
+  "animal": 0,
+  "package": 0
  },
  "shop_street_rain/0.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 4,
+  "vehicle": 3,
+  "animal": 0,
+  "package": 0
  },
  "shop_street_rain/2.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 6,
+  "vehicle": 5,
+  "animal": 0,
+  "package": 0
  },
  "shop_street_rain/4.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 8,
+  "vehicle": 5,
+  "animal": 0,
+  "package": 0
  },
  "shop_street_rain/6.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 5,
+  "vehicle": 6,
+  "animal": 0,
+  "package": 0
  },
  "shop_street_rain/8.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 6,
+  "vehicle": 4,
+  "animal": 0,
+  "package": 0
  },
  "shop_street_rain/10.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 6,
+  "vehicle": 4,
+  "animal": 0,
+  "package": 0
  },
  "shop_street_rain/12.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 6,
+  "vehicle": 4,
+  "animal": 0,
+  "package": 0
  },
  "shop_street_rain/14.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 6,
+  "vehicle": 3,
+  "animal": 0,
+  "package": 0
  },
  "shop_street_rain/16.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 5,
+  "vehicle": 3,
+  "animal": 0,
+  "package": 0
  },
  "shop_street_rain/18.jpg": {
-  "person": null,
-  "vehicle": null,
-  "animal": null,
-  "package": null
+  "person": 3,
+  "vehicle": 3,
+  "animal": 0,
+  "package": 0
  }
 }
