@@ -13,7 +13,7 @@ export function BoxedImg({ src, alt, boxes, labels = true }: { src: string; alt?
       {boxes!.map((b, i) => {
         const [W, H] = nat!; const [x1, y1, x2, y2] = b.bbox; const c = BOX_COL[b.type ?? ""] ?? "#f5f1e8"; const sw = Math.max(2, W / 400);
         return <g key={i}><rect x={x1 * W} y={y1 * H} width={(x2 - x1) * W} height={(y2 - y1) * H} fill={b.hi ? "rgba(255,214,10,.12)" : "none"} stroke={b.hi ? "#ffd60a" : c} strokeWidth={b.hi ? sw * 1.6 : sw} rx={sw} />
-          {labels && b.label && <text x={x1 * W + sw} y={Math.max(y1 * H - sw * 2, W / 70)} fontSize={W / 70} fill="#fff" stroke="#0b1f3a" strokeWidth={W / 700} paintOrder="stroke" fontFamily="ui-monospace, monospace">{b.label}{b.track ? ` · ${b.track}` : ""}</text>}</g>;
+          {labels && b.label && <text x={x1 * W + sw} y={Math.max(y1 * H - sw * 2, W / 70)} fontSize={W / 70} fill="#fff" stroke="#08150f" strokeWidth={W / 700} paintOrder="stroke" fontFamily="ui-monospace, monospace">{b.label}{b.track ? ` · ${b.track}` : ""}</text>}</g>;
       })}</svg>}
   </>);
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { api } from "../lib/api";
 import { Badge, FrameView, IngestStrip, Page, RunsTable } from "../components/ui";
 
@@ -63,10 +64,16 @@ export default function Live() {
   };
   const upload = (f: File) => { const fd = new FormData(); fd.append("file", f); fd.append("mode", mode); startJob("/api/ingest/clip", { method: "POST", body: fd }, `${mode} · ${f.name}`); };
   const sample = (m: "stream" | "sequential") => startJob(`/api/ingest/sample?mode=${m}&latency_ms=800&workers=6`, { method: "POST" }, `${m} · sample clip, 800 ms VLM`);
+  const handoff = useLocation().state as { job_id?: string; video_id?: string; label?: string } | null;   // from the Dashboard upload card
+  useEffect(() => {
+    if (handoff?.job_id) follow(handoff.job_id, handoff.video_id!, handoff.label ?? "uploaded clip");
+    else if (handoff?.video_id) { setVid(handoff.video_id); start(handoff.video_id); }
+    return () => es.current?.close();
+  }, []);
   const sevColor: Record<string, string> = { critical: "var(--critical)", high: "var(--high)", medium: "var(--medium)", low: "var(--low)" };
 
   return (
-    <Page title="Live Replay" sub="Cached frames stream through a fresh tracker and rule engine — same code path as live and as backtests.">
+    <Page title="Replay" sub="Cached frames stream through a fresh tracker and rule engine — same code path as live and as backtests.">
       <div className="card row" style={{ marginBottom: 16 }}>
         <select value={vid} onChange={(e) => setVid(e.target.value)}>{videos.map((v) => <option key={v.video_id} value={v.video_id}>{v.title || v.video_id} ({v.frames} frames)</option>)}</select>
         <select value={speed} onChange={(e) => setSpeed(+e.target.value)}>{[1, 2, 4, 8].map((s) => <option key={s} value={s}>{s}× speed</option>)}</select>

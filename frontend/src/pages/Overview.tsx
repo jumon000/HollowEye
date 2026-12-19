@@ -5,15 +5,15 @@ import { Alert, api, groupAlerts, LogLine } from "../lib/api";
 import { Badge, BoxedImg, Kpi, Page, Thumb } from "../components/ui";
 
 const SEV = ["critical", "high", "medium", "low"];
-const NAVY = "#0b1f3a";
+const NAVY = "var(--accent)";
 const BRIEF: [string, string, string][] = [
-  ["Telemetry + video frames", "Time · zone · altitude per frame; real drone footage, text-sim and clip upload", "/live"],
+  ["Telemetry + video frames", "Time · zone · altitude per frame; real drone footage, text-sim and clip upload", "/replay"],
   ["Real object detection", "YOLO11 + tiled inference for small aerial objects, boxes on every frame", "/search"],
   ["Objects and events, logged", "“Blue Ford F150 spotted at basement, 12:00.”", "/logs"],
   ["Alerts from rules", "11 residential rules + anomaly layer, each with a recommended action", "/alerts"],
   ["Frame-by-frame index", "Query by time, object, colour or meaning", "/search"],
   ["Context across the video", "Tracks remember visits, dwell time and history", "/alerts"],
-  ["One-sentence summary", "Per patrol, at the top of this page", "/"],
+  ["One-sentence summary", "Per patrol, at the top of this page", "/briefing"],
   ["Follow-up questions", "“What objects were in the video?”", "/chat"],
   ["Rules you can write", "English → validate → backtest → activate", "/rules"],
 ];
@@ -73,14 +73,14 @@ export default function Overview() {
       <details className="hood"><summary>Under the hood — scale evidence</summary>
         <div className="grid g21" style={{ margin: "8px 0 16px" }}>
           <div className="card"><h2>Events by hour of day (local)</h2>
-            <ResponsiveContainer width="100%" height={210}><BarChart data={s.events_by_hour}><CartesianGrid stroke="#e7e9ee" vertical={false} /><XAxis dataKey="hour" tick={{ fontSize: 11 }} /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={28} />
-              <Tooltip cursor={{ fill: "#e7e9ee" }} /><Bar dataKey="events" fill={NAVY} radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
+            <ResponsiveContainer width="100%" height={210}><BarChart data={s.events_by_hour}><CartesianGrid stroke="var(--line)" vertical={false} /><XAxis dataKey="hour" tick={{ fontSize: 11 }} /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={28} />
+              <Tooltip cursor={{ fill: "var(--surface-2)" }} /><Bar dataKey="events" fill={NAVY} radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
           <div className="card"><h2>Objects seen</h2>
-            <ResponsiveContainer width="100%" height={210}><BarChart data={types} layout="vertical"><CartesianGrid stroke="#e7e9ee" horizontal={false} /><XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} /><YAxis type="category" dataKey="k" width={64} tick={{ fontSize: 12 }} />
-              <Tooltip cursor={{ fill: "#e7e9ee" }} /><Bar dataKey="v" radius={[0, 4, 4, 0]}>{types.map((_, i) => <Cell key={i} fill={i === 0 ? NAVY : "#8b94a7"} />)}</Bar></BarChart></ResponsiveContainer></div>
+            <ResponsiveContainer width="100%" height={210}><BarChart data={types} layout="vertical"><CartesianGrid stroke="var(--line)" horizontal={false} /><XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} /><YAxis type="category" dataKey="k" width={64} tick={{ fontSize: 12 }} />
+              <Tooltip cursor={{ fill: "var(--surface-2)" }} /><Bar dataKey="v" radius={[0, 4, 4, 0]}>{types.map((_, i) => <Cell key={i} fill={i === 0 ? NAVY : "var(--muted)"} />)}</Bar></BarChart></ResponsiveContainer></div>
         </div>
         <div className="card" style={{ marginBottom: 16 }}><h2>Streaming ingest</h2>
-          <div style={{ color: "var(--muted)" }}>{s.streaming?.completed ? `${s.streaming.completed} job(s) run · average time to first alert ${s.streaming.avg_ttfa_ms != null ? (s.streaming.avg_ttfa_ms / 1000).toFixed(1) + " s" : "—"} · ${s.streaming.dead_letters_total} dead-lettered frame(s)` : "No clip has been ingested in this session yet — run the sample clip on Live Analysis to compare streaming with sequential."}</div></div>
+          <div style={{ color: "var(--muted)" }}>{s.streaming?.completed ? `${s.streaming.completed} job(s) run · average time to first alert ${s.streaming.avg_ttfa_ms != null ? (s.streaming.avg_ttfa_ms / 1000).toFixed(1) + " s" : "—"} · ${s.streaming.dead_letters_total} dead-lettered frame(s)` : "No clip has been ingested in this session yet — run the sample clip on the Replay tab to compare streaming with sequential."}</div></div>
         <div className="card"><h2>Every documented query uses an index (EXPLAIN)</h2>
           {ex.map((q) => <div key={q.query} style={{ marginBottom: 9 }}><div style={{ fontWeight: 600 }}>{q.query}</div><div className="mono" style={{ color: "var(--muted)" }}>{q.plan[0]}</div></div>)}</div>
       </details>

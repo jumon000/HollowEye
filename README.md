@@ -11,6 +11,12 @@ A drone docked on the roof of **one gated apartment complex** patrols it every d
 
 </div>
 
+| Light | Dark |
+|---|---|
+| ![Dashboard](docs/screenshots/00-dashboard.png) | ![Dashboard dark](docs/screenshots/00-dashboard-dark.png) |
+
+**Dashboard** (upload a clip, add a rule, ask the agent) · **Search** (filter and semantic search) · **Replay**. Briefing, Alerts, Logs and All rules sit beside them.
+
 ![Briefing](docs/screenshots/01-briefing.png)
 
 ## 1 · What it does (the 6 capabilities)
