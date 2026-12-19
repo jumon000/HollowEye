@@ -94,7 +94,7 @@ cd backend && uvicorn app.main:app --port 8000            # http://127.0.0.1:800
 DATABASE_URL=postgresql://... uvicorn app.main:app        # Postgres + pgvector
 pytest                                                      # 145 tests offline (+4 Postgres parity tests with TEST_DATABASE_URL)
 ```
-**Keys (one secret):** `GOOGLE_API_KEY`, plus model names `LLM_MODEL=gemini-3.8-flash`, `VLM_MODEL=gemini-3.5-flash-lite`,
+**Keys (one secret):** `GOOGLE_API_KEY`, plus model names `LLM_MODEL=gemini-3.5-flash-lite`, `VLM_MODEL=gemini-3.5-flash-lite`,
 `EMBED_MODEL=gemini-embedding-001`. Without a key everything still runs: YOLO detection, router agent, template summary,
 offline embeddings. **Deploy:** `render.yaml` creates the web service and a Postgres database (free tier: 30 days).
 

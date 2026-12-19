@@ -75,6 +75,14 @@ def _openai(model: str, prompt: str, image_jpg: Optional[bytes], system: Optiona
     return r.json()["choices"][0]["message"]["content"]
 
 
+BLOCKED: dict[str, float] = {}           # model -> monotonic time before which we do not call it (quota exhausted)
+
+
+def _retry_delay(msg: str) -> float:
+    m = re.search(r"retryDelay'?\W+(\d+(?:\.\d+)?)s", msg)
+    return float(m.group(1)) if m else 60.0
+
+
 def _call(model: str, prompt: str, image_jpg: Optional[bytes] = None, system: Optional[str] = None, retries: int = 2) -> Optional[dict]:
     p = provider()
     if not p or not model:
@@ -83,6 +91,8 @@ def _call(model: str, prompt: str, image_jpg: Optional[bytes] = None, system: Op
     if hit is not None:
         STATS["cache_hits"] += 1
         return hit
+    if time.monotonic() < BLOCKED.get(model, 0):
+        return None                                        # out of quota: go straight to the non-LLM fallback
     fn = _gemini if p == "gemini" else _openai
     for attempt in range(retries + 1):
         try:
@@ -94,6 +104,13 @@ def _call(model: str, prompt: str, image_jpg: Optional[bytes] = None, system: Op
         except Exception as exc:                          # noqa: BLE001 - network, quota, bad JSON -> backoff, then give up
             STATS["failures"] += 1
             log.warning("%s call failed (%s), attempt %d", p, exc, attempt + 1)
+            if "429" in str(exc) or "RESOURCE_EXHAUSTED" in str(exc):
+                wait = _retry_delay(str(exc))
+                if wait <= 20 and attempt < retries:        # per-minute limit: wait it out once
+                    time.sleep(wait + 1)
+                    continue
+                BLOCKED[model] = time.monotonic() + min(wait, 3600)
+                break
             time.sleep(min(2 ** attempt, 4))
     return None
 
