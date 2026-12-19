@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { api } from "../lib/api";
 
-/** One collapsed tab: write a rule, check it against past footage, add it. */
+/** Write a rule, check it against past footage, add it. */
 export default function AddRules() {
-  const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [checked, setChecked] = useState<any>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -18,8 +17,7 @@ export default function AddRules() {
   const add = () => attempt(async () => { await api.activate(checked.spec, text); setChecked(null); setText(""); setMsg({ ok: true, text: "Rule added." }); });
   return (
     <section className="card">
-      <button className="tab" aria-expanded={open} onClick={() => setOpen(!open)}><span>Add rules</span><span>{open ? "−" : "+"}</span></button>
-      {open && <div className="rulebody">
+      <div className="rulebody">
         <textarea rows={2} placeholder="Alert if no guard is at the main gate for 20 minutes" value={text} onChange={(e) => { setText(e.target.value); setChecked(null); setMsg(null); }} />
         {checked && <p>{checked.interpretation}<br /><span className="muted">Would have fired {checked.hits} time{checked.hits === 1 ? "" : "s"} on past footage.</span></p>}
         <div className="row">
@@ -31,6 +29,6 @@ export default function AddRules() {
           }} /></label>
         </div>
         {msg && <p className={msg.ok ? "okc" : "err"}>{msg.text}</p>}
-      </div>}
+      </div>
     </section>);
 }

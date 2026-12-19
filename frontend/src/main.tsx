@@ -14,7 +14,7 @@ const initialTheme = () => localStorage.getItem("he-theme") ?? "light";
 
 function Shell() {
   const [ready, setReady] = useState(false);
-  const [splash, setSplash] = useState(() => !sessionStorage.getItem("he-splash"));
+  const [splash, setSplash] = useState(true);
   const [theme, setTheme] = useState(initialTheme);
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem("he-theme", theme); }, [theme]);
   useEffect(() => {
@@ -23,7 +23,7 @@ function Shell() {
     tick(); return () => { stop = true; };
   }, []);
   return (<>
-    {splash && <Splash onDone={() => { sessionStorage.setItem("he-splash", "1"); setSplash(false); }} />}
+    {splash && <Splash onDone={() => setSplash(false)} />}
     <header className="bar-top">
       <Link to="/" className="logo"><Eye size={32} />Hollow Eye</Link>
       <nav className="nav">{tabs.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>)}</nav>

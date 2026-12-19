@@ -115,7 +115,7 @@ Type what you are looking for, or tap a filter. Results from video clips and tex
 ### 4 · Logs
 ![Logs](docs/screenshots/06-logs.png)
 
-One plain line per sighting, with its time and track ID. Filter by patrol, object or zone.
+One plain line per sighting, tagged low (blue), medium (yellow) or high (red) when it raised an alert. Filter by patrol, object or zone.
 
 ## Scalability
 
