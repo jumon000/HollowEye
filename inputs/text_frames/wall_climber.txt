@@ -1,0 +1,10 @@
+# title: Intruder climbs the north boundary wall
+# Someone walks along the outside of the north wall in the dark, climbs over and heads for the utility area.
+# expect: restricted_zone_intrusion@01:58, loitering@02:06, wall_climbing@02:14, restricted_zone_intrusion@02:14
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-09T01:58:00 | boundary_north | person walking slowly along the boundary wall in the dark
+2026-12-09T02:06:00 | boundary_north | same person standing at the wall, looking around
+2026-12-09T02:14:00 | boundary_north | person climbing the wall
+2026-12-09T02:15:00 | boundary_north | person climbing over the top of the wall
+2026-12-09T02:19:00 | utility | person running towards the utility room door
+2026-12-09T02:23:00 | utility | person standing at the transformer fence in the utility area

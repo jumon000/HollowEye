@@ -1,0 +1,11 @@
+# title: Boundary wall breach + crowd at the gate
+# Emergency + dynamic inputs: someone climbs the north wall, a group gathers at the gate, a malformed line, an out-of-order timestamp.
+# expect: wall_climbing@02:00, restricted_zone_intrusion@02:00, restricted_zone_intrusion@02:05, night_person_gate@02:10, restricted_zone_intrusion@02:20
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-18T02:00:00 | boundary_north | person climbing the boundary wall
+2026-12-18T02:01:00 | boundary_north | person still climbing the wall
+2026-12-18T02:10:00 | main_gate | 5 people standing at main gate
+2026-12-18T02:11:00 | main_gate | 5 people standing at main gate
+this line is malformed and must be skipped
+2026-12-18T02:20:00 | utility | person carrying a box near the water tanks in the utility area
+2026-12-18T02:05:00 | boundary_south | person running along the south boundary wall

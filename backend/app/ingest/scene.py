@@ -17,8 +17,10 @@ STATIC = Path(__file__).resolve().parent.parent.parent / "static" / "frames"
 
 def _cell(zone: str) -> tuple[int, int, int, int]:
     i = ZONES.index(zone) if zone in ZONES else 0
-    cw, ch = (W - 40) // 3, (H - 90) // 3
-    x, y = 20 + (i % 3) * cw, 52 + (i // 3) * ch
+    cols = 5                                         # 10 zones of the apartment complex -> 5 x 2 site map
+    rows = (len(ZONES) + cols - 1) // cols
+    cw, ch = (W - 40) // cols, (H - 90) // rows
+    x, y = 20 + (i % cols) * cw, 52 + (i // cols) * ch
     return x, y, x + cw - 8, y + ch - 8
 
 

@@ -41,9 +41,10 @@ def test_cooldown_single_alert():
     assert len(alerts_of(res, "night_person_gate")) == 1
 
 
-def test_restricted_zone_any_object():
-    _, res = run("2026-12-17T14:00:00 | warehouse | dog walking", "2026-12-17T14:05:00 | perimeter_south | red car parked")
-    assert len(alerts_of(res, "restricted_zone_intrusion")) == 2
+def test_restricted_zone_people_but_not_staff():
+    _, res = run("2026-12-17T14:00:00 | utility | man walking", "2026-12-17T14:05:00 | boundary_south | person standing",
+                 "2026-12-17T15:00:00 | terrace | worker standing at the terrace", "2026-12-17T15:10:00 | boundary_north | guard walking")
+    assert len(alerts_of(res, "restricted_zone_intrusion")) == 2           # maintenance worker and guard are allowed
 
 
 def test_absence_rule_deadline():
@@ -58,9 +59,9 @@ def test_absence_rule_deadline():
 
 
 def test_rule_index_candidates():
-    pipe, _ = run("2026-12-17T12:00:00 | garage | blue Ford F150 truck parked")
-    assert pipe.engine.total_rules == 8
-    assert pipe.engine.candidates_checked <= 3                         # not 8: only the matching buckets are looked at
+    pipe, _ = run("2026-12-17T12:00:00 | basement | blue Ford F150 truck parked")
+    assert pipe.engine.total_rules == 15
+    assert pipe.engine.candidates_checked <= 3                         # not 15: only the matching buckets are looked at
 
 
 def test_hot_add_and_disable():
@@ -68,10 +69,10 @@ def test_hot_add_and_disable():
     eng = RuleEngine(rules)
     from conftest import frames
     from app.pipeline.runner import Pipeline
-    new = Rule(id="dog_garage", on={"object_type": "animal", "zone": "garage"}, message="Dog at {zone_h}, {time}.", severity="low", cooldown_s=60)
+    new = Rule(id="dog_garage", on={"object_type": "animal", "zone": "basement"}, message="Dog at {zone_h}, {time}.", severity="low", cooldown_s=60)
     pipe = Pipeline(eng, escalate_enabled=False)
-    assert alerts_of(pipe.run(frames("2026-12-17T12:00:00 | garage | dog walking"))) == []
+    assert alerts_of(pipe.run(frames("2026-12-17T12:00:00 | basement | dog walking"))) == []
     eng.add_rule(new)
-    assert len(alerts_of(pipe.run(frames("2026-12-17T12:10:00 | garage | dog walking")))) == 1
+    assert len(alerts_of(pipe.run(frames("2026-12-17T12:10:00 | basement | dog walking")))) == 1
     eng.remove_rule("dog_garage")
-    assert alerts_of(pipe.run(frames("2026-12-17T13:10:00 | garage | dog walking"))) == []
+    assert alerts_of(pipe.run(frames("2026-12-17T13:10:00 | basement | dog walking"))) == []

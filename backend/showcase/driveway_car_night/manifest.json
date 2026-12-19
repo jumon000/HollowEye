@@ -1,0 +1,697 @@
+{
+ "video_id": "driveway_car_night",
+ "title": "Night: someone at a parked car on the driveway",
+ "source": "Screen recording of a public home-security IR clip (2020-07-08 20:41)",
+ "plan": [
+  [
+   "driveway",
+   12
+  ]
+ ],
+ "start": "2026-12-19T20:41:00",
+ "step_s": 30,
+ "stats": {
+  "sampled": 11,
+  "kept": 8,
+  "detector": "yolo11m+tiles",
+  "weights": "yolo11m.onnx",
+  "avg_detect_ms": 5080,
+  "detections": 18,
+  "classes": {
+   "person": 10,
+   "car": 8
+  },
+  "frame_wh": [
+   1280,
+   701
+  ],
+  "wall_s": 41.7
+ },
+ "frames": [
+  {
+   "raw_idx": 0,
+   "file": "0.jpg",
+   "intent": {
+    "description": "Night camera view: 1 person and 1 car.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": null,
+      "count": 1,
+      "confidence": 0.891,
+      "det_label": "person",
+      "bbox": [
+       0.53,
+       0.6174,
+       0.5927,
+       0.9133
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": null
+     },
+     {
+      "type": "vehicle",
+      "subtype": "car",
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": null,
+      "count": 1,
+      "confidence": 0.718,
+      "det_label": "car",
+      "bbox": [
+       0.58,
+       0.6593,
+       0.9084,
+       0.9884
+      ],
+      "source": "yolo",
+      "mark": 2,
+      "box_track": "B2",
+      "motion": null
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 10,
+     "kept": 2,
+     "ms": 5333.6,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      1280,
+      701
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": false
+     },
+     "box_tracks": 2
+    }
+   }
+  },
+  {
+   "raw_idx": 1,
+   "file": "1.jpg",
+   "intent": {
+    "description": "Night camera view: 1 person standing and 1 car parked.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.887,
+      "det_label": "person",
+      "bbox": [
+       0.5244,
+       0.6613,
+       0.603,
+       0.9811
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.17
+     },
+     {
+      "type": "vehicle",
+      "subtype": "car",
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "parked",
+      "count": 1,
+      "confidence": 0.745,
+      "det_label": "car",
+      "bbox": [
+       0.5843,
+       0.6592,
+       0.9088,
+       0.9886
+      ],
+      "source": "yolo",
+      "mark": 2,
+      "box_track": "B2",
+      "motion": 0.01
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 8,
+     "kept": 2,
+     "ms": 5244.2,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      1280,
+      701
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 2
+    }
+   }
+  },
+  {
+   "raw_idx": 2,
+   "file": "2.jpg",
+   "intent": {
+    "description": "Night camera view: 1 person standing and 1 car parked.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.894,
+      "det_label": "person",
+      "bbox": [
+       0.5356,
+       0.7225,
+       0.6367,
+       0.9883
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.14
+     },
+     {
+      "type": "vehicle",
+      "subtype": "car",
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "parked",
+      "count": 1,
+      "confidence": 0.744,
+      "det_label": "car",
+      "bbox": [
+       0.5837,
+       0.6592,
+       0.9089,
+       0.9894
+      ],
+      "source": "yolo",
+      "mark": 2,
+      "box_track": "B2",
+      "motion": 0.0
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 8,
+     "kept": 2,
+     "ms": 5250.5,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      1280,
+      701
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 2
+    }
+   }
+  },
+  {
+   "raw_idx": 3,
+   "file": "3.jpg",
+   "intent": {
+    "description": "Night camera view: 1 person standing and 1 car parked.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.915,
+      "det_label": "person",
+      "bbox": [
+       0.5378,
+       0.7342,
+       0.6397,
+       0.9994
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.04
+     },
+     {
+      "type": "vehicle",
+      "subtype": "car",
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "parked",
+      "count": 1,
+      "confidence": 0.689,
+      "det_label": "car",
+      "bbox": [
+       0.5806,
+       0.6593,
+       0.9086,
+       0.9898
+      ],
+      "source": "yolo",
+      "mark": 2,
+      "box_track": "B2",
+      "motion": 0.0
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 6,
+     "kept": 2,
+     "ms": 5097.9,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      1280,
+      701
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 2
+    }
+   }
+  },
+  {
+   "raw_idx": 4,
+   "file": "4.jpg",
+   "intent": {
+    "description": "Night camera view: 1 person standing and 1 car parked.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.897,
+      "det_label": "person",
+      "bbox": [
+       0.5211,
+       0.7388,
+       0.6185,
+       0.9963
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.07
+     },
+     {
+      "type": "vehicle",
+      "subtype": "car",
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "parked",
+      "count": 1,
+      "confidence": 0.688,
+      "det_label": "car",
+      "bbox": [
+       0.5817,
+       0.6585,
+       0.9081,
+       0.9898
+      ],
+      "source": "yolo",
+      "mark": 2,
+      "box_track": "B2",
+      "motion": 0.0
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 8,
+     "kept": 2,
+     "ms": 5019.0,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      1280,
+      701
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 2
+    }
+   }
+  },
+  {
+   "raw_idx": 5,
+   "file": "5.jpg",
+   "intent": {
+    "description": "Night camera view: 4 people 1 standing and 1 car parked.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.833,
+      "det_label": "person",
+      "bbox": [
+       0.4432,
+       0.808,
+       0.5374,
+       0.9997
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.41
+     },
+     {
+      "type": "vehicle",
+      "subtype": "car",
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "parked",
+      "count": 1,
+      "confidence": 0.725,
+      "det_label": "car",
+      "bbox": [
+       0.5798,
+       0.6573,
+       0.9081,
+       0.989
+      ],
+      "source": "yolo",
+      "mark": 2,
+      "box_track": "B2",
+      "motion": 0.0
+     },
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": null,
+      "count": 1,
+      "confidence": 0.348,
+      "det_label": "person",
+      "bbox": [
+       0.5752,
+       0.9044,
+       0.6046,
+       0.9705
+      ],
+      "source": "yolo",
+      "mark": 3,
+      "box_track": "B3",
+      "motion": null,
+      "tentative": true
+     },
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": null,
+      "count": 1,
+      "confidence": 0.267,
+      "det_label": "person",
+      "bbox": [
+       0.5387,
+       0.8999,
+       0.5887,
+       0.9978
+      ],
+      "source": "yolo",
+      "mark": 4,
+      "box_track": "B4",
+      "motion": null,
+      "tentative": true
+     },
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": null,
+      "count": 1,
+      "confidence": 0.229,
+      "det_label": "person",
+      "bbox": [
+       0.5,
+       0.8159,
+       0.599,
+       0.9126
+      ],
+      "source": "yolo",
+      "mark": 5,
+      "box_track": "B5",
+      "motion": null,
+      "tentative": true
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 13,
+     "kept": 5,
+     "ms": 5253.4,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      1280,
+      701
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 5
+    }
+   }
+  },
+  {
+   "raw_idx": 6,
+   "file": "6.jpg",
+   "intent": {
+    "description": "Night camera view: 1 person standing and 1 car parked.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.852,
+      "det_label": "person",
+      "bbox": [
+       0.3286,
+       0.8857,
+       0.419,
+       0.9996
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.84
+     },
+     {
+      "type": "vehicle",
+      "subtype": "car",
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "parked",
+      "count": 1,
+      "confidence": 0.751,
+      "det_label": "car",
+      "bbox": [
+       0.5789,
+       0.6587,
+       0.9082,
+       0.9899
+      ],
+      "source": "yolo",
+      "mark": 2,
+      "box_track": "B2",
+      "motion": 0.0
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 7,
+     "kept": 2,
+     "ms": 4984.3,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      1280,
+      701
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 5
+    }
+   }
+  },
+  {
+   "raw_idx": 7,
+   "file": "7.jpg",
+   "intent": {
+    "description": "Night camera view: 1 car parked.",
+    "objects": [
+     {
+      "type": "vehicle",
+      "subtype": "car",
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "parked",
+      "count": 1,
+      "confidence": 0.719,
+      "det_label": "car",
+      "bbox": [
+       0.5782,
+       0.6562,
+       0.9083,
+       0.9894
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B2",
+      "motion": 0.0
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 4,
+     "kept": 1,
+     "ms": 4454.9,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      1280,
+      701
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 5
+    }
+   }
+  }
+ ]
+}

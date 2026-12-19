@@ -1,0 +1,9 @@
+# title: Cab blocking the gate (fire lane)
+# A cab waiting for a resident parks across the main gate for 20 minutes during the evening rush.
+# expect: gate_blocked@18:43
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-16T18:30:00 | main_gate | yellow cab car parked at main gate
+2026-12-16T18:36:00 | main_gate | yellow cab still parked at main gate, cars waiting behind
+2026-12-16T18:43:00 | main_gate | yellow cab parked at main gate
+2026-12-16T18:51:00 | main_gate | yellow cab parked at main gate, a woman carrying bags walking to it
+2026-12-16T18:53:00 | main_gate | yellow cab leaving main gate

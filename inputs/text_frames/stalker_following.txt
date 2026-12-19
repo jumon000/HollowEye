@@ -1,0 +1,9 @@
+# title: Woman followed home through the gate at night
+# A man follows a resident from the road through the gate and waits outside her tower lobby.
+# expect: night_person_gate@23:20, loitering@23:31
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-09T23:20:00 | main_gate | woman walking in through main gate and a man walking close behind her
+2026-12-09T23:22:00 | driveway | woman walking along the driveway, the same man following
+2026-12-09T23:24:00 | lobby | woman entering the lobby; man standing outside the lobby
+2026-12-09T23:27:00 | lobby | man still standing outside the lobby
+2026-12-09T23:31:00 | lobby | man standing at the lobby door, looking at the intercom

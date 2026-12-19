@@ -1,0 +1,23 @@
+# title: Normal weekday at the complex
+# Residents leave for work, a delivery, a resident's truck in and out of the basement, the evening guard change. Builds the anomaly baseline.
+# expect: none
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-17T07:00:00 | main_gate | guard walking at main gate
+2026-12-17T07:05:00 | driveway | guard walking along the driveway
+2026-12-17T07:10:00 | parking | guard walking near the visitor parking
+2026-12-17T08:15:00 | driveway | white Toyota Camry car entering the driveway
+2026-12-17T08:20:00 | parking | white Toyota Camry car parked at the parking
+2026-12-17T09:30:00 | main_gate | delivery van arriving at main gate and a worker carrying a package
+2026-12-17T09:36:00 | main_gate | delivery van leaving main gate
+2026-12-17T10:00:00 | basement | blue Ford F150 truck entering the basement ramp
+2026-12-17T10:08:00 | basement | blue Ford F150 truck parked at the basement
+2026-12-17T12:00:00 | basement | blue Ford F150 truck spotted at the basement ramp
+2026-12-17T12:05:00 | basement | blue Ford F150 truck exiting the basement
+2026-12-17T13:30:00 | terrace | worker standing at the terrace next to the drone dock
+2026-12-17T14:00:00 | basement | guard walking near the basement
+2026-12-17T16:40:00 | garden | three kids running in the garden
+2026-12-17T17:10:00 | lobby | woman walking into the lobby
+2026-12-17T21:30:00 | main_gate | guard standing at main gate
+2026-12-17T23:15:00 | garden | cat walking in the garden
+2026-12-18T03:05:00 | garden | cat walking near the garden
+2026-12-18T03:40:00 | garden | cat walking in the garden

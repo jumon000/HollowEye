@@ -14,9 +14,9 @@ from app.store import Store
 
 def test_telemetry_deterministic_and_crosses_midnight():
     start = datetime.fromisoformat("2026-12-17T23:55:00").replace(tzinfo=settings.tz)
-    a = telemetry.generate([("main_gate", 5), ("garage", 5)], start, 120)
-    assert a == telemetry.generate([("main_gate", 5), ("garage", 5)], start, 120)
-    assert a[0]["zone"] == "main_gate" and a[-1]["zone"] == "garage" and a[-1]["ts"].day == 18
+    a = telemetry.generate([("main_gate", 5), ("basement", 5)], start, 120)
+    assert a == telemetry.generate([("main_gate", 5), ("basement", 5)], start, 120)
+    assert a[0]["zone"] == "main_gate" and a[-1]["zone"] == "basement" and a[-1]["ts"].day == 18
 
 
 def test_dedup_and_clip_pipeline(tmp_path):
@@ -44,4 +44,4 @@ def test_mock_vlm_json_shape(tmp_path):
 
 def test_embedding_ranks_synonyms():
     q = embed("show the truck")
-    assert cosine(q, embed("blue pickup parked at the garage")) > cosine(q, embed("cat walking in the backyard"))
+    assert cosine(q, embed("blue pickup parked at the basement")) > cosine(q, embed("cat walking in the garden"))

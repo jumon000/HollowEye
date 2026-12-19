@@ -1,0 +1,12 @@
+# title: Night: loiterer at the gate + van in the garden
+# A stranger lingers at the main gate after midnight, wanders inside, and a van is later parked on the garden lawn.
+# expect: night_person_gate@23:57, loitering@00:04, anomaly@03:10
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-17T23:57:00 | main_gate | person standing near main gate
+2026-12-17T23:59:00 | main_gate | same person still standing at main gate
+2026-12-18T00:01:00 | main_gate | person standing at main gate
+2026-12-18T00:04:00 | main_gate | person still standing at main gate
+2026-12-18T00:12:00 | driveway | person walking along the driveway
+2026-12-18T00:18:00 | basement | person standing near the basement ramp
+2026-12-18T03:10:00 | garden | white van parked in the garden
+2026-12-18T03:25:00 | garden | white van parked in the garden

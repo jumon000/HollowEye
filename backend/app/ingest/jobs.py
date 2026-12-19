@@ -1,5 +1,6 @@
 """Ingest jobs: status, metrics and an SSE event log shared by the streaming and the sequential modes."""
 from __future__ import annotations
+from app.cv.boxes import frame_boxes
 import statistics
 import time
 import uuid
@@ -124,7 +125,7 @@ def frame_payload(frame, res, i: int, total: Optional[int], metrics: dict) -> di
     """Same shape as /replay/stream frame events, so the dashboard reuses its components."""
     return {"type": "frame", "i": i, "total": total, "time": hhmm(frame.ts), "frame": {
         "frame_id": frame.frame_id, "seq": frame.seq, "zone": frame.zone, "alt_m": frame.alt_m, "image_url": frame.image_url,
-        "description": frame.description, "time": hhmm(frame.ts), "source": frame.source},
+        "description": frame.description, "time": hhmm(frame.ts), "source": frame.source, "boxes": frame_boxes(frame.vlm_json)},
         "logs": res.logs if res else [],
         "alerts": [{"severity": a.severity, "message": a.message, "recommendation": a.recommendation, "reasoning": a.reasoning, "kind": a.kind,
                     "rule_id": a.rule_id, "zone": a.zone, "time": hhmm(a.ts), "is_info": a.is_info} for a in (res.alerts if res else [])],

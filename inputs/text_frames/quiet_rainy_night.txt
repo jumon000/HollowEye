@@ -1,0 +1,10 @@
+# title: Quiet rainy night (should stay quiet)
+# Heavy rain, everyone indoors. Only a stray dog shelters in the lobby at 3 am. Expected: at most an "unusual" note.
+# expect: none
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-14T22:30:00 | main_gate | nothing at main gate, heavy rain
+2026-12-14T23:45:00 | parking | visitor parking empty, rain
+2026-12-15T01:10:00 | driveway | driveway clear
+2026-12-15T03:02:00 | lobby | dog walking into the lobby out of the rain
+2026-12-15T03:06:00 | lobby | dog standing in the lobby
+2026-12-15T04:40:00 | main_gate | nothing at main gate

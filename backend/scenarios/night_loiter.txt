@@ -1,9 +1,0 @@
-# A person lingers at the gate after midnight; later a van appears in the backyard.
-2026-12-17T23:57:00 | main_gate | person standing near main gate
-2026-12-17T23:59:00 | main_gate | same person still standing at main gate
-2026-12-18T00:01:00 | main_gate | person standing at main gate
-2026-12-18T00:04:00 | main_gate | person still standing at main gate
-2026-12-18T00:12:00 | driveway | person walking along the driveway
-2026-12-18T00:18:00 | garage | person standing near the garage
-2026-12-18T03:10:00 | backyard | white van parked in the backyard
-2026-12-18T03:25:00 | backyard | white van parked in the backyard

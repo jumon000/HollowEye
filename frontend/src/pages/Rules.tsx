@@ -4,7 +4,7 @@ import { Badge, Page } from "../components/ui";
 
 export default function Rules() {
   const [rules, setRules] = useState<any[]>([]);
-  const [text, setText] = useState("Alert if any vehicle is in the backyard at night");
+  const [text, setText] = useState("Alert if any vehicle is in the garden at night");
   const [c, setC] = useState<any>(null);
   const [bt, setBt] = useState<any>(null);
   const [msg, setMsg] = useState("");
@@ -33,10 +33,16 @@ export default function Rules() {
             {bt.hits?.slice(0, 6).map((h: any, i: number) => <div key={i} className="mono" style={{ padding: "3px 0" }}>{h.video_id} · {h.time} · {h.message} <span style={{ color: "var(--muted)" }}>— {h.description}</span></div>)}
             {bt.count === 0 && <p style={{ color: "var(--muted)" }}>No historical hits — safe to activate, nothing would have fired.</p>}</div>}
         </div>
-        <div className="card flat"><h2>How a rule goes live</h2>
+        <div className="card flat"><h2>Upload a rules file</h2>
+          <p style={{ color: "var(--muted)", marginTop: 0 }}>YAML list in the same format as <span className="mono">inputs/rules/default_rules.yaml</span>. Each rule is validated, backtested and activated as a new version.</p>
+          <label className="btn" style={{ cursor: "pointer", display: "inline-block" }}>Upload rules (.yaml)<input type="file" accept=".yaml,.yml" hidden onChange={async (e) => {
+            const f = e.target.files?.[0]; if (!f) return; setMsg("");
+            try { const r = await api.uploadRules(f); setMsg(`Uploaded ${r.uploaded} rule(s), activated ${r.activated}.` + r.results.filter((x: any) => !x.ok).map((x: any) => ` ${x.rule_id ?? "?"}: ${(x.errors || []).join("; ")}`).join("")); load(); }
+            catch (err: any) { setMsg("Could not upload: " + err.message); } e.target.value = ""; }} /></label>
+          <h2 style={{ marginTop: 18 }}>How a rule goes live</h2>
           <ol style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}><li><b>Compile</b> English → rule spec (LLM if configured, else keyword compiler)</li><li><b>Validate</b> schema, vocabulary, duplicates/overlaps</li>
             <li><b>Backtest</b> replay stored frames through a sandboxed engine with only this rule</li><li><b>Activate</b> new version stored, old one disabled, rule hot-loaded</li></ol>
-          <p style={{ color: "var(--muted)" }}>Try: “alert if a person stays at the dock for more than 3 minutes”.</p></div>
+          <p style={{ color: "var(--muted)" }}>Try: “alert if a person stays in the basement for more than 10 minutes at night”.</p></div>
       </div>
       <div className="card" style={{ padding: 4 }}><table><thead><tr><th>Rule</th><th>Where / when</th><th>Severity</th><th>Status</th><th>Alerts fired</th><th /></tr></thead>
         <tbody>{rules.map((r) => <tr key={r.rule_id}><td><b>{r.spec.name || r.rule_id}</b><div className="mono" style={{ color: "var(--muted)" }}>{r.rule_id} · v{r.version}</div></td>

@@ -15,6 +15,8 @@ from app.ingest import telemetry
 from app.ingest.dedup import Deduper
 from app.ingest.sampler import sample_frames
 from app.ingest.vlm import VLMError, get_vlm, image_key
+from app.cv.describer import postprocess
+from app.cv.motion import EgoMotionTracker
 from app.models import Frame
 from app.pipeline.anomaly import AnomalyScorer
 from app.pipeline.rules.engine import RuleEngine
@@ -30,7 +32,8 @@ def ingest_clip(path: str, video_id: str, patrol_plan: list[tuple[str, int]], st
     vlm = vlm or get_vlm()
     cb = progress or (lambda d: None)
     dedup = Deduper(settings.phash_threshold)
-    samples = list(sample_frames(path, settings.sample_fps))
+    samples = list(sample_frames(path, settings.sample_fps, settings.sample_max_width))
+    motion = EgoMotionTracker()
     tele = telemetry.generate(patrol_plan, start_ts, step_s)
     cb({"stage": "sampled", "sampled": len(samples)})
     store.upsert_video(video_id, title or video_id, source_url=f"uploaded clip ({vlm.name} describer)")
@@ -50,6 +53,7 @@ def ingest_clip(path: str, video_id: str, patrol_plan: list[tuple[str, int]], st
         except VLMError:
             data = {"description": "", "objects": [], "scene": {"lighting": "night", "notable": None}}
         latencies.append(time.time() - t0)
+        data = postprocess(motion, img, data)
         described += 1
         jpg = out_dir / f"{idx}.jpg"
         cv2.imwrite(str(jpg), img, [cv2.IMWRITE_JPEG_QUALITY, 80])
@@ -67,7 +71,8 @@ def ingest_clip(path: str, video_id: str, patrol_plan: list[tuple[str, int]], st
         cb({"stage": "described", "sampled": len(samples), "kept": kept, "described": described, "alerts": n_alerts})
     stats = {"video_id": video_id, "sampled": len(samples), "kept": kept, "skipped": dedup.skipped, "vlm_calls": described,
              "vlm_calls_saved_pct": round(100 * dedup.skipped / max(len(samples), 1), 1),
-             "avg_vlm_latency_ms": round(1000 * sum(latencies) / max(len(latencies), 1), 1), "alerts": n_alerts, "describer": vlm.name}
+             "avg_vlm_latency_ms": round(1000 * sum(latencies) / max(len(latencies), 1), 1), "alerts": n_alerts, "describer": vlm.name,
+             "latencies_ms": [int(1000 * x) for x in latencies]}
     cb({"stage": "done", **stats})
     return stats
 
@@ -99,11 +104,12 @@ async def ingest_clip_stream(path: str, video_id: str, patrol_plan: list[tuple[s
     out_dir = STATIC / video_id
     out_dir.mkdir(parents=True, exist_ok=True)
     pipe = Pipeline(RuleEngine(rules), store=store, anomaly=AnomalyScorer(store)) if live else None   # one tracker + engine PER JOB
+    motion = EgoMotionTracker()                                       # stateful -> lives with the ordered consumer
     job.start()
 
     async def decoder() -> None:
         dedup, gate = Deduper(settings.phash_threshold), MotionGate(settings.motion_threshold)
-        gen = sample_frames(path, settings.sample_fps)
+        gen = sample_frames(path, settings.sample_fps, settings.sample_max_width)
         seq = 0
         while True:
             item = await asyncio.to_thread(next, gen, None)
@@ -136,6 +142,8 @@ async def ingest_clip_stream(path: str, video_id: str, patrol_plan: list[tuple[s
                 buf.add(msg)
             for ready in buf.pop_ready():                 # strictly increasing seq; timed-out gaps are skipped with a warning
                 ref, d = ready.frame_ref, (ready.intent or {"description": "", "objects": [], "scene": {"lighting": "night", "notable": None}})
+                if any(o.get("bbox") for o in d.get("objects") or []):
+                    d = postprocess(motion, await asyncio.to_thread(cv2.imread, ref.jpg_path), d)
                 frame = Frame(video_id=video_id, seq=ref.raw_idx, ts=ref.ts, zone=ref.zone, lat=ref.lat, lon=ref.lon, alt_m=ref.alt_m,
                               image_url=f"/static/frames/{video_id}/{ref.raw_idx}.jpg",
                               description=d.get("description") or ("(description unavailable)" if ready.error else "No description"),
@@ -167,11 +175,13 @@ async def ingest_clip_stream(path: str, video_id: str, patrol_plan: list[tuple[s
     stats = {"video_id": video_id, "sampled": m.sampled, "kept": m.kept, "described": m.described, "vlm_calls": m.described - m.cache_hits - m.dead_lettered,
              "dead_lettered": m.dead_lettered, "cache_hits": m.cache_hits, "vlm_calls_saved_pct": round(100 * (m.sampled - m.kept) / max(m.sampled, 1), 1),
              "alerts": m.alerts, "describer": vlm.name, "mode": "stream", "workers": n}
+    from app.summary import refresh
+    await asyncio.to_thread(refresh, store, video_id)
     job.finish(stats)
     return stats
 
 
-def run_sequential_job(path: str, video_id: str, patrol_plan, start_ts, store, rules, job, vlm=None, title: str = "") -> dict:
+def run_sequential_job(path: str, video_id: str, patrol_plan, start_ts, store, rules, job, vlm=None, title: str = "", step_s: int = 20) -> dict:
     """The baseline, wrapped as a job so the dashboard can compare it with the streaming mode (runs in a worker thread)."""
     from app.ingest.jobs import frame_payload
     job.start()
@@ -188,7 +198,11 @@ def run_sequential_job(path: str, video_id: str, patrol_plan, start_ts, store, r
         job.m.kept = d.get("kept", job.m.kept)
         job.progress()
 
-    stats = ingest_clip(path, video_id, patrol_plan, start_ts, store, rules, vlm=vlm, live=True, progress=progress, title=title, on_frame=on_frame)
+    stats = ingest_clip(path, video_id, patrol_plan, start_ts, store, rules, vlm=vlm, live=True, progress=progress, title=title,
+                        on_frame=on_frame, step_s=step_s)
+    job.m.vlm_ms = list(stats.pop("latencies_ms", []))           # so sequential reports p50/p95 like streaming
     stats["mode"] = "sequential"
+    from app.summary import refresh
+    refresh(store, video_id)
     job.finish(stats)
     return stats

@@ -7,7 +7,7 @@ from typing import Optional
 from app.models import AlertDraft, EventDraft, Frame
 from app.pipeline import extractor
 from app.pipeline.anomaly import AnomalyScorer
-from app.pipeline.escalation import escalate
+from app.pipeline.escalation import _heuristic, escalate
 from app.pipeline.formatter import hhmm, log_line, object_h
 from app.pipeline.rules.engine import RuleEngine
 from app.pipeline.tracker import Tracker
@@ -70,7 +70,11 @@ class Pipeline:
                                                  message=f"Unusual {object_h(ev.attrs, ev.subtype, ev.object_type).lower()} at {zone_h(ev.zone)}, {hhmm(ev.ts)}.",
                                                  recommendation="Review the feed; this is rare for this zone and hour."))
                 for d in drafts:
-                    if self.escalate_enabled and (d.kind == "anomaly" or d.severity in ("high", "critical")):
+                    if d.kind != "anomaly" and d.severity in ("high", "critical"):
+                        # rule alerts are already explained by their rule: transparent reasoning, NO LLM call
+                        out = _heuristic(ev, view, self._hist.get(track.track_id, []), None, d)
+                        d.reasoning, d.reasoning_source = out["reasoning"], "rule"
+                    if self.escalate_enabled and d.kind == "anomaly":     # ONLY events no rule covers go to the LLM
                         ckey = (frame.video_id, frame.seq, d.rule_id or d.kind)   # one judgement per rule per frame (bursts)
                         if ckey not in self._esc_cache:
                             hist = self._hist.get(track.track_id, [])

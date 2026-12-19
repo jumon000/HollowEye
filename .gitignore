@@ -7,3 +7,6 @@ __pycache__/
 *.log
 backend/static/frames/
 frontend/node_modules/
+*.onnx
+!backend/models/yolo11s.onnx
+*.pt

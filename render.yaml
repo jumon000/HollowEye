@@ -1,4 +1,9 @@
-# Render blueprint. The React build (frontend/dist) is committed, so the build step only installs Python deps.
+# Render blueprint: web service + Postgres (pgvector). The React build (frontend/dist) is committed, so the build step only installs Python deps.
+# Secrets (GOOGLE_API_KEY) are set in the dashboard, never in this file.
+databases:
+  - name: holloweye-db
+    plan: free                 # free Postgres: 1 GB, expires after 30 days
+    databaseName: holloweye
 services:
   - type: web
     name: hollow-eye
@@ -13,3 +18,15 @@ services:
         value: 3.11.9
       - key: TZ_OFFSET_MIN
         value: "330"
+      - key: DATABASE_URL
+        fromDatabase: {name: holloweye-db, property: connectionString}
+      - key: LLM_MODEL
+        value: gemini-3.8-flash
+      - key: VLM_MODEL
+        value: gemini-3.5-flash-lite
+      - key: EMBED_MODEL
+        value: gemini-embedding-001
+      - key: DET_TILES
+        value: "off"           # live uploads on a 0.1-CPU free instance: one detector pass per frame (showcase clips are pre-processed with tiles)
+      - key: GOOGLE_API_KEY
+        sync: false            # prompted in the dashboard

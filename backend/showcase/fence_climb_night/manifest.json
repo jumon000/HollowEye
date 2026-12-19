@@ -1,0 +1,759 @@
+{
+ "video_id": "fence_climb_night",
+ "title": "Night: intruder climbs over the boundary fence",
+ "source": "Screen recording of a public CCTV clip (night, elevated camera)",
+ "plan": [
+  [
+   "boundary_south",
+   20
+  ]
+ ],
+ "start": "2026-12-18T01:50:00",
+ "step_s": 10,
+ "stats": {
+  "sampled": 17,
+  "kept": 16,
+  "detector": "yolo11m+tiles",
+  "weights": "yolo11m.onnx",
+  "avg_detect_ms": 3438,
+  "detections": 11,
+  "classes": {
+   "person": 10,
+   "bird": 1
+  },
+  "frame_wh": [
+   772,
+   1100
+  ],
+  "wall_s": 56.4
+ },
+ "frames": [
+  {
+   "raw_idx": 0,
+   "file": "0.jpg",
+   "intent": {
+    "description": "Night camera view: nothing detected.",
+    "objects": [],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 0,
+     "kept": 0,
+     "ms": 3154.3,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    }
+   }
+  },
+  {
+   "raw_idx": 1,
+   "file": "1.jpg",
+   "intent": {
+    "description": "Dusk camera view: nothing detected.",
+    "objects": [],
+    "scene": {
+     "lighting": "dusk",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 0,
+     "kept": 0,
+     "ms": 3509.0,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    }
+   }
+  },
+  {
+   "raw_idx": 2,
+   "file": "2.jpg",
+   "intent": {
+    "description": "Night camera view: nothing detected.",
+    "objects": [],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 0,
+     "kept": 0,
+     "ms": 3686.1,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    }
+   }
+  },
+  {
+   "raw_idx": 3,
+   "file": "3.jpg",
+   "intent": {
+    "description": "Night camera view: nothing detected.",
+    "objects": [],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 0,
+     "kept": 0,
+     "ms": 3424.6,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    }
+   }
+  },
+  {
+   "raw_idx": 4,
+   "file": "4.jpg",
+   "intent": {
+    "description": "Night camera view: nothing detected.",
+    "objects": [],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 0,
+     "kept": 0,
+     "ms": 3652.5,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    }
+   }
+  },
+  {
+   "raw_idx": 5,
+   "file": "5.jpg",
+   "intent": {
+    "description": "Night camera view: nothing detected.",
+    "objects": [],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 0,
+     "kept": 0,
+     "ms": 3813.9,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    }
+   }
+  },
+  {
+   "raw_idx": 6,
+   "file": "6.jpg",
+   "intent": {
+    "description": "Night camera view: 1 person.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": null,
+      "count": 1,
+      "confidence": 0.218,
+      "det_label": "person",
+      "bbox": [
+       0.8807,
+       0.0002,
+       0.9992,
+       0.0925
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": null,
+      "tentative": true
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 1,
+     "kept": 1,
+     "ms": 3740.0,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": false
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 7,
+   "file": "7.jpg",
+   "intent": {
+    "description": "Night camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.208,
+      "det_label": "person",
+      "bbox": [
+       0.8821,
+       0.0002,
+       0.9989,
+       0.0939
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.02
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 1,
+     "kept": 1,
+     "ms": 3735.6,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.004,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 8,
+   "file": "8.jpg",
+   "intent": {
+    "description": "Night camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.321,
+      "det_label": "person",
+      "bbox": [
+       0.8866,
+       0.0002,
+       0.9989,
+       0.0908
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.01
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 1,
+     "kept": 1,
+     "ms": 3731.1,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.002,
+      "dy": -0.001,
+      "scale": 1.0,
+      "inliers": 399
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 10,
+   "file": "10.jpg",
+   "intent": {
+    "description": "Night camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.224,
+      "det_label": "person",
+      "bbox": [
+       0.8922,
+       0.0003,
+       0.9994,
+       0.0931
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.03
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 1,
+     "kept": 1,
+     "ms": 3483.7,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.007,
+      "dy": 0.003,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 11,
+   "file": "11.jpg",
+   "intent": {
+    "description": "Night camera view: nothing detected.",
+    "objects": [],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 0,
+     "kept": 0,
+     "ms": 3442.0,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    }
+   }
+  },
+  {
+   "raw_idx": 12,
+   "file": "12.jpg",
+   "intent": {
+    "description": "Night camera view: 1 person moving.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "moving",
+      "count": 1,
+      "confidence": 0.258,
+      "det_label": "person",
+      "bbox": [
+       0.1419,
+       0.0149,
+       0.3681,
+       0.1797
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 2.5
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 1,
+     "kept": 1,
+     "ms": 3274.8,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.007,
+      "dy": 0.007,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 13,
+   "file": "13.jpg",
+   "intent": {
+    "description": "Night camera view: 1 person moving.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "moving",
+      "count": 1,
+      "confidence": 0.262,
+      "det_label": "person",
+      "bbox": [
+       0.1711,
+       0.1943,
+       0.2065,
+       0.2887
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 1.58
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 1,
+     "kept": 1,
+     "ms": 3081.0,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.002,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 398
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 14,
+   "file": "14.jpg",
+   "intent": {
+    "description": "Night camera view: 2 people 1 moving.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "moving",
+      "count": 1,
+      "confidence": 0.819,
+      "det_label": "person",
+      "bbox": [
+       0.374,
+       0.0464,
+       0.5177,
+       0.1649
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 1.53
+     },
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": null,
+      "count": 1,
+      "confidence": 0.481,
+      "det_label": "person",
+      "bbox": [
+       0.0071,
+       0.1198,
+       0.189,
+       0.3542
+      ],
+      "source": "yolo",
+      "mark": 2,
+      "box_track": "B2",
+      "motion": null
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 5,
+     "kept": 2,
+     "ms": 3196.0,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.007,
+      "dy": -0.0,
+      "scale": 0.999,
+      "inliers": 400
+     },
+     "box_tracks": 2
+    }
+   }
+  },
+  {
+   "raw_idx": 15,
+   "file": "15.jpg",
+   "intent": {
+    "description": "Night camera view: 1 bird and 1 person moving.",
+    "objects": [
+     {
+      "type": "animal",
+      "subtype": "bird",
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": null,
+      "count": 1,
+      "confidence": 0.496,
+      "det_label": "bird",
+      "bbox": [
+       0.2586,
+       0.0226,
+       0.4982,
+       0.117
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B3",
+      "motion": null
+     },
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "moving",
+      "count": 1,
+      "confidence": 0.374,
+      "det_label": "person",
+      "bbox": [
+       0.2584,
+       0.0206,
+       0.5526,
+       0.2226
+      ],
+      "source": "yolo",
+      "mark": 2,
+      "box_track": "B1",
+      "motion": 0.15
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 3,
+     "kept": 2,
+     "ms": 3033.6,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.011,
+      "dy": -0.004,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 3
+    }
+   }
+  },
+  {
+   "raw_idx": 16,
+   "file": "16.jpg",
+   "intent": {
+    "description": "Night camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.222,
+      "det_label": "person",
+      "bbox": [
+       0.0004,
+       0.0004,
+       0.1344,
+       0.2615
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B2",
+      "motion": 0.38
+     }
+    ],
+    "scene": {
+     "lighting": "night",
+     "notable": null
+    },
+    "detector": {
+     "passes": 5,
+     "raw": 1,
+     "kept": 1,
+     "ms": 3052.9,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.2,
+     "frame_wh": [
+      772,
+      1100
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.007,
+      "dy": -0.003,
+      "scale": 0.999,
+      "inliers": 400
+     },
+     "box_tracks": 3
+    }
+   }
+  }
+ ]
+}

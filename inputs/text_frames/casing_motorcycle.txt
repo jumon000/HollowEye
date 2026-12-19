@@ -1,0 +1,9 @@
+# title: Motorcycle keeps passing the gate (possible casing)
+# The same red motorcycle rides past the gate four times in one day; once the rider stops to photograph the gate.
+# expect: repeat_vehicle@17:05, repeat_vehicle@21:20
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-16T10:12:00 | main_gate | red Honda motorcycle passing main gate
+2026-12-16T13:40:00 | main_gate | red Honda motorcycle passing main gate slowly
+2026-12-16T13:42:00 | main_gate | man standing next to the red Honda motorcycle at main gate
+2026-12-16T17:05:00 | main_gate | red Honda motorcycle passing main gate
+2026-12-16T21:20:00 | main_gate | red Honda motorcycle entering the lane near main gate

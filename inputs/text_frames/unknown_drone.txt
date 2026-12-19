@@ -1,0 +1,8 @@
+# title: Unknown drone hovering over the towers
+# Someone else's drone hovers near the residents' balconies in the evening, then leaves over the north wall.
+# expect: drone_over_complex@20:12
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-15T20:12:00 | garden | small drone hovering over the garden near the balconies
+2026-12-15T20:14:00 | garden | drone still hovering over the garden, low altitude
+2026-12-15T20:19:00 | lobby | drone hovering above the lobby
+2026-12-15T20:23:00 | boundary_north | drone moving away over the north boundary wall

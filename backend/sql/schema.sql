@@ -1,5 +1,5 @@
 -- HollowEye schema (SQLite flavour; the Postgres+pgvector variant is in sql/schema_postgres.sql)
-create table if not exists videos (video_id text primary key, title text, source_url text, summary text, created_at text);
+create table if not exists videos (video_id text primary key, title text, source_url text, summary text, created_at text, summary_source text);
 create table if not exists frames (
   frame_id integer primary key autoincrement, video_id text references videos(video_id), seq int not null,
   ts text not null, zone text not null, lat real, lon real, alt_m real, image_url text, description text not null,

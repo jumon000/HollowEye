@@ -1,0 +1,360 @@
+{
+ "detection": {
+  "status": "no labels yet: run `prepare-labels`, then fill docs/eval/labels.json"
+ },
+ "alerts": {
+  "text_scenarios": 20,
+  "expected_alerts": 38,
+  "recall": 100.0,
+  "false_positives": 2,
+  "precision": 95.0,
+  "per_scenario": [
+   {
+    "scenario": "cab_blocking_gate",
+    "expected": 1,
+    "fired_ok": 1,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "car_break_in",
+    "expected": 2,
+    "fired_ok": 2,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "casing_motorcycle",
+    "expected": 2,
+    "fired_ok": 2,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "child_abduction_attempt",
+    "expected": 2,
+    "fired_ok": 2,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "delivery_rush",
+    "expected": 1,
+    "fired_ok": 1,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "elderly_fall",
+    "expected": 1,
+    "fired_ok": 1,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "fight_in_parking",
+    "expected": 3,
+    "fired_ok": 3,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "guard_shift_change",
+    "expected": 0,
+    "fired_ok": 0,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "monkeys_on_terrace",
+    "expected": 1,
+    "fired_ok": 1,
+    "missed": [],
+    "extra": [
+     "animal_on_terrace@06:05"
+    ]
+   },
+   {
+    "scenario": "night_loiter",
+    "expected": 3,
+    "fired_ok": 3,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "normal_day",
+    "expected": 0,
+    "fired_ok": 0,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "perimeter_breach",
+    "expected": 5,
+    "fired_ok": 5,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "quiet_rainy_night",
+    "expected": 0,
+    "fired_ok": 0,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "repeat_vehicle",
+    "expected": 2,
+    "fired_ok": 2,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "society_party",
+    "expected": 2,
+    "fired_ok": 2,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "stalker_following",
+    "expected": 2,
+    "fired_ok": 2,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "suspicious_suv_idle",
+    "expected": 4,
+    "fired_ok": 4,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "tailgating_gate",
+    "expected": 2,
+    "fired_ok": 2,
+    "missed": [],
+    "extra": []
+   },
+   {
+    "scenario": "unknown_drone",
+    "expected": 1,
+    "fired_ok": 1,
+    "missed": [],
+    "extra": [
+     "drone_over_complex@20:23"
+    ]
+   },
+   {
+    "scenario": "wall_climber",
+    "expected": 4,
+    "fired_ok": 4,
+    "missed": [],
+    "extra": []
+   }
+  ],
+  "real_clips": [
+   {
+    "clip": "gate_loiter_day",
+    "expected_rules": [
+     "loitering"
+    ],
+    "fired_rules": [
+     "loitering"
+    ],
+    "ok": true
+   },
+   {
+    "clip": "fence_climb_night",
+    "expected_rules": [
+     "restricted_zone_intrusion"
+    ],
+    "fired_rules": [
+     "restricted_zone_intrusion"
+    ],
+    "ok": true
+   },
+   {
+    "clip": "shop_street_rain",
+    "expected_rules": [],
+    "fired_rules": [],
+    "ok": true
+   },
+   {
+    "clip": "driveway_car_night",
+    "expected_rules": [
+     "car_tampering"
+    ],
+    "fired_rules": [
+     "car_tampering"
+    ],
+    "ok": true
+   }
+  ]
+ },
+ "memory": {
+  "pytest": "9 passed in 0.17s",
+  "real_clip_track_ids": {
+   "gate_loiter_day": {
+    "objects": {
+     "person": 1
+    },
+    "tracks": {
+     "person": 1
+    },
+    "one_track_each": true
+   },
+   "driveway_car_night": {
+    "objects": {
+     "person": 1,
+     "vehicle": 1
+    },
+    "tracks": {
+     "person": 1,
+     "vehicle": 1
+    },
+    "one_track_each": true
+   }
+  }
+ },
+ "agent": {
+  "correct": 10,
+  "total": 10,
+  "engines": {
+   "router": 10
+  },
+  "per_question": [
+   {
+    "q": "What objects were in the video?",
+    "correct": true,
+    "engine": "router",
+    "ms": 5,
+    "answer": "Objects tracked: 62 vehicles (28 cars, 9 trucks, 9 sedans, 5 vans, 4 buses, 2 pickups); 52 people (9 guards, 7 children, 3 workers, 2 couriers, 1 stranger); 11 animals (5 monkeys, 3 cats, 2 dogs, 1 bird); 6 packages (3 h"
+   },
+   {
+    "q": "How many times did the blue F150 come in today?",
+    "correct": true,
+    "engine": "router",
+    "ms": 2,
+    "answer": "Blue Ford F150 [normal_day, VEH-005]: 2 visits on 2026-12-17 (10:00, 12:00); Blue Ford F150 [synthetic_patrol, VEH-002]: 1 visit on 2026-12-18 (00:00)."
+   },
+   {
+    "q": "How often did the grey Honda Civic come in?",
+    "correct": true,
+    "engine": "router",
+    "ms": 1,
+    "answer": "Grey Honda Civic [repeat_vehicle, VEH-001]: 4 visits on 2026-12-17 (09:05, 11:20, 14:45, 16:30); Grey car [shop_street_rain, VEH-018]: 1 visit on 2026-12-19 (18:35); Grey car [shop_street_rain, VEH-041]: 1 visit on 2026-"
+   },
+   {
+    "q": "Why was the 00:04 alert raised?",
+    "correct": true,
+    "engine": "router",
+    "ms": 1,
+    "answer": "Person loitering at main gate, 00:04. It was raised by rule 'loitering' v1 with high severity. Person at main gate: it is night time; it has stayed 7 min in the zone. Track PER-001 has 4 earlier sighting(s). Recommendati"
+   },
+   {
+    "q": "How many critical alerts were there?",
+    "correct": true,
+    "engine": "router",
+    "ms": 1,
+    "answer": "3 critical alerts: Person climbing at boundary north, 02:14. [critical]; Possible abduction: child being dragged at main gate, 18:15. [critical]; Person climbing at boundary north, 02:00. [critical]"
+   },
+   {
+    "q": "Was any child outside late at night?",
+    "correct": true,
+    "engine": "router",
+    "ms": 2,
+    "answer": "1 child event(s): Child at garden, 22:15 (frame 338, PER-007)"
+   },
+   {
+    "q": "Was there an attempted abduction? When?",
+    "correct": true,
+    "engine": "router",
+    "ms": 1,
+    "answer": "1 matching alert(s): Possible abduction: child being dragged at main gate, 18:15. [critical, child_abduction_attempt]"
+   },
+   {
+    "q": "Anything suspicious near the lobby?",
+    "correct": true,
+    "engine": "router",
+    "ms": 1,
+    "answer": "3 alert(s) near the lobby: Unattended parcel at lobby, 10:49. [low]; Person loitering at lobby, 23:31. [high]; Person loitering at lobby, 22:48. [high]"
+   },
+   {
+    "q": "Show all monkey events",
+    "correct": true,
+    "engine": "router",
+    "ms": 1,
+    "answer": "7 monkey event(s): Monkey at garden, 05:31 (frame 324, ANI-002); Monkey at garden, 05:31 (frame 324, ANI-003); Monkey at terrace, 05:40 (frame 325, ANI-004); Monkey at terrace, 05:40 (frame 325, ANI-005); Monkey at terra"
+   },
+   {
+    "q": "Show all cow events",
+    "correct": true,
+    "engine": "router",
+    "ms": 0,
+    "answer": "Not found: no cow events."
+   }
+  ]
+ },
+ "efficiency": {
+  "dedup_vlm_calls_saved_pct": 24.8,
+  "dedup_frames": {
+   "sampled": 117,
+   "kept": 88,
+   "saved_pct": 24.8
+  },
+  "avg_rules_checked_per_event": 3.94,
+  "total_rules": 15,
+  "rule_work_saved_pct": 73.7,
+  "events_sent_to_llm_pct": 0.1,
+  "llm_events": 1,
+  "pipeline_events": 690,
+  "backend": "sqlite"
+ },
+ "determinism": {
+  "videos": 25,
+  "replay_equals_live": 25,
+  "backtest_equals_live": 25,
+  "mismatched_videos": [],
+  "streaming_equals_sequential": true
+ },
+ "speed": {
+  "sample_800ms_vlm_sequential": {
+   "status": "done",
+   "ttfa_s": 1.83,
+   "total_s": 13.58,
+   "p50_vlm_ms": 804,
+   "p95_vlm_ms": 806,
+   "frames": 16,
+   "alerts": 2
+  },
+  "sample_800ms_vlm_stream": {
+   "status": "done",
+   "ttfa_s": 0.86,
+   "total_s": 2.52,
+   "p50_vlm_ms": 815,
+   "p95_vlm_ms": 825,
+   "frames": 16,
+   "alerts": 2
+  },
+  "gate_clip_sequential": {
+   "status": "done",
+   "ttfa_s": 28.76,
+   "total_s": 36.42,
+   "p50_vlm_ms": 1511,
+   "p95_vlm_ms": 1791,
+   "frames": 22,
+   "alerts": 1
+  },
+  "gate_clip_stream": {
+   "status": "done",
+   "ttfa_s": 29.61,
+   "total_s": 30.25,
+   "p50_vlm_ms": 9559,
+   "p95_vlm_ms": 10201,
+   "frames": 22,
+   "alerts": 1
+  }
+ }
+}

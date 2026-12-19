@@ -73,6 +73,10 @@ export default function Live() {
         {running ? <button onClick={stop}>Stop</button> : <button onClick={() => start()}>Start replay</button>}
         <span style={{ flex: 1 }} />
         <select value={mode} onChange={(e) => setMode(e.target.value as any)} title="how an uploaded clip is processed"><option value="stream">streaming (parallel VLM)</option><option value="sequential">sequential (baseline)</option></select>
+        <label className="btn ghost" style={{ cursor: "pointer" }} title="'local time | zone | what the drone sees', one line per frame">Upload text frames<input type="file" accept=".txt" hidden onChange={async (e) => {
+          const f = e.target.files?.[0]; if (!f) return;
+          try { setIng({ stage: "starting", label: `text · ${f.name}` }); const r = await api.uploadText(f); setIng(null); const v = await api.videos(); setVideos(v); setVid(r.video_id); start(r.video_id); }
+          catch (err: any) { setIng({ stage: "error", error: err.message }); } e.target.value = ""; }} /></label>
         <label className="btn ghost" style={{ cursor: "pointer" }}>Upload clip<input type="file" accept="video/mp4,video/quicktime,video/webm" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
         <button className="ghost" onClick={() => sample("stream")}>Sample clip · streaming</button>
         <button className="ghost" onClick={() => sample("sequential")}>Sample clip · sequential</button>

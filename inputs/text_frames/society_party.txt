@@ -1,0 +1,13 @@
+# title: Society Christmas party, a guest and a child wander off
+# Guests park in visitor parking for the clubhouse party; late in the evening a guest stands alone in the garden and a child is outside past 22:00.
+# expect: child_alone_night@22:15, loitering@22:33
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-15T19:05:00 | main_gate | silver Toyota Camry car entering main gate
+2026-12-15T19:08:00 | parking | silver Toyota Camry parked at the parking and two people walking
+2026-12-15T19:20:00 | parking | red Maruti Swift car parked at the parking; three people walking to the lobby
+2026-12-15T19:42:00 | parking | white Honda car parked at the parking
+2026-12-15T22:15:00 | garden | child standing alone in the garden
+2026-12-15T22:24:00 | garden | person standing alone in the garden near the wall
+2026-12-15T22:28:00 | garden | same person standing in the garden
+2026-12-15T22:33:00 | garden | person still standing in the garden
+2026-12-15T23:10:00 | parking | silver Toyota Camry exiting the parking

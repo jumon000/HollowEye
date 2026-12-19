@@ -19,7 +19,7 @@ def object_h(attrs: dict, subtype: str | None, object_type: str) -> str:
 
 
 def log_line(ev: EventDraft) -> str:
-    """'Blue Ford F150 spotted at garage, 12:00.'"""
+    """'Blue Ford F150 spotted at basement, 12:00.'"""
     return f"{object_h(ev.attrs, ev.subtype, ev.object_type)} spotted at {zone_h(ev.zone)}, {hhmm(ev.ts)}."
 
 

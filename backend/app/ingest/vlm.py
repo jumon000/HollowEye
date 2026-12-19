@@ -90,7 +90,24 @@ class MockVLM:
         return {"description": desc, "objects": objs, "scene": {"lighting": "night", "notable": None}}
 
 
+_CV = None
+
+
 def get_vlm():
+    """DETECTOR=auto (default): YOLO detector when its ONNX weights are present, else Gemini (if configured), else the mock.
+    The bundled synthetic clip always uses MockVLM explicitly (its coloured rectangles are not real objects)."""
+    global _CV
+    mode = settings.detector
+    if mode in ("auto", "yolo"):
+        if Path(settings.detector_weights).exists():
+            if _CV is None:                       # one network per process (loading it takes ~0.3 s and ~100 MB)
+                from app.cv.describer import DroneCVDescriber
+                _CV = DroneCVDescriber()
+            return _CV
+        if mode == "yolo":
+            raise FileNotFoundError(f"DETECTOR=yolo but {settings.detector_weights} is missing")
+    if mode == "mock":
+        return MockVLM()
     return GeminiVLM() if (settings.google_api_key and settings.vlm_model) else MockVLM()
 
 

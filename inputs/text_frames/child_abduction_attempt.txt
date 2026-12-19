@@ -1,0 +1,11 @@
+# title: Attempted child abduction at the gate
+# A stranger in a white van waits outside, talks to a child playing near the gate, then drags the child towards the van. The guard intervenes.
+# expect: gate_blocked@18:15, child_abduction@18:15
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-14T18:02:00 | main_gate | white van parked at main gate with engine running
+2026-12-14T18:05:00 | garden | two kids playing in the garden
+2026-12-14T18:09:00 | main_gate | stranger standing at main gate next to the white van
+2026-12-14T18:12:00 | main_gate | stranger standing at main gate talking to a child
+2026-12-14T18:15:00 | main_gate | child being dragged by a stranger towards the white van
+2026-12-14T18:16:00 | main_gate | guard running to main gate; child pulled away from the van
+2026-12-14T18:17:00 | main_gate | white van leaving main gate at speed

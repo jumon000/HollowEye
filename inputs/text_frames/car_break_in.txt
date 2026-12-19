@@ -1,0 +1,10 @@
+# title: Car break-in in the basement at night
+# A man with a backpack walks down the basement ramp after 2 am and goes from car to car trying the doors.
+# expect: car_tampering@02:42, loitering@02:45
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-10T02:38:00 | driveway | man with a backpack walking towards the basement
+2026-12-10T02:40:00 | basement | man standing next to a red Hyundai Creta car in the basement
+2026-12-10T02:42:00 | basement | same man standing at a black car, pulling the door handle
+2026-12-10T02:45:00 | basement | man standing between the parked cars, looking around
+2026-12-10T02:49:00 | basement | man carrying a bag walking up the basement ramp
+2026-12-10T02:51:00 | driveway | man running towards the boundary south wall

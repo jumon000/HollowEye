@@ -1,0 +1,16 @@
+# title: Morning deliveries + parcel left in the lobby
+# Grocery and courier deliveries; the last courier leaves a box in the lobby and nobody collects it for half an hour.
+# expect: unattended_package@10:49
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-08T08:40:00 | main_gate | white delivery van arriving at main gate
+2026-12-08T08:42:00 | lobby | worker carrying a parcel into the lobby
+2026-12-08T08:47:00 | main_gate | white delivery van leaving main gate
+2026-12-08T09:55:00 | driveway | red Tata van entering the driveway
+2026-12-08T09:58:00 | lobby | man carrying two boxes into the lobby
+2026-12-08T10:04:00 | driveway | red Tata van exiting the driveway
+2026-12-08T10:30:00 | main_gate | yellow scooter stops at main gate and a courier carrying a parcel
+2026-12-08T10:33:00 | lobby | package left in the lobby, courier leaving
+2026-12-08T10:41:00 | lobby | package lying in the lobby
+2026-12-08T10:49:00 | lobby | package still lying in the lobby, no one around
+2026-12-08T10:57:00 | lobby | package still in the lobby
+2026-12-08T11:05:00 | lobby | guard carrying the package to the parcel room

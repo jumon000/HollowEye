@@ -26,16 +26,16 @@ export default function Search() {
         <div className="row">
           <select value={f.object_type} onChange={(e) => set("object_type", e.target.value)}><option value="">any object</option>{["person", "vehicle", "animal", "package", "drone"].map((o) => <option key={o}>{o}</option>)}</select>
           <select value={f.zone} onChange={(e) => set("zone", e.target.value)}><option value="">any zone</option>{ZONES.map((z) => <option key={z} value={z}>{zoneH(z)}</option>)}</select>
-          <select value={f.color} onChange={(e) => set("color", e.target.value)}><option value="">any colour</option>{["blue", "red", "white", "grey"].map((c) => <option key={c}>{c}</option>)}</select>
+          <select value={f.color} onChange={(e) => set("color", e.target.value)}><option value="">any colour</option>{["blue", "red", "white", "black", "silver", "grey", "green", "yellow"].map((c) => <option key={c}>{c}</option>)}</select>
           <select value={f.video_id} onChange={(e) => set("video_id", e.target.value)}><option value="">all videos</option>{videos.map((v) => <option key={v.video_id}>{v.video_id}</option>)}</select>
           <span style={{ flex: 1 }} />
-          <input placeholder="Semantic search, e.g. suspicious van backyard" style={{ width: 320 }} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && api.search(q).then((r) => { setSem(r); setTitle(`Semantic: “${q}”`); })} />
+          <input placeholder="Semantic search, e.g. suspicious van garden" style={{ width: 320 }} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && api.search(q).then((r) => { setSem(r); setTitle(`Semantic: “${q}”`); })} />
           <button onClick={() => api.search(q).then((r) => { setSem(r); setTitle(`Semantic: “${q}”`); })}>Search</button></div>
       </div>
       <h2>{title} <span className="mono" style={{ color: "var(--muted)" }}>· {sem ? sem.length : rows.length} result(s)</span></h2>
       <div className="grid g4">
-        {sem ? sem.map((r) => <Thumb key={r.frame_id} image_url={r.image_url} time={r.time} zone={r.zone} id={r.frame_id} text={`${r.description}  (score ${r.score})`} />)
-          : rows.map((e) => <Thumb key={e.event_id} image_url={e.image_url} time={e.time} zone={e.zone} id={e.frame_id} text={`${Object.values(e.attrs).join(" ")} ${e.subtype ?? e.object_type}${e.action ? " · " + e.action : ""} — ${e.track_id}`} />)}
+        {sem ? sem.map((r) => <Thumb key={r.frame_id} image_url={r.image_url} time={r.time} zone={r.zone} id={r.frame_id} boxes={r.boxes} text={`${r.description}  (score ${r.score})`} />)
+          : rows.map((e) => <Thumb key={e.event_id} image_url={e.image_url} time={e.time} zone={e.zone} id={e.frame_id} boxes={e.boxes} text={`${["color", "make", "model"].map((k) => e.attrs[k]).filter(Boolean).join(" ")} ${e.subtype ?? e.object_type}${e.action ? " · " + e.action : ""} — ${e.track_id}`} />)}
       </div>
     </Page>);
 }

@@ -1,0 +1,10 @@
+# title: Tailgater follows a resident's car through the gate
+# A resident drives in late; a man on foot slips in behind the car before the boom barrier drops and hangs around the lobby.
+# expect: night_person_gate@22:38, loitering@22:48
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-12T22:38:00 | main_gate | black Mahindra Scorpio entering main gate and a man walking in behind it
+2026-12-12T22:40:00 | basement | black Mahindra Scorpio entering the basement
+2026-12-12T22:41:00 | lobby | man standing near the lobby door
+2026-12-12T22:44:00 | lobby | same man standing at the lobby, looking at the intercom
+2026-12-12T22:48:00 | lobby | man still standing at the lobby
+2026-12-12T22:53:00 | garden | man walking into the garden

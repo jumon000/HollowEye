@@ -1,0 +1,10 @@
+# title: Same car keeps coming back
+# A grey Honda Civic that is not on the residents' list drives in and out four times in one day (possible casing).
+# expect: repeat_vehicle@14:45, repeat_vehicle@16:30
+2026-12-17T09:05:00 | driveway | grey Honda Civic car entering the driveway
+2026-12-17T09:10:00 | driveway | grey Honda Civic car exiting the driveway
+2026-12-17T11:20:00 | driveway | grey Honda Civic car entering the driveway
+2026-12-17T11:26:00 | driveway | grey Honda Civic car exiting the driveway
+2026-12-17T14:45:00 | driveway | grey Honda Civic car entering the driveway
+2026-12-17T14:52:00 | driveway | grey Honda Civic car exiting the driveway
+2026-12-17T16:30:00 | driveway | grey Honda Civic car entering the driveway

@@ -1,186 +1,101 @@
 <div align="center">
 
-# 👁 HollowEye
+# 👁 HollowEye: Drone Security Analyst Agent
 
-**An AI security analyst for a patrolling drone** — it watches the video feed, remembers what it has seen, raises alerts with a recommended action, and answers questions about the night in plain English.
+A drone docked on the roof of **one gated apartment complex** patrols it every day. HollowEye turns its telemetry and video into
+**logs, alerts with a recommended action, a searchable frame index and answers to follow-up questions**.
 
-`Python · FastAPI · SQLite (Postgres-ready) · React + TypeScript · OpenCV · pytest`
+`YOLO11 (OpenCV DNN) · Gemini LLM + VLM · Postgres + pgvector · FastAPI · React · pytest`
 
-**Live demo → https://hollow-eye.onrender.com** *(free tier: the first load after idle can take about a minute)*
+**Live demo → https://hollow-eye.onrender.com** · [report](docs/report/HollowEye_Report.pdf) · [video script](docs/video/VIDEO_SCRIPT.md) · [all measurements](docs/metrics/METRICS.md) · [design details](docs/DETAILS.md)
 
 </div>
 
----
+![Briefing](docs/screenshots/01-briefing.png)
 
-## 1 · What it does
+## 1 · What it does (the 6 capabilities)
 
-A drone sits in a dock and patrols one property. HollowEye turns its **telemetry + video frames** into something an owner can act on:
+| # | Capability | How | Evidence |
+|---|---|---|---|
+| 1 | **Frame → description + structured objects** (type, colour, make, action, zone) | YOLO11 on the full frame + 640 px tiles (small objects from altitude) → colour vote → ego-motion box tracker (parked / moving); with a key, Gemini VLM labels each numbered box (set-of-marks: make, model, action, veto false positives). Zone and time come from telemetry. | boxes on every frame (below) |
+| 2 | **Memory across frames** | Two trackers: a box tracker frame-to-frame (camera motion compensated), and an identity tracker across the day (re-ID by colour + make + model, visits, dwell time; visits reset at midnight, dwell does not) | "Grey Honda Civic: 4 visits"; gate clip: 1 person = 1 track for 22 frames |
+| 3 | **Rules, indexed** | 15 residential rules bucketed by hour → (object, zone); an event only checks the buckets it can match | 3.9 of 15 rules checked per event |
+| 4 | **Unusual events → LLM** | Baseline of what is normal per zone × hour; only events **no rule covers** and that are rare go to the LLM for reasoning + a recommendation (rule alerts are explained by their rule, no LLM call) | 0.1% of events sent to the LLM |
+| 5 | **Everything logged in Postgres** | frames, events, tracks, alerts, rules (versioned), baseline; B-tree indexes on time / type / zone / track, GIN + expression index on attributes, **pgvector HNSW** on frame embeddings (Gemini `gemini-embedding-001`) for search by meaning. SQLite fallback for local runs; both give identical results (tested) | `EXPLAIN` shows index scans; [`test_j_postgres.py`](backend/tests/test_j_postgres.py) |
+| 6 | **Answers, summary, dashboard** | Chat agent: Gemini tool-calling over typed query tools (deterministic router as fallback and as a tool); one-sentence LLM summary per video; 7-page dashboard | 10/10 Q&A |
 
-- **Logs** every detection in plain English: `Blue Ford F150 spotted at garage, 12:00.`
-- **Remembers** across frames: the same truck is the same *track*, so it can say "entered 4 times today" or "has stood here for 7 minutes".
-- **Alerts** with reasoning and a recommended action: `Person loitering at main gate, 00:04.` → *"Review the feed; send a guard."*
-- **Indexes** every frame by time, object, colour and meaning ("show all truck events").
-- **Answers follow-up questions** ("What objects were in the video?") with frame citations, and says *not found* instead of guessing.
-- **Lets the owner write rules in English**, backtests them on past footage, then activates them with no redeploy.
+![Real clips with detections](docs/samples/real_clips.jpg)
+*The 4 real clips through YOLO11m: person pacing by the gate · intruder at the fence at night · rainy street outside the gate · person at a parked car at night (IR).*
 
-### Where each part of the brief lives
+## 2 · The 4 inputs ([`inputs/`](inputs))
 
-| Brief | In the app |
+| Input | What's there |
 |---|---|
-| Simulated telemetry + frames | **Live Analysis** (text-sim patrols and an uploadable video clip) |
-| Objects/events logged with context | **Logs** |
-| Alerts from rules, with recommendations | **Alerts** (8 rules + anomaly layer) |
-| Frame-by-frame index, queryable by time / object | **Indexed Frames** |
-| One-sentence video summary | **Briefing** (top of the page) |
-| Follow-up questions | **Ask the Agent** |
-| Context across the whole video; scale | tracker + **Briefing → Under the hood** |
+| **Clips** [`inputs/clips/`](inputs/clips) | 4 real clips + `clips.yaml` (zone plan, clock, time step, expected rules): **gate loitering** (own footage), **fence climb at night**, **rainy street outside the gate**, **person at a parked car at night**. Processed offline with `scripts/process_footage.py --all` into `backend/showcase/`, replayed at boot. |
+| **Text frames** [`inputs/text_frames/`](inputs/text_frames) | 20 human-written patrols, `time \| zone \| what the drone sees`, each with its **expected alerts**: normal weekday, loiterer, repeat car, wall breach, **attempted child abduction**, **fight**, **elderly fall**, **car break-in**, **woman followed home**, tailgater, SUV at the gate, parcel left in the lobby, monkeys at the drone dock, unknown drone, cab blocking the gate, casing motorcycle, society party, and 2 quiet patrols that must raise nothing. |
+| **Rules** [`inputs/rules/`](inputs/rules) | 15 residential rules (YAML): person at gate at night, loitering, restricted area, repeat vehicle, vehicle idling, wall climbing, **possible abduction**, **fight**, **person down**, **car tampering**, parcel unattended, animal at the drone dock, gate blocked, child outside late, unknown drone. Guards and maintenance staff are exempt where it matters. |
+| **Telemetry** [`inputs/telemetry/`](inputs/telemetry) | `telemetry_sim.py`: time, zone, GPS, altitude, heading, speed, battery from a patrol plan or a scenario; `generated/` has the telemetry of every patrol. |
 
-| Briefing | Logs |
-|---|---|
-| ![Briefing](docs/screenshots/01-overview.png) | ![Logs](docs/screenshots/04a-logs.png) |
-| **Alerts (grouped, with reasoning)** | **Indexed frames** |
-| ![Alerts](docs/screenshots/04-alerts.png) | ![Frames](docs/screenshots/05-search-truck-events.png) |
-| **Live analysis** | **Ask the Agent** |
-| ![Live](docs/screenshots/02-live-replay.png) | ![Chat](docs/screenshots/07-chat.png) |
+**Property zones:** main gate · driveway · visitor parking · lobby · basement · garden · rooftop terrace (drone dock) · utility · north/south boundary walls (last four restricted).
 
-More: [video-clip path](docs/screenshots/03-live-video-frames.png) · [rule: English → backtest → activate](docs/screenshots/06-rules-backtest.png) · full write-up: [`docs/report`](docs/report/HollowEye_Report.pdf) · video script: [`docs/video`](docs/video/VIDEO_SCRIPT.md)
+## 3 · The 5 user interfaces
 
----
-
-### Streaming ingest (video path)
-`POST /api/ingest/clip` returns a job id at once; the clip is processed as a **pipeline**, not a loop:
-
-```
-decoder ─► bounded frames queue ─► N stateless VLM workers ─► intents queue ─► ONE ordered consumer ─► tracker + rules ─► alerts (SSE)
- (sample, pHash dedup)  (backpressure)   (cache by phash, retry, dead-letter)     (reorder buffer by seq)     └► side tasks: embed, DB update
-```
-The slow step (the vision model) runs in parallel; the stateful step (tracker + rule cooldowns) stays single-threaded and sees frames in strict time order via a reorder buffer, so **streaming gives the same alerts as replay** (tested). A frame the model fails on after 3 retries goes to a `dead_letters` table and the stream moves on; a seq that never arrives is skipped after `REORDER_TIMEOUT_S`. The queue is behind an interface (`app/queue.py`): `asyncio` is implemented, a Redis Streams backend is the documented scale path and is **not** implemented.
-
-| Sample clip, 800 ms simulated VLM latency, 6 workers (3 runs each) | Sequential (baseline) | Streaming |
+| Interface | Where | |
 |---|---|---|
-| Time to first alert | 2.5 s | **1.0 s** |
-| Total time (17 frames described) | 15.2 s | **2.8 s** |
+| **Upload video clips** (streaming or sequential, live progress) and **text frames** | Live Analysis | ![](docs/screenshots/02-live-replay-boxes.png) |
+| **Replay** any patrol through a fresh tracker + rule engine (same code as live) | Live Analysis | ![](docs/screenshots/03-live-text-frames.png) |
+| **Search & filter** the frame index by time, object, colour, zone, video, or meaning | Indexed Frames | ![](docs/screenshots/04-indexed-frames-boxes.png) |
+| **Chat** with the agent (cites frames, says "not found" instead of guessing) | Ask the Agent | ![](docs/screenshots/07-chat.png) |
+| **Upload rules** (YAML) or write one in English → validate → backtest → activate | Rules | ![](docs/screenshots/08-rules-upload.png) |
 
-![Streaming vs sequential](docs/screenshots/08-streaming-ingest.png)
+Plus Briefing (summary, alerts, KPIs), Alerts (grouped, with reasoning) and Logs (`Blue Ford F150 spotted at basement, 12:00.`).
 
-> Honest scope: the default describer is the mock, so latency is *simulated* (`SlowVLM`) to show the effect of a real 1–3 s model call; the Gemini path is implemented but unverified live. One process, in-memory queue: jobs do not survive a restart, and at most 2 run at once (HTTP 429 beyond that). API: `POST /api/ingest/clip` (`mode=stream|sequential`), `POST /api/ingest/sample`, `GET /api/ingest/{job}` (status, metrics, dead letters), `GET /api/ingest/{job}/stream` (SSE: `progress`, `frame`, `first_alert`, `done`/`failed`).
+## 4 · Results ([full tables](docs/metrics/METRICS.md), `python scripts/measure.py all`)
 
----
+| # | Measure | Result |
+|---|---|---|
+| 7.1 | Detection quality: precision / recall per type vs ~40 hand-labelled real frames | _filled after labelling: see [METRICS.md](docs/metrics/METRICS.md)_ |
+| 7.2 | Alert correctness: 20 text patrols, 38 expected alerts | **recall 100%**, 2 extra alerts (precision 95%); 4/4 real clips raise exactly the expected rules |
+| 7.3 | Memory: visit counts, dwell, one track ID per object | 9/9 tracking tests; real clips: 1 object = 1 track ID |
+| 7.4 | Agent Q&A: 10 fixed questions | **10/10** (offline router; LLM agent re-measured on the deployed app) |
+| 7.5 | Speed (800 ms simulated VLM, 16 frames) | first alert **1.8 s → 0.9 s**, total **13.6 s → 2.5 s** (sequential → streaming); real gate clip, YOLO on 2 CPUs: p95 1.8 s/frame sequential |
+| 7.6 | Efficiency | dedup saves **25%** of vision calls on the real clips (55.6% on the synthetic one); **3.9 of 15** rules checked per event (−74%); **0.1%** of events sent to the LLM |
+| 7.7 | Determinism | replay = live = backtest on **25/25** videos; streaming = sequential |
 
-## 2 · How it works
+> Numbers above are offline (YOLO-only, no LLM key). The deployed run with Gemini (VLM labelling, LLM agent, LLM summaries) is
+> measured with the same script against the live URL; see [METRICS.md](docs/metrics/METRICS.md) for the latest tables.
 
-```
- video ─► sample 1 fps ─► pHash dedup ─► describe (VLM) ─┐
- telemetry (time · zone · alt) ──────────────────────────┤
-                                                         ▼
-        extractor ─► TRACKER (memory) ─► RULE ENGINE (indexed) ─► ANOMALY ─► ESCALATION ─► alerts
-                                                         │
-                          SQLite: frames · events · alerts · rules · baseline  ◄── typed queries ◄── chat agent
-```
-
-**Design decisions worth a look**
-
-- **Indexed rule matching, not a loop over all rules.** Rules are bucketed by `hour → (object, zone)`; an event looks at ≤ 4 buckets. Cost depends on the rules that *could* apply, not on how many exist.
-- **Tracker with cross-frame memory.** Strong signatures (colour + make/model) re-identify a vehicle across the day; weak ones (an anonymous person) only match nearby in time and space. Visits reset at local midnight; dwell time does not.
-- **One code path.** Live replay, backtests and tests all run the same `Pipeline`, so *backtest == live* is a tested property.
-- **Cooldowns + one escalation per rule per frame** keep a burst of 5 people from becoming 50 alerts.
-- **Typed query tools, no free-form SQL**, for the chat agent.
-
-**Stack:** Python 3.10+ · FastAPI · SQLite with the same indexes as the Postgres design (`sql/schema_postgres.sql` has the pgvector variant) · OpenCV + `imagehash` · React 18 + TypeScript + Vite + Recharts · pytest · Render.
+## 5 · How it works
 
 ```
-HollowEye/
-├── backend/
-│   ├── app/
-│   │   ├── ingest/      sampler · dedup (pHash) · telemetry · vlm (Gemini | mock) · text_sim · embed · clip_pipeline
-│   │   ├── pipeline/    extractor · tracker · anomaly · escalation · formatter · runner
-│   │   │   └── rules/   schema · index · engine · compiler (NL→rule) · validator · backtest
-│   │   ├── agent/       tools (typed queries) · graph (question router)
-│   │   ├── api/         routes (REST + SSE replay + clip upload)
-│   │   ├── store.py  lifecycle.py  seed.py  summary.py  state.py  main.py
-│   ├── rules/default_rules.yaml      8 shipped rules
-│   ├── scenarios/                    4 text-simulated patrols
-│   ├── sql/                          schema (SQLite) + schema_postgres
-│   └── tests/                        118 tests, run offline
-├── frontend/src/{pages,components,lib}   7 pages, navy / cream / grey theme
-└── render.yaml · PROCESS_LOG.md · docs/keepalive.workflow.example.yml  (cron ping to keep a free Render service awake)
+clip ─► sample 1 fps ─► dedup (pHash + local change) ─► YOLO11 + tiles ─► [Gemini VLM set-of-marks] ─┐   telemetry (zone, time, GPS, alt)
+                                                       (parallel workers)                           ▼          │
+text frame ─► rule-based parser ─────────────────────────────────────────────► ego-motion box tracker ◄────┘
+                                                                                     │ (ordered consumer)
+        identity tracker (visits, dwell) ─► indexed rule engine ─► anomaly baseline ─► LLM only for anomalies ─► alerts
+                                                     │
+      Postgres: frames · events · tracks · alerts · rules · baseline · pgvector ◄── typed query tools ◄── chat agent / dashboard
 ```
 
-**Run it**
+Rule alerts never wait on a model; the vision model runs in parallel workers while tracking + rules stay single-threaded and in
+frame order (a reorder buffer), so streaming, replay and backtest give the same alerts.
+
+## 6 · Run it
+
 ```bash
 pip install -r requirements.txt
-cd backend && uvicorn app.main:app --port 8000      # http://127.0.0.1:8000  (UI is pre-built in frontend/dist)
-# UI dev:  cd frontend && npm i && npm run dev        # proxies /api to :8000
+cd backend && uvicorn app.main:app --port 8000            # http://127.0.0.1:8000 (UI pre-built in frontend/dist), SQLite in memory
+DATABASE_URL=postgresql://... uvicorn app.main:app        # Postgres + pgvector
+pytest                                                      # 145 tests offline (+4 Postgres parity tests with TEST_DATABASE_URL)
 ```
-No API key needed. Set `GOOGLE_API_KEY`, `VLM_MODEL`, `LLM_MODEL` (see `backend/.env.example`) to switch on the Gemini describer, escalation and rule compiler.
+**Keys (one secret):** `GOOGLE_API_KEY`, plus model names `LLM_MODEL=gemini-3.8-flash`, `VLM_MODEL=gemini-3.5-flash-lite`,
+`EMBED_MODEL=gemini-embedding-001`. Without a key everything still runs: YOLO detection, router agent, template summary,
+offline embeddings. **Deploy:** `render.yaml` creates the web service and a Postgres database (free tier: 30 days).
 
----
+## 7 · Honest scope
 
-## 3 · Impact (measured on the bundled demo data)
-
-| Metric | Result |
-|---|---|
-| Data indexed | **60 frames → 72 events → 27 tracks → 15 alerts** (1 critical · 12 high · 2 medium), shown as **11** after grouping identical alerts |
-| False alarms on a normal day | **0 alerts** in 22 frames of ordinary traffic |
-| Rule-engine work | **1.83 rules checked per event vs 8** with brute force (**−77%**) |
-| Vision cost | **52.8% fewer VLM calls** (17 of 36 sampled frames described) via perceptual-hash dedup |
-| Query speed | **6–14 ms median, ≤ 31 ms p95** for time / object / colour / semantic queries |
-| LLM-style escalation | **15%** of events on the stress mix (**0%** on the normal day); one judgement per rule per frame |
-| Rule lifecycle | English → validated → backtested → versioned → hot-loaded in **one click** |
-| Index proof | `EXPLAIN` on every documented query shows an index scan (Briefing page) |
-
-> Honest scope: these are from a **demo dataset** (4 text-simulated patrols + 1 synthetic aerial clip), not real drone footage. The VLM saving comes from the synthetic clip, whose long static stretches favour dedup. The escalation figure misses my own < 10% target on the stress mix.
-
----
-
-## 4 · Testing
-
-**118 automated tests, all offline, ~45 s** (`cd backend && pytest`): **53 spec-driven** (groups A–G, mirroring the brief) + **10 streaming-ingest tests** (reorder, dead-letter, backpressure, retry cache, parallel speed-up, streaming = replay, time-to-first-alert, job isolation) + a **55-case self-test battery** of inputs I chose to break it with (`tests/test_h_battery.py`).
-
-| Group | Covers |
-|---|---|
-| A · Logging | exact log string for the F150, empty frames, person logs |
-| B · Memory | same track across frames, visit counting, colour mismatch → new track, **midnight reset**, dwell survives midnight, state round-trip |
-| C · Rules | `00:01` night alert text, no alert at noon, loitering at 5 min but not 4, repeat vehicle on 3rd visit, **cooldown**, restricted zone, absence/deadline rule, **≤ 3 of 8 rules checked**, hot-add / disable |
-| D · Lifecycle | unknown zone/field/op rejected, duplicate flagged, **backtest writes no alerts**, **backtest == live**, versioning |
-| E · Emergencies | climbing → critical, **burst of 5 people ≠ flood**, malformed lines skipped, bad VLM JSON skipped, out-of-order timestamps, pipeline survives a bad frame |
-| F · Query + agent | truck events in time order, time-range filter, `EXPLAIN` index use, semantic search, the six brief questions with frame references, "not found" over guessing, replay == stored alerts |
-| G · Ingest | telemetry crossing midnight, dedup + clip pipeline, VLM JSON shape, embedding ranking |
-| **H · Self-test battery (55)** | see below |
-
-### Self-testing: 55 inputs I invented to break it
-
-| Area | Inputs (examples) |
-|---|---|
-| **19 question phrasings** | `SHOW ALL TRUCK EVENTS` · `show me every pickup` · `any people at the main gate?` · `how often did the grey Honda Civic come?` · `why was the 3:10 alert raised` · `Why was the 07:00 alert raised?` (→ "No alert") · `how many alerts were critical?` |
-| **6 hostile inputs** | empty · blank · 6,000 characters · `'; DROP TABLE events; --` · emoji · `<script>` → never crashes, **data intact** |
-| **1 nonsense query** | `show all unicorn events` → "not found", not a guess |
-| **7 night-boundary times** | 21:59 ✗ · 22:00 ✓ · 23:59 ✓ · 00:00 ✓ · 04:59 ✓ · 05:00 ✗ · 12:00 ✗ |
-| **8 dynamic inputs** | two vehicles in one frame · "three people" · `BLUE FORD F150 PARKED` + CRLF + padding · unknown zone · bad timestamp · empty scene · same frame ×4 (one alert) · truck leaves and returns 6 h later (2 visits) |
-| **6 rule-compiler inputs** | plain English → rule · gibberish `blorp florp zzz` · `on the moon base` · empty text · activate an invalid spec · disable a rule that doesn't exist |
-| **8 API abuse cases** | `limit=-5` · `limit=99999999` · `limit=abc` · `start=garbage` · unknown zone / colour / severity · unknown `/api/…` route · uploading a `.txt` as a video |
-
-**What the battery found (7 real findings, all fixed, now regression tests):**
-1. A description with **two vehicles** (`a blue Ford F150 and a red Toyota Camry`) produced one object: the parser only split on known nouns, not makes/models or colours.
-2. A truck that **entered at 08:00, exited at 08:30 and returned at 14:00** counted 3 visits: *exiting* started a new visit instead of ending one.
-3. The **gibberish rule** `blorp florp zzz` compiled into "alert on any object, anywhere", which would have alerted constantly. It is now refused with an explanation.
-4. A rule for **an unknown place** (`moon base`) silently became a rule for the whole property. It is now rejected with the list of known zones.
-5. `?start=garbage` returned **HTTP 500**; it now returns 400.
-6. An unknown `/api/...` path returned the **web page with 200**; it is now 404. (Also found while running the suite: the server could report "ready" while it was still re-seeding.)
-7. **Found by re-running my inputs against the live site:** `how many alerts were critical?` fell through to a vague "closest frames" answer, and my local test had passed only because the digit `1` appears in any frame id. The agent now counts alerts (by severity) and objects, and the test asserts the real answer. Note: the host's edge filter returns 403 for the SQL-injection string before it reaches the app; locally the app handles it.
-
-**Bugs earlier tests and screenshots caught** (full list in [`PROCESS_LOG.md`](PROCESS_LOG.md)): YAML turning `on:` into `True`; a midnight reset that wiped dwell time; "delivery" parsed as a person; track ids colliding across videos; summaries counting other videos' objects; five identical alerts cluttering the dashboard.
-
-**Not tested:** the Gemini describer / LLM paths (no API key in this build, each has a tested non-LLM fallback), and the Render deployment (checked by hand: health, UI, chat, replay stream; no automated suite). No load test.
-
----
-
-## 5 · Scope for improvement
-
-1. **Real footage + a real VLM**: run the clip pipeline on a licensed security clip with Gemini and report accuracy against hand-labelled frames.
-2. **Postgres + pgvector** in production (schema included, not wired) with real embeddings instead of the hashed bag-of-words search.
-3. **Smarter re-identification**: appearance embeddings for people instead of "same place, close in time".
-4. **Scale-out**: Redis for tracker state, `LISTEN/NOTIFY` for rule hot-reload across workers, Timescale partitions, one worker per property.
-5. **A real LangGraph agent** over the same typed tools (today a deterministic intent router).
-6. **Escalation budget** to get the LLM ratio under 10% on busy nights; human feedback to tune anomaly thresholds.
-7. **Live RTSP ingest and multi-drone** support; warm-start and retro-check when a new rule activates.
+- 3 of the 4 clips are public CCTV clips (credited in `clips.yaml`), not drone footage; telemetry for all clips is simulated, and
+  short clips use a time step (e.g. 27 s of pacing = ~9 min of loitering) that is declared per clip.
+- COCO-trained YOLO cannot see "climbing": on the fence clip it raises *restricted area*; *wall climbing* needs the VLM.
+- Detection on the deployed free instance (0.1 CPU) is slow; showcase clips are pre-processed for that reason.
+- More: [docs/DETAILS.md](docs/DETAILS.md) (design decisions, 55-case self-test battery) · [PROCESS_LOG.md](PROCESS_LOG.md) (what AI wrote, what I changed, bugs found).

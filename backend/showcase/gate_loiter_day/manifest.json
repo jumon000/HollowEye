@@ -1,0 +1,1121 @@
+{
+ "video_id": "gate_loiter_day",
+ "title": "Main gate: person pacing by the gate (own footage)",
+ "source": "Filmed by the author at a residential complex in Kochi",
+ "plan": [
+  [
+   "main_gate",
+   30
+  ]
+ ],
+ "start": "2026-12-19T11:40:00",
+ "step_s": 20,
+ "stats": {
+  "sampled": 27,
+  "kept": 22,
+  "detector": "yolo11m+tiles",
+  "weights": "yolo11m.onnx",
+  "avg_detect_ms": 4668,
+  "detections": 17,
+  "classes": {
+   "person": 17
+  },
+  "frame_wh": [
+   720,
+   1280
+  ],
+  "wall_s": 104.9
+ },
+ "frames": [
+  {
+   "raw_idx": 0,
+   "file": "0.jpg",
+   "intent": {
+    "description": "Day camera view: nothing detected.",
+    "objects": [],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 2,
+     "kept": 1,
+     "ms": 5074.8,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    }
+   }
+  },
+  {
+   "raw_idx": 5,
+   "file": "5.jpg",
+   "intent": {
+    "description": "Day camera view: nothing detected.",
+    "objects": [],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 4,
+     "kept": 1,
+     "ms": 5173.9,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    }
+   }
+  },
+  {
+   "raw_idx": 6,
+   "file": "6.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": null,
+      "count": 1,
+      "confidence": 0.459,
+      "det_label": "person",
+      "bbox": [
+       0.413,
+       0.3754,
+       0.4791,
+       0.4699
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": null
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 4,
+     "kept": 1,
+     "ms": 4560.7,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": false
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 8,
+   "file": "8.jpg",
+   "intent": {
+    "description": "Day camera view: nothing detected.",
+    "objects": [],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 1,
+     "kept": 1,
+     "ms": 4447.1,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    }
+   }
+  },
+  {
+   "raw_idx": 9,
+   "file": "9.jpg",
+   "intent": {
+    "description": "Day camera view: nothing detected.",
+    "objects": [],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 1,
+     "kept": 1,
+     "ms": 4720.7,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    }
+   }
+  },
+  {
+   "raw_idx": 10,
+   "file": "10.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person moving.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "moving",
+      "count": 1,
+      "confidence": 0.513,
+      "det_label": "person",
+      "bbox": [
+       0.5066,
+       0.3635,
+       0.5924,
+       0.4856
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.69
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 5,
+     "kept": 1,
+     "ms": 4883.8,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 11,
+   "file": "11.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.862,
+      "det_label": "person",
+      "bbox": [
+       0.5277,
+       0.3628,
+       0.6229,
+       0.4879
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.16
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 5,
+     "kept": 1,
+     "ms": 5113.8,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 12,
+   "file": "12.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.693,
+      "det_label": "person",
+      "bbox": [
+       0.4977,
+       0.3578,
+       0.5729,
+       0.4846
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.27
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 3,
+     "kept": 1,
+     "ms": 4494.0,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 13,
+   "file": "13.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.631,
+      "det_label": "person",
+      "bbox": [
+       0.4369,
+       0.3491,
+       0.5173,
+       0.4748
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.39
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 6,
+     "kept": 2,
+     "ms": 4174.5,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 14,
+   "file": "14.jpg",
+   "intent": {
+    "description": "Day camera view: nothing detected.",
+    "objects": [],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 0,
+     "kept": 0,
+     "ms": 4102.5,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    }
+   }
+  },
+  {
+   "raw_idx": 15,
+   "file": "15.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.517,
+      "det_label": "person",
+      "bbox": [
+       0.4312,
+       0.3507,
+       0.5133,
+       0.4697
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.04
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 3,
+     "kept": 1,
+     "ms": 4027.7,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": -0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 16,
+   "file": "16.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.745,
+      "det_label": "person",
+      "bbox": [
+       0.4833,
+       0.3564,
+       0.5714,
+       0.4829
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.36
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 5,
+     "kept": 1,
+     "ms": 4384.6,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 17,
+   "file": "17.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.734,
+      "det_label": "person",
+      "bbox": [
+       0.4853,
+       0.3572,
+       0.6081,
+       0.4891
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.11
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 1,
+     "kept": 1,
+     "ms": 5037.7,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": -0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 18,
+   "file": "18.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.847,
+      "det_label": "person",
+      "bbox": [
+       0.5361,
+       0.3548,
+       0.6229,
+       0.4921
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.2
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 3,
+     "kept": 1,
+     "ms": 4433.3,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 19,
+   "file": "19.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.782,
+      "det_label": "person",
+      "bbox": [
+       0.5103,
+       0.3507,
+       0.625,
+       0.4937
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.07
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 2,
+     "kept": 1,
+     "ms": 4674.3,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 20,
+   "file": "20.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.853,
+      "det_label": "person",
+      "bbox": [
+       0.4686,
+       0.3368,
+       0.6167,
+       0.4997
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.11
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 5,
+     "kept": 1,
+     "ms": 4598.9,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 21,
+   "file": "21.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.829,
+      "det_label": "person",
+      "bbox": [
+       0.4122,
+       0.3297,
+       0.5204,
+       0.4936
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.39
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 5,
+     "kept": 1,
+     "ms": 5252.1,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 22,
+   "file": "22.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.842,
+      "det_label": "person",
+      "bbox": [
+       0.3184,
+       0.3233,
+       0.4269,
+       0.484
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.48
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 5,
+     "kept": 1,
+     "ms": 4865.1,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 23,
+   "file": "23.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.879,
+      "det_label": "person",
+      "bbox": [
+       0.3057,
+       0.3199,
+       0.4481,
+       0.4841
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.02
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 7,
+     "kept": 2,
+     "ms": 4761.0,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": -0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 24,
+   "file": "24.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.827,
+      "det_label": "person",
+      "bbox": [
+       0.378,
+       0.3214,
+       0.4967,
+       0.4858
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.3
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 5,
+     "kept": 1,
+     "ms": 4704.5,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": -0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 25,
+   "file": "25.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.792,
+      "det_label": "person",
+      "bbox": [
+       0.426,
+       0.3307,
+       0.5545,
+       0.4931
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.26
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 4,
+     "kept": 1,
+     "ms": 4619.3,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": -0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  },
+  {
+   "raw_idx": 26,
+   "file": "26.jpg",
+   "intent": {
+    "description": "Day camera view: 1 person standing.",
+    "objects": [
+     {
+      "type": "person",
+      "subtype": null,
+      "color": null,
+      "make": null,
+      "model": null,
+      "action": "standing",
+      "count": 1,
+      "confidence": 0.831,
+      "det_label": "person",
+      "bbox": [
+       0.4754,
+       0.3347,
+       0.6058,
+       0.4977
+      ],
+      "source": "yolo",
+      "mark": 1,
+      "box_track": "B1",
+      "motion": 0.24
+     }
+    ],
+    "scene": {
+     "lighting": "day",
+     "notable": null
+    },
+    "detector": {
+     "passes": 7,
+     "raw": 6,
+     "kept": 2,
+     "ms": 4599.7,
+     "model": "yolo11m+tiles",
+     "templated": true,
+     "conf_threshold": 0.35,
+     "frame_wh": [
+      720,
+      1280
+     ]
+    },
+    "motion": {
+     "camera": {
+      "ok": true,
+      "dx": 0.0,
+      "dy": 0.0,
+      "scale": 1.0,
+      "inliers": 400
+     },
+     "box_tracks": 1
+    }
+   }
+  }
+ ]
+}

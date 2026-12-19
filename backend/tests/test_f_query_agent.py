@@ -18,13 +18,13 @@ def client():
 
 def test_show_all_truck_events(client):
     ev = client.get("/api/events", params={"object_type": "vehicle", "subtype": "pickup", "limit": 500}).json()
-    assert ev and all(e["subtype"] == "pickup" for e in ev)
+    assert ev and all(e["subtype"] in ("pickup", "truck") for e in ev)     # text frames say pickup, YOLO says truck
     assert [e["ts"] for e in ev] == sorted(e["ts"] for e in ev)       # time order
 
 
 def test_query_by_time_range(client):
-    ev = client.get("/api/events", params={"start": "2026-12-17T10:00:00+05:30", "end": "2026-12-17T12:05:00+05:30", "zone": "garage"}).json()
-    assert ev and all("10:00" <= e["time"] <= "12:05" and e["zone"] == "garage" for e in ev)
+    ev = client.get("/api/events", params={"start": "2026-12-17T10:00:00+05:30", "end": "2026-12-17T12:05:00+05:30", "zone": "basement"}).json()
+    assert ev and all("10:00" <= e["time"] <= "12:05" and e["zone"] == "basement" for e in ev)
 
 
 def test_attribute_query_uses_index(client):
@@ -35,13 +35,13 @@ def test_attribute_query_uses_index(client):
 
 
 def test_semantic_search(client):
-    hits = client.get("/api/search", params={"q": "suspicious white van backyard"}).json()
+    hits = client.get("/api/search", params={"q": "suspicious white van garden"}).json()
     assert hits and "van" in hits[0]["description"]
 
 
 def test_stats_shape(client):
     s = client.get("/api/stats").json()
-    assert s["total_rules"] == 8 and s["avg_rules_checked"] < s["total_rules"] and s["vlm_calls_saved_pct"] > 0
+    assert s["total_rules"] == 15 and s["avg_rules_checked"] < s["total_rules"] and s["vlm_calls_saved_pct"] > 0
 
 
 QUESTIONS = [
@@ -49,7 +49,8 @@ QUESTIONS = [
     ("Show all truck events", "truck event"),
     ("What happened after midnight?", "After midnight"),
     ("How many times did the blue F150 come in today?", "2 visits on 2026-12-17 (10:00, 12:00)"),
-    ("Anything suspicious near the garage?", "Not found"),
+    ("Anything suspicious near the lobby?", "Person loitering at lobby, 22:48."),   # the tailgater scenario
+    ("Show all cow events", "Not found"),
     ("Why was the 00:04 alert raised?", "Person loitering at main gate, 00:04."),
 ]
 
@@ -79,8 +80,8 @@ def test_replay_stream_matches_stored_alerts(client):
 
 def test_rule_endpoints_end_to_end(client):
     import json
-    c = client.post("/api/rules/compile", json={"text": "Alert if any vehicle is in the backyard at night"}).json()
-    assert c["validation"]["valid"] and c["spec"]["on"] == {"object_type": "vehicle", "zone": "backyard"}
+    c = client.post("/api/rules/compile", json={"text": "Alert if any vehicle is in the garden at night"}).json()
+    assert c["validation"]["valid"] and c["spec"]["on"] == {"object_type": "vehicle", "zone": "garden"}
     bt = client.post("/api/rules/backtest", json={"spec": c["spec"]}).json()
     assert bt["count"] >= 1 and any("white van" in h["description"] for h in bt["hits"])
     assert client.post("/api/rules/activate", json={"spec": c["spec"], "source_text": "t"}).status_code == 200
@@ -92,7 +93,7 @@ def test_rule_endpoints_end_to_end(client):
 
 
 def test_spec_example_is_flagged_as_duplicate_of_default_rule(client):
-    c = client.post("/api/rules/compile", json={"text": "Alert if any vehicle stays near the garage for more than 20 minutes at night"}).json()
+    c = client.post("/api/rules/compile", json={"text": "Alert if any vehicle stays near the driveway for more than 20 minutes at night"}).json()
     assert not c["validation"]["valid"] and any("duplicate of active rule 'vehicle_night_dwell'" in e for e in c["validation"]["errors"])
 
 

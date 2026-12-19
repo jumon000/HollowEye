@@ -25,6 +25,8 @@ def utc(ts: datetime | str | None) -> Optional[str]:
 
 
 class Store:
+    backend = "sqlite"
+
     def __init__(self, path: str = ":memory:") -> None:
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
@@ -40,9 +42,9 @@ class Store:
                               (video_id, title, source_url, summary, datetime.now(timezone.utc).isoformat()))
             self.conn.commit()
 
-    def set_summary(self, video_id: str, summary: str) -> None:
+    def set_summary(self, video_id: str, summary: str, source: str = "template") -> None:
         with self.lock:
-            self.conn.execute("update videos set summary=? where video_id=?", (summary, video_id))
+            self.conn.execute("update videos set summary=?, summary_source=? where video_id=?", (summary, source, video_id))
             self.conn.commit()
 
     def insert_frame(self, f: Frame) -> int:
@@ -94,7 +96,8 @@ class Store:
         with self.lock:
             cur = self.conn.execute(
                 "insert into events(frame_id,video_id,ts,track_id,object_type,subtype,zone,action,attrs) values(?,?,?,?,?,?,?,?,?)",
-                (e.frame_id, e.video_id, utc(e.ts), e.track_id, e.object_type, e.subtype, e.zone, e.action, json.dumps(e.attrs)))
+                (e.frame_id, e.video_id, utc(e.ts), e.track_id, e.object_type, e.subtype, e.zone, e.action,
+                 json.dumps({**e.attrs, **({"bbox": e.bbox} if e.bbox else {})})))
             return int(cur.lastrowid)
 
     def insert_alert(self, a: AlertDraft, video_id: str = "") -> int:
@@ -238,3 +241,12 @@ class Store:
 
     def alert_counts_by_rule(self) -> dict[str, int]:
         return {r["rule_id"]: r["n"] for r in self._rows("select rule_id, count(*) n from alerts where rule_id is not null group by rule_id")}
+
+
+def make_store():
+    """Postgres + pgvector when DATABASE_URL is set (production), SQLite otherwise (local demo, tests)."""
+    from app.config import settings
+    if settings.database_url:
+        from app.store_pg import PgStore
+        return PgStore(settings.database_url)
+    return Store(settings.db_path)

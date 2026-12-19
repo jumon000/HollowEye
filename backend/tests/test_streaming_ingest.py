@@ -27,7 +27,7 @@ from app.pipeline.runner import Pipeline
 from app.seed import default_rules
 from app.store import Store
 
-PLAN = [("main_gate", 12), ("driveway", 10), ("garage", 2), ("parking", 12)]
+PLAN = [("main_gate", 12), ("driveway", 10), ("basement", 2), ("parking", 12)]
 START = datetime.fromisoformat("2026-12-17T23:55:00").replace(tzinfo=settings.tz)
 
 

@@ -29,6 +29,8 @@ class EventDraft(BaseModel):
     action: Optional[str] = None
     attrs: dict[str, Any] = Field(default_factory=dict)
     track_id: str = ""
+    hint: Optional[str] = None          # box-tracker id from the detector (same object across consecutive frames)
+    bbox: Optional[list[float]] = None  # normalised x1,y1,x2,y2 when the frame came from the detector
 
 
 class AlertDraft(BaseModel):

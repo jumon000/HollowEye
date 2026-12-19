@@ -2,14 +2,15 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Alert, api, groupAlerts, LogLine } from "../lib/api";
-import { Badge, Kpi, Page, Thumb } from "../components/ui";
+import { Badge, BoxedImg, Kpi, Page, Thumb } from "../components/ui";
 
 const SEV = ["critical", "high", "medium", "low"];
 const NAVY = "#0b1f3a";
 const BRIEF: [string, string, string][] = [
-  ["Telemetry + video frames", "Time · zone · altitude per frame; text-sim and a real clip upload", "/live"],
-  ["Objects and events, logged", "“Blue Ford F150 spotted at garage, 12:00.”", "/logs"],
-  ["Alerts from rules", "8 rules + anomaly layer, each with a recommended action", "/alerts"],
+  ["Telemetry + video frames", "Time · zone · altitude per frame; real drone footage, text-sim and clip upload", "/live"],
+  ["Real object detection", "YOLO11 + tiled inference for small aerial objects, boxes on every frame", "/search"],
+  ["Objects and events, logged", "“Blue Ford F150 spotted at basement, 12:00.”", "/logs"],
+  ["Alerts from rules", "11 residential rules + anomaly layer, each with a recommended action", "/alerts"],
   ["Frame-by-frame index", "Query by time, object, colour or meaning", "/search"],
   ["Context across the video", "Tracks remember visits, dwell time and history", "/alerts"],
   ["One-sentence summary", "Per patrol, at the top of this page", "/"],
@@ -24,24 +25,29 @@ export default function Overview() {
   const [al, setAl] = useState<Alert[]>([]);
   const [logs, setLogs] = useState<LogLine[]>([]);
   const [ex, setEx] = useState<any[]>([]);
-  useEffect(() => { api.stats().then(setS); api.summary().then(setSum); api.explain().then(setEx); }, []);
+  const [ai, setAi] = useState<any>(null);
+  useEffect(() => { api.stats().then(setS); api.ai().then(setAi).catch(() => null);
+    api.summary().then((r) => { setSum(r); const real = r.find((v) => v.source_url && !v.source_url.startsWith("text-sim") && !v.video_id.startsWith("synthetic")); if (real) setVid(real.video_id); }); api.explain().then(setEx); }, []);
   useEffect(() => { api.alerts({ video_id: vid }).then((a) => setAl(a.filter((x) => !x.is_info).reverse())); api.logs({ video_id: vid, limit: 200 }).then(setLogs); }, [vid]);
   if (!s) return <Page title="Briefing">Loading…</Page>;
   const cur = sum.find((x) => x.video_id === vid);
   const groups = groupAlerts(al);
-  const hero = al[0]?.image_url ?? logs[0]?.image_url;
+  const heroRow = (al[0]?.image_url ? logs.find((l) => l.frame_id === al[0].frame_id) : null) ?? logs.reduce<LogLine | null>((best, l) => (l.image_url && (!best || logs.filter((x) => x.frame_id === l.frame_id).length > logs.filter((x) => x.frame_id === best.frame_id).length) ? l : best), null);
+  const hero = al[0]?.image_url ?? heroRow?.image_url;
+  const heroBoxes = heroRow ? logs.filter((l) => l.frame_id === heroRow.frame_id).flatMap((l) => (l.boxes ?? []).map((b) => ({ ...b, hi: false, label: l.line.replace(/ spotted at.*/, "") }))) : [];
   const frames = logs.filter((l) => l.image_url).filter((l, i, a) => a.findIndex((x) => x.frame_id === l.frame_id) === i).slice(0, 4);
   const types = Object.entries(s.events_by_type).map(([k, v]) => ({ k, v: v as number })).sort((a, b) => b.v - a.v);
   return (
-    <Page title="Briefing" sub="A drone patrols the property every night. This is what it saw, what it remembered and what it flagged.">
+    <Page title="Briefing" sub="A drone patrols one gated apartment complex every day: gate, lobby, basement, garden, terrace and boundary walls. This is what it saw, what it remembered and what it flagged.">
       <div className="hero">
         <div>
-          <div className="eyebrow">One-sentence summary</div>
+          <div className="eyebrow">One-sentence summary · <span className="src">{cur?.summary_source === "template" || !cur ? "template (no LLM key set)" : `written by ${cur.summary_source}`}</span></div>
           <div className="sum">{cur?.summary ?? "…"}</div>
           <div className="tabs">{sum.map((v) => <span key={v.video_id} className={v.video_id === vid ? "on" : ""} onClick={() => setVid(v.video_id)}>{v.title}</span>)}</div>
         </div>
-        <div className="frame">{hero ? <img src={hero} alt="" /> : null}</div>
+        <div className="frame">{hero ? <BoxedImg src={hero} boxes={heroBoxes} /> : null}</div>
       </div>
+      {ai && <div className="aistrip"><span><i>detector</i>{ai.detector}</span><span><i>vision LLM</i>{ai.vlm ?? "off"}</span><span><i>summary LLM</i>{ai.llm}</span><span><i>chat agent</i>{ai.agent === "llm" ? "LLM + typed tools" : "deterministic router"}</span></div>}
 
       <div className="grid g3" style={{ marginBottom: 16, alignItems: "start" }}>
         <div className="card panel"><h2>Logs <Link to="/logs">all logs →</Link></h2>
@@ -51,7 +57,7 @@ export default function Overview() {
           {groups.slice(0, 5).map(({ head: a, items }) => <div key={a.alert_id} className="alrow"><Badge sev={a.severity} />
             <div><b>{a.message}</b>{items.length > 1 && <span className="count">×{items.length}</span>}<div style={{ color: "var(--muted)", fontSize: 12.5 }}>{a.recommendation}</div></div></div>)}</div>
         <div className="card panel"><h2>Indexed frames <Link to="/search">search all →</Link></h2>
-          <div className="minis">{frames.map((l) => <Thumb key={l.frame_id} image_url={l.image_url} time={l.time} zone={l.zone} id={l.frame_id} text={l.line.replace(/ spotted at.*/, "")} />)}</div></div>
+          <div className="minis">{frames.map((l) => <Thumb key={l.frame_id} image_url={l.image_url} time={l.time} zone={l.zone} id={l.frame_id} text={l.line.replace(/ spotted at.*/, "")} boxes={l.boxes} />)}</div></div>
       </div>
 
       <div className="grid g4" style={{ marginBottom: 16 }}>

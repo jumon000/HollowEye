@@ -1,0 +1,12 @@
+# title: Night guard shift change (should stay quiet)
+# Routine: the evening guard hands over, the night guard does rounds of the walls and basement, the morning guard takes over. Expected: no alerts.
+# expect: none
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-11T21:40:00 | main_gate | guard standing at main gate
+2026-12-11T21:50:00 | main_gate | two guards at main gate, one guard leaving
+2026-12-11T23:15:00 | driveway | guard walking along the driveway with a torch
+2026-12-11T23:20:00 | boundary_south | guard walking along the south boundary wall
+2026-12-12T02:10:00 | boundary_north | guard walking along the north boundary wall
+2026-12-12T02:16:00 | basement | guard walking down the basement ramp
+2026-12-12T05:55:00 | driveway | guard walking towards the main gate
+2026-12-12T06:10:00 | main_gate | two guards at main gate

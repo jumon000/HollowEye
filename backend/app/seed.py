@@ -12,18 +12,36 @@ from app.pipeline.rules.schema import load_rules
 from app.pipeline.runner import Pipeline
 from app.pipeline.tracker import local
 from app.store import Store
-from app.summary import summarize
+from app.summary import refresh
 
 BASE = Path(__file__).resolve().parent.parent
-TITLES = {"normal_day": "Normal day patrol", "night_loiter": "Night: gate loiterer + backyard van",
-          "repeat_vehicle": "Repeat visitor vehicle", "perimeter_breach": "Perimeter breach + gate crowd"}
-ORDER = ["normal_day", "night_loiter", "repeat_vehicle", "perimeter_breach"]
+INPUTS = BASE.parent / "inputs"                       # repo-level inputs/: text_frames, rules, telemetry, footage
+SCENARIOS = INPUTS / "text_frames"
+RULES_FILE = INPUTS / "rules" / "default_rules.yaml"
+CORE = ["normal_day", "night_loiter", "repeat_vehicle", "perimeter_breach"]
+
+
+def _title(path: Path) -> str:
+    for line in path.read_text(encoding="utf-8").splitlines()[:3]:
+        if line.lower().startswith("# title:"):
+            return line.split(":", 1)[1].strip()
+    return path.stem.replace("_", " ").capitalize()
+
+
+def scenario_order() -> list[str]:
+    """The four core scenarios first (the tests are written against them), then every other .txt in inputs/text_frames."""
+    extra = sorted(p.stem for p in SCENARIOS.glob("*.txt") if p.stem not in CORE)
+    return [c for c in CORE if (SCENARIOS / f"{c}.txt").exists()] + extra
+
+
+TITLES = {p.stem: _title(p) for p in SCENARIOS.glob("*.txt")}
+ORDER = scenario_order()
 log = logging.getLogger("seed")
 
 
 def build_baseline(store: Store, scenario: str = "normal_day") -> int:
     n = 0
-    for f in load_scenario(BASE / "scenarios" / f"{scenario}.txt"):
+    for f in load_scenario(SCENARIOS / f"{scenario}.txt"):
         for ev in extractor.extract(f):
             store.bump_baseline(ev.zone, local(ev.ts).hour, ev.object_type)
             n += 1
@@ -32,7 +50,7 @@ def build_baseline(store: Store, scenario: str = "normal_day") -> int:
 
 
 def default_rules():
-    return load_rules(str(BASE / "rules" / "default_rules.yaml"))
+    return load_rules(str(RULES_FILE))
 
 
 def seed(store: Store) -> dict:
@@ -43,15 +61,14 @@ def seed(store: Store) -> dict:
         store.save_rule(r.id, r.version, "active", r.model_dump(mode="json"), "default rule")
     all_metrics = {}
     for vid in ORDER:
-        frames = load_scenario(BASE / "scenarios" / f"{vid}.txt")
+        frames = load_scenario(SCENARIOS / f"{vid}.txt")
         for f in frames:
             lt = local(f.ts)
             f.image_url = save_scene(f, lt.hour, lt.strftime("%H:%M"))
-        store.upsert_video(vid, TITLES.get(vid, vid), source_url="text-sim scenario (scenarios/%s.txt)" % vid)
+        store.upsert_video(vid, TITLES.get(vid, vid), source_url="text-sim scenario (inputs/text_frames/%s.txt)" % vid)
         pipe = Pipeline(RuleEngine(rules), store=store, anomaly=AnomalyScorer(store))
         pipe.run(frames)
-        store.set_summary(vid, summarize(TITLES.get(vid, vid), store.query_frames(video_id=vid, limit=1000),
-                                         store.query_alerts(video_id=vid), store.object_counts(video_id=vid)))
+        refresh(store, vid, TITLES.get(vid, vid))
         all_metrics[vid] = pipe.metrics()
     store.commit()
     return all_metrics

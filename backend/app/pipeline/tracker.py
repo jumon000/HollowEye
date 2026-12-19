@@ -34,6 +34,7 @@ class Track:
     last_visit_start: Optional[datetime] = None
     frames_seen: int = 1
     action: Optional[str] = None
+    last_hint: Optional[str] = None
 
     @property
     def signature(self) -> str:
@@ -64,6 +65,8 @@ def _compatible(t: Track, ev: EventDraft) -> bool:
         return False
     if t.subtype and ev.subtype and t.subtype != ev.subtype:
         return False
+    if t.object_type == "person" and (t.subtype == "child") != (ev.subtype == "child"):
+        return False                          # a child is never merged with an adult (or an unspecified person)
     for k in ID_FIELDS:                       # no conflicting non-null field
         a, b = t.attrs.get(k), ev.attrs.get(k)
         if a and b and a != b:
@@ -75,6 +78,7 @@ class Tracker:
     def __init__(self) -> None:
         self.tracks: dict[str, Track] = {}
         self._counter = 0
+        self.hints: dict[str, str] = {}          # detector box-track id -> track id
 
     def _new_id(self, ev: EventDraft) -> str:
         self._counter += 1
@@ -84,11 +88,18 @@ class Tracker:
         """Match ev to an existing track or open a new one. `exclude` = tracks already used by this frame."""
         exclude = exclude or set()
         best: Optional[Track] = None
-        for t in self.tracks.values():
+        hinted = self.tracks.get(self.hints.get(ev.hint or "", ""))
+        if hinted is not None and hinted.track_id not in exclude and hinted.object_type == ev.object_type:
+            best = hinted                         # the box tracker already followed this object frame-to-frame
+        for t in ([] if best is not None else self.tracks.values()):
             if t.track_id in exclude or not _compatible(t, ev):
                 continue
             gap = (ev.ts - t.last_seen).total_seconds()
             if gap < 0:
+                continue
+            # a NEW box track next to a recently box-tracked object is a different object (the box tracker would have
+            # linked it otherwise); re-ID across a longer gap (the drone came back later) is still allowed
+            if ev.hint and t.last_hint and t.last_hint != ev.hint and gap <= settings.hint_window_s:
                 continue
             strong = t.strong and sum(1 for k in ID_FIELDS if ev.attrs.get(k)) >= 2
             window = settings.reid_window_s if strong else settings.track_gap_s
@@ -100,11 +111,14 @@ class Tracker:
             if best is None or t.last_seen > best.last_seen:
                 best = t
         if best is None:
-            t = Track(track_id=self._new_id(ev), object_type=ev.object_type, subtype=ev.subtype, attrs=dict(ev.attrs),
+            t = Track(track_id=self._new_id(ev), object_type=ev.object_type, subtype=ev.subtype,
+                      attrs={k: v for k, v in ev.attrs.items() if k in ID_FIELDS},
                       first_seen=ev.ts, last_seen=ev.ts, zone=ev.zone, zone_enter_ts=ev.ts, visits_today=1,
-                      last_visit_start=ev.ts, action=ev.action)
+                      last_visit_start=ev.ts, action=ev.action, last_hint=ev.hint)
             self.tracks[t.track_id] = t
             ev.track_id = t.track_id
+            if ev.hint:
+                self.hints[ev.hint] = t.track_id
             return t
         t = best
         gap = (ev.ts - t.last_seen).total_seconds()
@@ -125,6 +139,9 @@ class Tracker:
             t.subtype = ev.subtype
         t.last_seen, t.frames_seen, t.action = ev.ts, t.frames_seen + 1, ev.action or t.action
         ev.track_id = t.track_id
+        if ev.hint:
+            t.last_hint = ev.hint
+            self.hints[ev.hint] = t.track_id
         return t
 
     def view(self, track: Track, ts: datetime, action: Optional[str] = None) -> TrackView:
@@ -135,11 +152,12 @@ class Tracker:
                          zone_is_restricted=track.zone in RESTRICTED_ZONES, hour=local(ts).hour)
 
     def to_dict(self) -> dict:
-        return {"counter": self._counter, "tracks": {k: t.to_dict() for k, t in self.tracks.items()}}
+        return {"counter": self._counter, "tracks": {k: t.to_dict() for k, t in self.tracks.items()}, "hints": dict(self.hints)}
 
     @classmethod
     def from_dict(cls, d: dict) -> "Tracker":
         tr = cls()
         tr._counter = d["counter"]
         tr.tracks = {k: Track.from_dict(v) for k, v in d["tracks"].items()}
+        tr.hints = dict(d.get("hints", {}))
         return tr

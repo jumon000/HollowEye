@@ -1,0 +1,47 @@
+# The 4 real clips: patrols of OUR apartment complex. Telemetry (zone, clock) is simulated from `plan` / `start` / `step`.
+# Process (from backend/):  python scripts/process_footage.py --all --weights models/yolo11m.onnx  [--enrich  (Gemini VLM)]
+# Each clip becomes backend/showcase/<id>/ and is replayed through the pipeline when the app starts.
+# plan  = which zone of the complex the drone is over, frame by frame (1 sampled frame per second of video)
+# start = property-local clock of the first frame (matches the on-screen camera clock where the clip has one)
+# step  = simulated seconds between sampled frames. 1 = real time. >1 compresses time so a short clip stands for a longer
+#         hover over that zone (the gate clip: 27 s of pacing stands for ~9 min of loitering). Drives dwell / loitering timers.
+
+- file: gate_loiter_day.mp4
+  id: gate_loiter_day
+  title: "Main gate: person pacing by the gate (own footage)"
+  source: "Filmed by the author at a residential complex in Kochi"
+  plan: main_gate:30
+  start: "2026-12-19T11:40:00"
+  step: 20
+  expect: "loitering at main_gate"
+  expect_rules: [loitering]
+
+- file: fence_climb_night.mp4
+  id: fence_climb_night
+  title: "Night: intruder climbs over the boundary fence"
+  source: "Screen recording of a public CCTV clip (night, elevated camera)"
+  plan: boundary_south:20
+  start: "2026-12-18T01:50:00"
+  step: 10
+  expect: "restricted_zone_intrusion (YOLO); wall_climbing needs the VLM (--enrich) to read the 'climbing' action"
+  expect_rules: [restricted_zone_intrusion]
+
+- file: shop_street_rain.mp4
+  id: shop_street_rain
+  title: "Rainy evening: the street outside the gate"
+  source: "Screen recording of a public shop CCTV clip (2012-11-09 18:35)"
+  plan: main_gate:30
+  start: "2026-12-19T18:35:00"
+  step: 1                      # real time: people on a public street only pass by (compressing time made them "loiter")
+  expect: "many people/cars/umbrellas detected and tracked; no alerts (normal street traffic)"
+  expect_rules: []
+
+- file: driveway_car_night.mp4
+  id: driveway_car_night
+  title: "Night: someone at a parked car on the driveway"
+  source: "Screen recording of a public home-security IR clip (2020-07-08 20:41)"
+  plan: driveway:12
+  start: "2026-12-19T20:41:00"
+  step: 30
+  expect: "car_tampering (person lingering at a parked car after dark)"
+  expect_rules: [car_tampering]

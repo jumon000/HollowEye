@@ -3,15 +3,15 @@ from app.pipeline.formatter import log_line
 
 
 def test_truck_logged_correctly():
-    pipe, res = run("2026-12-17T12:00:00 | garage | blue Ford F150 at garage")
+    pipe, res = run("2026-12-17T12:00:00 | basement | blue Ford F150 at basement")
     ev = res[0].events[0]
-    assert (ev.object_type, ev.subtype, ev.zone) == ("vehicle", "pickup", "garage")
+    assert (ev.object_type, ev.subtype, ev.zone) == ("vehicle", "pickup", "basement")
     assert ev.attrs == {"color": "blue", "make": "Ford", "model": "F150"}
-    assert log_line(ev) == "Blue Ford F150 spotted at garage, 12:00."
+    assert log_line(ev) == "Blue Ford F150 spotted at basement, 12:00."
 
 
 def test_empty_frame_no_events():
-    pipe, res = run("2026-12-17T12:00:00 | garage | nothing happening, area clear")
+    pipe, res = run("2026-12-17T12:00:00 | basement | nothing happening, area clear")
     assert res[0].events == [] and res[0].alerts == []
 
 

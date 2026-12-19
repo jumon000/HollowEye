@@ -1,0 +1,147 @@
+# HollowEye rules for a gated residential apartment complex (15). Times are property-local.
+# Edit here, or write new rules in plain English on the Rules page (compile -> validate -> backtest -> activate).
+# Zones: main_gate, driveway, parking, lobby, basement, garden, terrace (rooftop, drone dock), utility,
+#        boundary_north, boundary_south.  Restricted: utility, terrace, boundary_north, boundary_south.
+
+- id: night_person_gate
+  name: Person at the main gate at night
+  on: {object_type: person, zone: main_gate}
+  active: "22:00-05:00"
+  when: [{field: dwell_seconds, op: ">=", value: 0}, {field: attrs.subtype, op: "!=", value: guard}]   # on-duty guards are expected
+  severity: high
+  cooldown_s: 600
+  message: "Person at {zone_h} at night, {time}."
+  recommendation: "Ask the gate guard to verify the visitor against the resident / visitor log before opening."
+
+- id: loitering
+  name: Person loitering (5+ minutes)
+  on: {object_type: person, zone: "*"}
+  when: [{field: dwell_seconds, op: ">=", value: 300}, {field: attrs.subtype, op: "!=", value: guard},
+         {field: action, op: "!=", value: lying}, {field: action, op: "!=", value: running}]   # lying = person_down; running is not loitering
+  severity: medium
+  severity_night: high
+  cooldown_s: 900
+  message: "Person loitering at {zone_h}, {time}."
+  recommendation: "Review the feed; if the person is not a resident or registered visitor, send the guard or use the drone speaker."
+
+- id: restricted_zone_intrusion
+  name: Unauthorised person in a restricted area
+  on: {object_type: person, zone: [utility, terrace, boundary_north, boundary_south]}
+  when: [{field: zone_is_restricted, op: "==", value: true}, {field: attrs.subtype, op: "!=", value: guard},
+         {field: attrs.subtype, op: "!=", value: worker}, {field: attrs.subtype, op: "!=", value: staff}]   # guards / maintenance staff are allowed
+  severity: high
+  cooldown_s: 600
+  message: "{object_h} detected in restricted zone {zone_h}, {time}."
+  recommendation: "Verify with the facility manager whether maintenance is scheduled; if not, dispatch the guard."
+
+- id: repeat_vehicle
+  name: Same outside vehicle keeps coming back
+  on: {object_type: vehicle, zone: "*"}
+  when: [{field: visits_today, op: ">=", value: 3}]
+  severity: medium
+  cooldown_s: 3600
+  message: "{object_h} has entered {visits_today} times today, latest at {zone_h}, {time}."
+  recommendation: "Check the number plate against the residents' vehicle list; repeated passes can mean someone is casing the complex."
+
+- id: vehicle_night_dwell
+  name: Vehicle idling at the gate or driveway at night
+  on: {object_type: vehicle, zone: [main_gate, driveway]}
+  active: "22:00-05:00"
+  when: [{field: dwell_seconds, op: ">=", value: 1200}]
+  severity: medium
+  cooldown_s: 1800
+  message: "{object_h} has stayed at {zone_h} for {dwell_min} min at night, {time}."
+  recommendation: "Confirm whether the vehicle belongs to a resident or an expected visitor (cab, delivery)."
+
+- id: wall_climbing
+  name: Person climbing a wall or gate
+  on: {object_type: person, zone: "*"}
+  when: [{field: action, op: "==", value: climbing}]
+  severity: critical
+  cooldown_s: 300
+  message: "Person climbing at {zone_h}, {time}."
+  recommendation: "Dispatch security immediately, alert the residents' association on-call and consider calling the police."
+
+- id: unattended_package
+  name: Parcel left unattended (15+ minutes)
+  on: {object_type: package, zone: [lobby, main_gate]}
+  when: [{field: dwell_seconds, op: ">=", value: 900}]
+  severity: low
+  cooldown_s: 3600
+  message: "Unattended parcel at {zone_h}, {time}."
+  recommendation: "Have the guard move it to the parcel room and notify the resident."
+
+- id: animal_on_terrace
+  name: Animal near the drone dock
+  on: {object_type: animal, zone: terrace}
+  when: [{field: dwell_seconds, op: ">=", value: 0}]
+  severity: low
+  cooldown_s: 1800
+  message: "Animal near the drone dock on the terrace, {time}."
+  recommendation: "Safety issue: delay take-off and have maintenance clear the terrace."
+
+- id: gate_blocked
+  name: Vehicle blocking the main gate (fire lane)
+  on: {object_type: vehicle, zone: main_gate}
+  when: [{field: dwell_seconds, op: ">=", value: 600}, {field: action, op: "==", value: parked}]
+  severity: low
+  cooldown_s: 1800
+  message: "{object_h} has blocked the main gate for {dwell_min} min, {time}."
+  recommendation: "Ask the guard to have the vehicle moved; the gate is the fire-tender access."
+
+- id: child_alone_night
+  name: Child outside late at night
+  on: {object_type: person, subtype: child, zone: [garden, parking, driveway, main_gate]}
+  active: "22:00-05:00"
+  when: [{field: dwell_seconds, op: ">=", value: 0}]
+  severity: medium
+  cooldown_s: 1800
+  message: "Child outside at {zone_h} late at night, {time}."
+  recommendation: "Send the guard to check on the child and contact the parents through the residents' app."
+
+- id: drone_over_complex
+  name: Unknown drone over the complex
+  on: {object_type: drone, zone: "*"}
+  when: [{field: dwell_seconds, op: ">=", value: 0}]
+  severity: medium
+  cooldown_s: 1800
+  message: "Unknown drone over the {zone_h}, {time}."
+  recommendation: "Privacy risk to residents: note its direction and report it to the residents' association."
+
+- id: child_abduction
+  name: Child being dragged or pulled (possible abduction)
+  on: {object_type: person, subtype: child, zone: "*"}
+  when: [{field: action, op: "==", value: dragging}]
+  severity: critical
+  cooldown_s: 300
+  message: "Possible abduction: child being dragged at {zone_h}, {time}."
+  recommendation: "Close the main gate, send every guard to the child immediately, call 112 and keep the drone on the vehicle's plate."
+
+- id: fight
+  name: Fight or assault
+  on: {object_type: person, zone: "*"}
+  when: [{field: action, op: "==", value: fighting}]
+  severity: high
+  cooldown_s: 600
+  message: "Fight in progress at {zone_h}, {time}."
+  recommendation: "Send the guard with a second person, use the drone speaker to warn them, and call the police if anyone is hurt."
+
+- id: person_down
+  name: Person lying on the ground (fall / medical emergency)
+  on: {object_type: person, zone: "*"}
+  when: [{field: action, op: "==", value: lying}]
+  severity: high
+  cooldown_s: 900
+  message: "Person lying on the ground at {zone_h}, {time}."
+  recommendation: "Possible fall or medical emergency: send the guard with the first-aid kit and alert the resident's family."
+
+- id: car_tampering
+  name: Person lingering at residents' parked cars after dark
+  on: {object_type: person, zone: [basement, driveway]}
+  active: "19:00-06:00"
+  when: [{field: dwell_seconds, op: ">=", value: 60}, {field: attrs.subtype, op: "!=", value: guard}]
+  severity: medium
+  severity_night: high
+  cooldown_s: 900
+  message: "Person lingering among parked cars at {zone_h} after dark, {time}."
+  recommendation: "Possible car tampering: check the person against residents and staff, and send the guard to the car park."

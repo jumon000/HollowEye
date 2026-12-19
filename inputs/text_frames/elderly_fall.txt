@@ -1,0 +1,8 @@
+# title: Elderly resident falls on the morning walk
+# An elderly resident walking in the garden at dawn falls and stays down until the guard arrives.
+# expect: person_down@06:26
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-11T06:20:00 | garden | elderly woman walking slowly on the garden path
+2026-12-11T06:26:00 | garden | woman lying on the garden path
+2026-12-11T06:31:00 | garden | woman still lying on the garden path, not moving
+2026-12-11T06:36:00 | garden | guard running to the woman lying in the garden

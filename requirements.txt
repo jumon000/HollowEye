@@ -8,3 +8,5 @@ imagehash>=4.3
 numpy>=1.26
 python-multipart>=0.0.9
 google-genai>=1.0
+httpx>=0.27
+psycopg[binary]>=3.1

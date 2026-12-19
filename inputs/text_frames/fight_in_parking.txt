@@ -1,0 +1,10 @@
+# title: Fight in the visitor parking late at night
+# Two men argue next to a car, start fighting, and one is left lying on the ground.
+# expect: fight@23:08, person_down@23:11, night_person_gate@23:13
+# Format: property-local time | zone | what the drone sees. Zones: main_gate driveway parking lobby basement garden terrace utility boundary_north boundary_south
+2026-12-13T23:05:00 | parking | two men standing next to a silver car in the parking
+2026-12-13T23:08:00 | parking | two men fighting next to the silver car
+2026-12-13T23:09:00 | parking | men still fighting in the parking
+2026-12-13T23:11:00 | parking | man lying on the ground next to the silver car and a man running towards the main gate
+2026-12-13T23:13:00 | main_gate | man running out of main gate
+2026-12-13T23:15:00 | parking | guard standing next to the man lying on the ground

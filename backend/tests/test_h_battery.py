@@ -25,9 +25,9 @@ def ask(client, q):
 
 # ---------------------------------------------------------------- 1. follow-up questions (phrasing variety)  [17 cases]
 QUESTIONS = [
-    ("What objects were in the video?", ["person", "pickup"]),
-    ("which objects did you see", ["person"]),
-    ("list the things you detected", ["person"]),
+    ("What objects were in the video?", ["people", "pickup"]),
+    ("which objects did you see", ["people"]),
+    ("list the things you detected", ["people"]),
     ("Show all truck events", ["truck event"]),
     ("SHOW ALL TRUCK EVENTS", ["truck event"]),
     ("show me every pickup", ["truck event"]),
@@ -36,13 +36,13 @@ QUESTIONS = [
     ("How many times did the blue F150 come in today?", ["visit"]),
     ("how often did the grey Honda Civic come?", ["visit"]),
     ("What happened after midnight?", ["After midnight"]),
-    ("anything suspicious in the backyard?", ["white van"]),
+    ("anything suspicious in the garden?", ["white van"]),
     ("Why was the 00:04 alert raised?", ["loitering"]),
     ("why was the 3:10 alert raised", ["white van"]),
     ("Why was the 07:00 alert raised?", ["No alert"]),
-    ("give me a summary of the patrols", ["Night: gate loiterer"]),
-    ("how many alerts were critical?", ["1 critical alert", "Person climbing"]),
-    ("how many alerts are there in total?", ["15 alerts"]),
+    ("give me a summary of the patrols", ["Night: loiterer at the gate"]),
+    ("how many alerts were critical?", ["3 critical alerts", "Person climbing"]),   # perimeter_breach + fence_climber
+    ("how many alerts are there in total?", ["53 alerts"]),
     ("how many people did you see?", ["distinct person"]),
 ]
 
@@ -91,13 +91,13 @@ def test_count_words_expand_to_events():
 
 
 def test_uppercase_and_messy_whitespace_lines_parse():
-    _, res = run("   2026-12-17T12:00:00   |  garage |   BLUE FORD F150 PARKED AT GARAGE  \r")
+    _, res = run("   2026-12-17T12:00:00   |  basement |   BLUE FORD F150 PARKED AT GARAGE  \r")
     assert res and res[0].events and res[0].events[0].attrs.get("model") == "F150"
 
 
 def test_unknown_zone_and_bad_timestamp_are_skipped_not_fatal():
-    _, res = run("2026-12-17T12:00:00 | moon_base | person walking", "not-a-time | garage | person walking",
-                 "2026-12-17T12:05:00 | garage | blue Ford F150 parked")
+    _, res = run("2026-12-17T12:00:00 | moon_base | person walking", "not-a-time | basement | person walking",
+                 "2026-12-17T12:05:00 | basement | blue Ford F150 parked")
     assert len(res) == 1
 
 
@@ -112,8 +112,8 @@ def test_same_frame_repeated_does_not_repeat_the_alert():
 
 
 def test_truck_leaves_and_returns_hours_later_counts_two_visits():
-    pipe, _ = run("2026-12-17T08:00:00 | garage | blue Ford F150 entering the garage", "2026-12-17T08:30:00 | garage | blue Ford F150 exiting the garage",
-                  "2026-12-17T14:00:00 | garage | blue Ford F150 entering the garage")
+    pipe, _ = run("2026-12-17T08:00:00 | basement | blue Ford F150 entering the basement", "2026-12-17T08:30:00 | basement | blue Ford F150 exiting the basement",
+                  "2026-12-17T14:00:00 | basement | blue Ford F150 entering the basement")
     assert max(t.visits_today for t in pipe.tracker.tracks.values()) == 2
 
 
@@ -125,7 +125,7 @@ def compile_(client, text):
 
 
 def test_rule_compiles_from_plain_english(client):
-    c = compile_(client, "Alert me if a person is in the warehouse at night")
+    c = compile_(client, "Alert me if a person is in the utility at night")
     assert c.get("spec") and c["validation"]["valid"] is not False
 
 

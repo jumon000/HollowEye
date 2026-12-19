@@ -5,6 +5,8 @@ import re
 from collections import Counter
 
 from app.agent.tools import Tools
+from app.config import settings
+from app.cv.boxes import event_box
 from app.timeutil import hhmm, to_local
 from app.zones import ZONES, zone_h, OBJECT_TYPES
 
@@ -19,7 +21,7 @@ def _frames(rows: list[dict], n: int = 6) -> list[dict]:
             continue
         seen.add(fid)
         out.append({"frame_id": fid, "ts": r["ts"], "time": hhmm(r["ts"]), "zone": r.get("zone"), "image_url": r.get("image_url"),
-                    "description": r.get("description") or r.get("frame_description")})
+                    "description": r.get("description") or r.get("frame_description"), "boxes": event_box(r)})
         if len(out) >= n:
             break
     return out
@@ -33,12 +35,13 @@ def _ev_line(e: dict) -> str:
     return f"{text[:1].upper() + text[1:]} at {zone_h(e['zone'])}, {hhmm(e['ts'])} (frame {e['frame_id']}, {e['track_id']})"
 
 
-def answer(message: str, tools: Tools, history: list | None = None) -> dict:
+def route(message: str, tools: Tools, history: list | None = None) -> dict:
+    """Deterministic intent router (offline, reproducible). Also exposed to the LLM agent as `precise_answer`."""
     q = message.lower().strip()
     used: list[str] = []
 
     def done(text: str, frames: list[dict] | None = None) -> dict:
-        return {"answer": text, "frames": frames or [], "tools": used}
+        return {"answer": text, "frames": frames or [], "tools": used, "engine": "router"}
 
     # --- why was the HH:MM alert raised
     m = re.search(r"why .*?(\d{1,2}):(\d{2})", q)
@@ -54,16 +57,30 @@ def answer(message: str, tools: Tools, history: list | None = None) -> dict:
         return done(f"{a['message']} It was raised by {rule} with {a['severity']} severity. {why} Recommendation: {a['recommendation']}",
                     _frames([a]))
     # --- what objects
-    if re.search(r"what (objects|things)|which objects|objects (were|in)", q):
+    if re.search(r"what (objects|things)|which objects|objects (were|in)|things (you|the drone) (detected|saw|found)|what did (you|the drone) (see|detect|find)|list (the |all )?(things|objects|detections)", q):
         used.append("object_counts")
         rows = tools.object_counts()
         if not rows:
             return done("Nothing has been indexed yet.")
-        by: Counter = Counter()
+        def plural(label: str, n: int) -> str:
+            if n == 1:
+                return label
+            head, _, last = label.rpartition(" ")
+            irregular = {"person": "people", "child": "children", "bus": "buses", "sheep": "sheep"}
+            return (head + " " if head else "") + irregular.get(last, last + "s")
+        per_type: dict[str, Counter] = {}
+        for r in rows:                                    # type -> subtype -> distinct tracks
+            per_type.setdefault(r["object_type"], Counter())[r["subtype"] or ""] += r["tracks"]
+        parts = []
+        for otype, subs in sorted(per_type.items(), key=lambda kv: -sum(kv[1].values())):
+            total = sum(subs.values())
+            detail = ", ".join(f"{n} {plural(sub, n)}" for sub, n in subs.most_common(6) if sub)
+            parts.append(f"{total} {plural('person' if otype == 'person' else otype, total)}" + (f" ({detail})" if detail else ""))
+        colours = Counter()
         for r in rows:
-            label = " ".join(x for x in [r["color"], r["subtype"] or r["object_type"]] if x)
-            by[label] += r["tracks"]
-        txt = ", ".join(f"{n} {l}{'s' if n != 1 else ''}" for l, n in by.most_common(12))
+            if r["color"]:
+                colours[f"{r['color']} {r['subtype'] or r['object_type']}"] += r["tracks"]
+        txt = "; ".join(parts) + (". Most common by colour: " + ", ".join(f"{n} {plural(l, n)}" for l, n in colours.most_common(5)) if colours else "")
         ev = tools.query_events(limit=500)
         firsts, seen = [], set()
         for e in ev:
@@ -71,7 +88,7 @@ def answer(message: str, tools: Tools, history: list | None = None) -> dict:
                 seen.add(e["object_type"]); firsts.append(e)
         return done(f"Objects tracked: {txt}.", _frames(firsts))
     # --- how many alerts (optionally of one severity)
-    if re.search(r"how many (alerts?|alarms?|warnings?)|number of alerts?|count (the )?alerts?", q):
+    if re.search(r"how many (critical |high |medium |low )?(alerts?|alarms?|warnings?)|number of (critical |high |medium |low )?alerts?|count (the )?alerts?", q):
         used.append("query_alerts")
         sev = next((x for x in ("critical", "high", "medium", "low") if x in q), None)
         al = [a for a in tools.query_alerts(severity=sev, limit=1000) if not a["is_info"]]
@@ -112,6 +129,35 @@ def answer(message: str, tools: Tools, history: list | None = None) -> dict:
                          f"({', '.join(hhmm(g[0]['ts']) for g in groups)})")
             shown += today
         return done("; ".join(parts) + ".", _frames(shown))
+    # --- a kind of incident (abduction, fight, fall, climbing, break-in, loitering ...): look it up in the alerts
+    INCIDENTS = {"abduct": ["child_abduction"], "kidnap": ["child_abduction"], "fight": ["fight"], "assault": ["fight"],
+                 "fall": ["person_down"], "fell": ["person_down"], "medical": ["person_down"], "climb": ["wall_climbing"],
+                 "break-in": ["car_tampering"], "break in": ["car_tampering"], "tamper": ["car_tampering"], "theft": ["car_tampering"],
+                 "loiter": ["loitering"], "parcel": ["unattended_package"], "package": ["unattended_package"],
+                 "intru": ["restricted_zone_intrusion", "wall_climbing"], "trespass": ["restricted_zone_intrusion"],
+                 "blocked": ["gate_blocked"], "blocking": ["gate_blocked"], "drone": ["drone_over_complex"]}
+    rule_ids = sorted({r for k, rs in INCIDENTS.items() if k in q for r in rs})
+    if rule_ids and not re.search(r"how many times|how often", q):
+        used.append("query_alerts")
+        al = [a for a in tools.query_alerts(limit=2000) if a["rule_id"] in rule_ids and not a["is_info"]]
+        if not al:
+            return done(f"Not found: no {' / '.join(r.replace('_', ' ') for r in rule_ids)} alerts.")
+        return done(f"{len(al)} matching alert(s): " + "; ".join(f"{a['message']} [{a['severity']}, {a['video_id']}]" for a in al[:8])
+                    + (" ..." if len(al) > 8 else ""), _frames(al))
+    # --- a specific kind of object (child, dog, guard, monkey, courier ...)
+    from app.ingest.text_sim import NOUNS
+    named = next((n for n in sorted(NOUNS, key=len, reverse=True) if re.search(rf"\b{re.escape(n)}s?\b", q)
+                  and NOUNS[n][1] and n not in ("truck", "pickup", "f150", "car", "van", "sedan", "suv")), None)
+    if named and re.search(r"\b(show|list|all|any|events?|was|were|is|are)\b", q):        # a specific kind ("deer", "dog", "guard")
+        used.append("query_events")
+        otype_n, sub_n = NOUNS[named]
+        ev = tools.query_events(object_type=otype_n, subtype=sub_n, limit=200)
+        night = bool(re.search(r"\bnight|late|after midnight|after dark", q))
+        if night:
+            ev = [e for e in ev if to_local(e["ts"]).hour >= settings.night_start or to_local(e["ts"]).hour < settings.night_end]
+        if not ev:
+            return done(f"Not found: no {named} events{' at night' if night else ''}.")
+        return done(f"{len(ev)} {named} event(s): " + "; ".join(_ev_line(e) for e in ev[:10]) + (" ..." if len(ev) > 10 else ""), _frames(ev, 8))
     # --- after midnight
     if re.search(r"after midnight|past midnight|overnight|at night", q):
         used += ["query_events", "query_alerts"]
@@ -157,3 +203,22 @@ def answer(message: str, tools: Tools, history: list | None = None) -> dict:
     if not hits:
         return done("Not found: nothing in the index matches that question.")
     return done("Closest frames: " + "; ".join(f"{hhmm(h['ts'])} {zone_h(h['zone'])}: {h['description']} (frame {h['frame_id']})" for h in hits), _frames(hits))
+
+
+def answer(message: str, tools: Tools, history: list | None = None, llm=None) -> dict:
+    """AGENT_MODE=auto: the LLM analyst when an LLM is configured, the deterministic router otherwise (or if the LLM fails).
+    `llm` injects a fake model in tests."""
+    from app.config import settings
+    use_llm = settings.agent_mode == "llm" or (settings.agent_mode == "auto" and (settings.llm_enabled or llm is not None))
+    if use_llm and message.strip():
+        from app.agent.llm_agent import LLMAgent
+        try:
+            out = LLMAgent(tools, llm=llm, router=route).answer(message, history)
+        except Exception:                                   # noqa: BLE001 - never let the chat endpoint 500
+            out = None
+        if out is not None:
+            return out
+        fb = route(message, tools, history)
+        fb["engine"] = "router (llm unavailable)"
+        return fb
+    return route(message, tools, history)

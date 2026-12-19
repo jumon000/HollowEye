@@ -126,7 +126,7 @@ async def main(a):
             await p_select("select >> nth=1", "vehicle")
         async def p_select(sel, val):
             await r.move(sel); await page.select_option(sel, val)
-        await seg(2, [(0.0, lambda: r.goto("/logs", "text=log lines")), (0.25, vehicle_filter), (0.55, lambda: r.click(text="Blue Ford F150 spotted at garage, 12:00.")), (0.85, lambda: r.move(text="frame #"))])
+        await seg(2, [(0.0, lambda: r.goto("/logs", "text=log lines")), (0.25, vehicle_filter), (0.55, lambda: r.click(text="Blue Ford F150 spotted at basement, 12:00.")), (0.85, lambda: r.move(text="frame #"))])
         # 4 live night patrol
         async def pick(v):
             await r.move("select >> nth=0"); await page.select_option("select >> nth=0", v); await page.select_option("select >> nth=1", "1")
@@ -137,7 +137,7 @@ async def main(a):
         await seg(5, [(0.0, lambda: r.goto("/live", "select")), (0.05, lambda: pick("perimeter_breach")), (0.15, lambda: r.click(text="Start replay")), (0.7, lambda: r.move(".toast"))])
         # 7 indexed frames
         async def semantic():
-            await r.click("input[placeholder^='Semantic']"); await page.keyboard.type("white van backyard", delay=55); await page.keyboard.press("Enter")
+            await r.click("input[placeholder^='Semantic']"); await page.keyboard.type("white van garden", delay=55); await page.keyboard.press("Enter")
         await seg(6, [(0.0, lambda: r.goto("/search", "text=All truck events")), (0.1, lambda: r.click(text="All truck events")), (0.35, lambda: r.click(text="After midnight")), (0.6, semantic)])
         # 8 agent
         await seg(7, [(0.0, lambda: r.goto("/chat", "text=Show all truck events")), (0.1, lambda: r.click(text="What objects were in the video?")), (0.38, lambda: r.click(text="Show all truck events")), (0.62, lambda: r.click(text="Why was the 00:04 alert raised?")), (0.85, lambda: r.scroll(400))])
