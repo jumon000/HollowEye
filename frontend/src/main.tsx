@@ -1,21 +1,16 @@
 import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import "./styles.css";
 import { api } from "./lib/api";
 import Splash, { Eye } from "./components/Splash";
-import Dashboard from "./pages/Dashboard";
-import Overview from "./pages/Overview";
-import Live from "./pages/Live";
-import Alerts from "./pages/Alerts";
+import Detection from "./pages/Detection";
+import Replay from "./pages/Replay";
 import Search from "./pages/Search";
-import Rules from "./pages/Rules";
-import Chat from "./pages/Chat";
 import Logs from "./pages/Logs";
 
-const tabs: [string, string][] = [["/", "Dashboard"], ["/search", "Search"], ["/replay", "Replay"]];
-const more: [string, string][] = [["/briefing", "Briefing"], ["/alerts", "Alerts"], ["/logs", "Logs"], ["/rules", "All rules"]];
-const initialTheme = () => localStorage.getItem("he-theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+const tabs: [string, string][] = [["/", "Detection"], ["/replay", "Replay"], ["/search", "Search"], ["/logs", "Logs"]];
+const initialTheme = () => localStorage.getItem("he-theme") ?? "light";
 
 function Shell() {
   const [ready, setReady] = useState(false);
@@ -30,16 +25,14 @@ function Shell() {
   return (<>
     {splash && <Splash onDone={() => { sessionStorage.setItem("he-splash", "1"); setSplash(false); }} />}
     <header className="bar-top">
-      <Link to="/" className="logo"><Eye size={34} />HOLLOW EYE</Link>
-      <nav className="tabsbar">{tabs.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>)}</nav>
-      <nav className="more">{more.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
-        <button className="theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle colour theme">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button></nav>
+      <Link to="/" className="logo"><Eye size={32} />Hollow Eye</Link>
+      <nav className="nav">{tabs.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>)}</nav>
+      <button className="theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle colour theme">{theme === "dark" ? "☀" : "☾"}</button>
     </header>
     <main className="main">
-      {!ready ? <div className="wake"><div className="spin" /><div style={{ fontSize: 17, fontWeight: 600 }}>Waking up the server…</div><div>The free tier sleeps when idle; this takes up to a minute.</div></div> :
-        <Routes><Route path="/" element={<Dashboard />} /><Route path="/search" element={<Search />} /><Route path="/replay" element={<Live />} /><Route path="/live" element={<Live />} />
-          <Route path="/briefing" element={<Overview />} /><Route path="/alerts" element={<Alerts />} /><Route path="/logs" element={<Logs />} />
-          <Route path="/rules" element={<Rules />} /><Route path="/chat" element={<Chat />} /></Routes>}
+      {!ready ? <div className="wake"><div className="spin" /><div>Waking up… this can take a minute.</div></div> :
+        <Routes><Route path="/" element={<Detection />} /><Route path="/replay" element={<Replay />} /><Route path="/search" element={<Search />} />
+          <Route path="/logs" element={<Logs />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes>}
     </main>
   </>);
 }

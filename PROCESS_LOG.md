@@ -76,3 +76,11 @@ Adapted the spec to this codebase (SQLite, sync VLM): decoder -> bounded queue -
 | MOT + behaviour + authorisation | BoT-SORT needs torch, so it is optional; loitering excludes `crossing` and never relies on a uniform | `tests/test_l_mot_context.py` |
 | Database | Gemini client was garbage-collected mid-request; every boot re-seeded a remote database -> cached client, batched embeddings, re-seed only when the seed fingerprint changes | deploy logs |
 | `measure.py` | crashed on Windows (cp1252) | run with UTF-8 |
+
+## Final UI and measured results (20 Dec 2026)
+| Change | Finding / decision | Verified by |
+|---|---|---|
+| UI rebuilt to the owner's layout: Detection, Replay, Search, Logs; Times New Roman, dark green / black / cream / white | Briefing, Alerts, All rules and the tracks table were dropped to remove clutter (their APIs remain) | build + `scripts/screenshots.py` in a real browser |
+| Hand-labelled 38 frames and measured detection with and without Gemini labelling | precision 56% -> 67%, recall 92% -> 86%; night fence clip is weak | `docs/eval/labels.json`, `measure.py detection` |
+| Live chat scored 5/10 | three real errors (missed child, lobby alert, wrong "today" count): the agent now starts from the exact database lookup -> 9/10 | `measure.py agent --base` |
+| Expected values changed | fence clip now reads "climbing", so critical alerts went 3 -> 6 and total alerts 61 -> 65 in the tests and the Q&A set; "persons" now accepted as "people" | noted here so it is not mistaken for tuning |

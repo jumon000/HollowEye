@@ -23,6 +23,6 @@ export default function Splash({ onDone }: { onDone: () => void }) {
   useEffect(() => { if (!out) return; const b = setTimeout(onDone, 450); return () => clearTimeout(b); }, [out]);
   return (
     <div className={`splash ${out ? "out" : ""}`} onClick={() => setOut(true)} role="button" aria-label="Enter HollowEye">
-      <Eye /><h1>HOLLOW EYE</h1><small>drone security analyst</small>
+      <Eye /><h1>HOLLOW EYE</h1>
     </div>);
 }

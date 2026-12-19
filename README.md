@@ -11,13 +11,13 @@ A drone docked on the roof of **one gated apartment complex** patrols it every d
 
 </div>
 
-| Light | Dark |
+![Detection page](docs/screenshots/01-detection.png)
+
+**Detection** (ask Hollow, upload, add rules, AI summary, video processing, alerts) · **Replay** (plays on open, stop/start) · **Search** · **Logs**.
+
+| Upload: two options on hover | Dark theme |
 |---|---|
-| ![Dashboard](docs/screenshots/00-dashboard.png) | ![Dashboard dark](docs/screenshots/00-dashboard-dark.png) |
-
-**Dashboard** (upload a clip, add a rule, ask the agent) · **Search** (filter and semantic search) · **Replay**. Briefing, Alerts, Logs and All rules sit beside them.
-
-![Briefing](docs/screenshots/01-briefing.png)
+| ![Upload](docs/screenshots/02-upload.png) | ![Dark](docs/screenshots/07-dark.png) |
 
 ## 1 · What it does (the 6 capabilities)
 
@@ -25,10 +25,10 @@ A drone docked on the roof of **one gated apartment complex** patrols it every d
 |---|---|---|---|
 | 1 | **Frame → description + structured objects** (type, colour, make, action, zone) | YOLO11 on the full frame + 640 px tiles (small objects from altitude) → colour vote → ego-motion box tracker (parked / moving); with a key, Gemini VLM labels each numbered box (set-of-marks: make, model, action, veto false positives). Zone and time come from telemetry. | boxes on every frame (below) |
 | 2 | **Memory across frames** | Two trackers: a box tracker frame-to-frame (camera motion compensated), and an identity tracker across the day (re-ID by colour + make + model, visits, dwell time; visits reset at midnight, dwell does not) | "Grey Honda Civic: 4 visits"; gate clip: 1 person = 1 track for 22 frames |
-| 3 | **Rules, indexed** | 17 residential rules bucketed by hour → (object, zone); an event only checks the buckets it can match | 3.9 of 15 rules checked per event |
-| 4 | **Unusual events → LLM** | Baseline of what is normal per zone × hour; only events **no rule covers** and that are rare go to the LLM for reasoning + a recommendation (rule alerts are explained by their rule, no LLM call) | 0.1% of events sent to the LLM |
+| 3 | **Rules, indexed** | 17 residential rules bucketed by hour → (object, zone); an event only checks the buckets it can match | 5.2 of 17 rules checked per event |
+| 4 | **Unusual events → LLM** | Baseline of what is normal per zone × hour; only events **no rule covers** and that are rare go to the LLM for reasoning + a recommendation (rule alerts are explained by their rule, no LLM call) | 0.2% of events sent to the LLM |
 | 5 | **Everything logged in Postgres** | frames, events, tracks, alerts, rules (versioned), baseline; B-tree indexes on time / type / zone / track, GIN + expression index on attributes, **pgvector HNSW** on frame embeddings (Gemini `gemini-embedding-001`) for search by meaning. SQLite fallback for local runs; both give identical results (tested) | `EXPLAIN` shows index scans; [`test_j_postgres.py`](backend/tests/test_j_postgres.py) |
-| 6 | **Answers, summary, dashboard** | Chat agent: Gemini tool-calling over typed query tools (deterministic router as fallback and as a tool); one-sentence LLM summary per video; 7-page dashboard | 10/10 Q&A |
+| 6 | **Answers, summary, dashboard** | Chat agent: Gemini tool-calling over typed query tools (deterministic router as fallback and as a tool); one-sentence LLM summary per video; React web app | 9/10 live Q&A |
 
 ![Real clips with detections](docs/samples/real_clips.jpg)
 *The 4 real clips through YOLO11m: person pacing by the gate · intruder at the fence at night · rainy street outside the gate · person at a parked car at night (IR).*
@@ -48,28 +48,37 @@ A drone docked on the roof of **one gated apartment complex** patrols it every d
 
 | Interface | Where | |
 |---|---|---|
-| **Upload video clips** (streaming or sequential, live progress) and **text frames** | Live Analysis | ![](docs/screenshots/02-live-replay-boxes.png) |
-| **Replay** any patrol through a fresh tracker + rule engine (same code as live) | Live Analysis | ![](docs/screenshots/03-live-text-frames.png) |
-| **Search & filter** the frame index by time, object, colour, zone, video, or meaning | Indexed Frames | ![](docs/screenshots/04-indexed-frames-boxes.png) |
-| **Chat** with the agent (cites frames, says "not found" instead of guessing) | Ask the Agent | ![](docs/screenshots/07-chat.png) |
-| **Upload rules** (YAML) or write one in English → validate → backtest → activate | Rules | ![](docs/screenshots/08-rules-upload.png) |
+| **Upload** a video clip or text frames | Detection | ![](docs/screenshots/03-results.png) |
+| **Ask Hollow** (cites frames, says "not found" instead of guessing) | Detection | |
+| **Add rules** in English (check against past footage → add) or upload YAML | Detection | |
+| **Replay** any footage through a fresh tracker + rule engine (same code as live) | Replay | ![](docs/screenshots/04-replay.png) |
+| **Search & filter** by words, object, zone, colour or footage | Search | ![](docs/screenshots/05-search.png) |
 
-Plus Briefing (summary, alerts, KPIs), Alerts (grouped, with reasoning) and Logs (`Blue Ford F150 spotted at basement, 12:00.`).
+Every detection is also listed as a plain line in **Logs** (`Blue Ford F150 spotted at basement, 12:00.`).
 
-## 4 · Results ([full tables](docs/metrics/METRICS.md), `python scripts/measure.py all`)
+![Logs](docs/screenshots/06-logs.png)
+
+## 4 · Results ([full tables](docs/metrics/METRICS.md), `python scripts/measure.py all --base <url>`)
+
+Measured 20 Dec 2026. Speed, chat and storage figures come from the deployed app (free Render instance, Gemini `gemini-3.5-flash-lite`).
 
 | # | Measure | Result |
 |---|---|---|
-| 7.1 | Detection quality: precision / recall per type vs ~40 hand-labelled real frames | _filled after labelling: see [METRICS.md](docs/metrics/METRICS.md)_ |
-| 7.2 | Alert correctness: 20 text patrols, 38 expected alerts | **recall 100%**, 2 extra alerts (precision 95%); 4/4 real clips raise exactly the expected rules |
-| 7.3 | Memory: visit counts, dwell, one track ID per object | 9/9 tracking tests; real clips: 1 object = 1 track ID |
-| 7.4 | Agent Q&A: 10 fixed questions | **10/10** (offline router; LLM agent re-measured on the deployed app) |
-| 7.5 | Speed (800 ms simulated VLM, 16 frames) | first alert **1.8 s → 0.9 s**, total **13.6 s → 2.5 s** (sequential → streaming); real gate clip, YOLO on 2 CPUs: p95 1.8 s/frame sequential |
-| 7.6 | Efficiency | dedup saves **25%** of vision calls on the real clips (55.6% on the synthetic one); **3.9 of 15** rules checked per event (−74%); **0.1%** of events sent to the LLM |
-| 7.7 | Determinism | replay = live = backtest on **25/25** videos; streaming = sequential |
+| 7.1 | Detection, 38 real frames labelled by eye | YOLO11m + Gemini labelling: **precision 67%, recall 86%** (person 59 / 91, vehicle 98 / 79). YOLO11m alone: 56% / 92% |
+| 7.2 | Alerts: 21 text patrols, 46 expected | **recall 100%**, 2 extra alerts (precision 96%); 4/4 processed clips raise their expected rules |
+| 7.3 | Memory: one track ID per object | 9/9 tracking tests; on the gate and driveway clips 1 object = 1 track ID |
+| 7.4 | Chat agent, 10 fixed questions, live LLM | **9/10** by the script (the miss says "2 times" where the script looks for "2 visits") |
+| 7.5 | Speed, streaming vs sequential (800 ms simulated vision model) | first alert **6.5 s → 4.1 s**, total **35 s → 25 s** on the free server; 1.8 s → 0.9 s and 13.6 s → 2.5 s on a laptop |
+| 7.6 | Efficiency | dedup skips **24%** of vision calls; **5.2 of 17** rules checked per event; **0.2%** of events sent to the LLM |
+| 7.7 | Determinism | replay = live = backtest on **26/26** videos; streaming = sequential |
 
-> Numbers above are offline (YOLO-only, no LLM key). The deployed run with Gemini (VLM labelling, LLM agent, LLM summaries) is
-> measured with the same script against the live URL; see [METRICS.md](docs/metrics/METRICS.md) for the latest tables.
+**Where it is weak**
+- **Night fence clip:** 2 of 8 labelled people and 0 of 5 motorbikes found.
+- **Busy street:** all 50 extra "people" are there. Distant passers-by were detected but not labelled, which counts against precision. All 6 false packages are there too.
+- **Live gate-clip upload:** the loitering alert fired in 3 of 5 uploads. The server runs the smaller model and the lighter tracker, and the vision model takes 2 s to over 20 s a frame.
+- **Chat questions** are the set the agent was developed against, so 9/10 is not a score on unseen questions.
+
+![Test run](docs/screenshots/10-tests.png)
 
 ## 5 · How it works
 
@@ -92,7 +101,7 @@ frame order (a reorder buffer), so streaming, replay and backtest give the same 
 pip install -r requirements.txt
 cd backend && uvicorn app.main:app --port 8000            # http://127.0.0.1:8000 (UI pre-built in frontend/dist), SQLite in memory
 DATABASE_URL=postgresql://... uvicorn app.main:app        # Postgres + pgvector
-pytest                                                      # 145 tests offline (+4 Postgres parity tests with TEST_DATABASE_URL)
+pytest                                                      # 162 tests offline, 5 skipped (includes Postgres parity tests with TEST_DATABASE_URL)
 ```
 **Keys (one secret):** `GOOGLE_API_KEY`, plus model names `LLM_MODEL=gemini-3.5-flash-lite`, `VLM_MODEL=gemini-3.5-flash-lite`,
 `EMBED_MODEL=gemini-embedding-001`. Without a key everything still runs: YOLO detection, router agent, template summary,

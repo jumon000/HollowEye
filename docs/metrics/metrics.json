@@ -1,6 +1,40 @@
 {
  "detection": {
-  "status": "no labels yet: run `prepare-labels`, then fill docs/eval/labels.json"
+  "frames_labelled": 38,
+  "detector": {
+   "yolo+vlm": 415,
+   "yolo": 12
+  },
+  "per_type": {
+   "person": {
+    "tp": 72,
+    "fp": 50,
+    "fn": 7,
+    "precision": 59.0,
+    "recall": 91.1
+   },
+   "vehicle": {
+    "tp": 42,
+    "fp": 1,
+    "fn": 11,
+    "precision": 97.7,
+    "recall": 79.2
+   },
+   "package": {
+    "tp": 0,
+    "fp": 6,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": null
+   }
+  },
+  "overall": {
+   "tp": 114,
+   "fp": 57,
+   "fn": 18,
+   "precision": 66.7,
+   "recall": 86.4
+  }
  },
  "alerts": {
   "text_scenarios": 21,
@@ -175,10 +209,12 @@
    {
     "clip": "fence_climb_night",
     "expected_rules": [
-     "restricted_zone_intrusion"
+     "restricted_zone_intrusion",
+     "wall_climbing"
     ],
     "fired_rules": [
-     "restricted_zone_intrusion"
+     "restricted_zone_intrusion",
+     "wall_climbing"
     ],
     "ok": true
    },
@@ -201,7 +237,7 @@
   ]
  },
  "memory": {
-  "pytest": "9 passed in 0.17s",
+  "pytest": "9 passed in 1.54s",
   "real_clip_track_ids": {
    "gate_loiter_day": {
     "objects": {
@@ -226,140 +262,140 @@
   }
  },
  "agent": {
-  "correct": 10,
+  "correct": 9,
   "total": 10,
   "engines": {
-   "router": 10
+   "llm": 10
   },
   "per_question": [
    {
     "q": "What objects were in the video?",
     "correct": true,
-    "engine": "router",
-    "ms": 5,
-    "answer": "Objects tracked: 62 vehicles (28 cars, 9 trucks, 9 sedans, 5 vans, 4 buses, 2 pickups); 52 people (9 guards, 7 children, 3 workers, 2 couriers, 1 stranger); 11 animals (5 monkeys, 3 cats, 2 dogs, 1 bird); 6 packages (3 h"
+    "engine": "llm",
+    "ms": 8242,
+    "answer": "Tracked objects include 167 people, 47 vehicles, 11 animals, 10 packages, and 2 drones (frame 64)."
    },
    {
     "q": "How many times did the blue F150 come in today?",
-    "correct": true,
-    "engine": "router",
-    "ms": 2,
-    "answer": "Blue Ford F150 [normal_day, VEH-005]: 2 visits on 2026-12-17 (10:00, 12:00); Blue Ford F150 [synthetic_patrol, VEH-002]: 1 visit on 2026-12-18 (00:00)."
+    "correct": false,
+    "engine": "llm",
+    "ms": 2526,
+    "answer": "The blue F150 came in 2 times today on 2026-12-17, at 10:00 and 12:00 (frames 8, 9, 10, 11, 154, 155)."
    },
    {
     "q": "How often did the grey Honda Civic come in?",
     "correct": true,
-    "engine": "router",
-    "ms": 1,
-    "answer": "Grey Honda Civic [repeat_vehicle, VEH-001]: 4 visits on 2026-12-17 (09:05, 11:20, 14:45, 16:30); Grey car [shop_street_rain, VEH-018]: 1 visit on 2026-12-19 (18:35); Grey car [shop_street_rain, VEH-041]: 1 visit on 2026-"
+    "engine": "llm",
+    "ms": 1007,
+    "answer": "The grey Honda Civic came in 4 times on 2026-12-17 at 09:05, 11:20, 14:45, and 16:30 (frame 28)."
    },
    {
     "q": "Why was the 00:04 alert raised?",
     "correct": true,
-    "engine": "router",
-    "ms": 1,
-    "answer": "Person loitering at main gate, 00:04. It was raised by rule 'loitering' v1 with high severity. Person at main gate: it is night time; it has stayed 7 min in the zone. Track PER-001 has 4 earlier sighting(s). Recommendati"
+    "engine": "llm",
+    "ms": 1361,
+    "answer": "The alert at 00:04 was raised because a person was loitering at the main gate during night time and had stayed in the zone for 7 minutes, triggering the 'loitering' rule with high severity (frame 23). Recommendation: Rev"
    },
    {
     "q": "How many critical alerts were there?",
     "correct": true,
-    "engine": "router",
-    "ms": 1,
-    "answer": "3 critical alerts: Person climbing at boundary north, 02:14. [critical]; Possible abduction: child being dragged at main gate, 18:15. [critical]; Person climbing at boundary north, 02:00. [critical]"
+    "engine": "llm",
+    "ms": 1140,
+    "answer": "There were 6 critical alerts, including person climbing incidents at the north and south boundaries between 01:52 and 02:14, and a possible abduction at the main gate at 18:15 (frames 35, 61, 145, 185, 187, 188). Recomme"
    },
    {
     "q": "Was any child outside late at night?",
     "correct": true,
-    "engine": "router",
-    "ms": 2,
-    "answer": "1 child event(s): Child at garden, 22:15 (frame 338, PER-007)"
+    "engine": "llm",
+    "ms": 944,
+    "answer": "A child was detected in the garden at 22:15 (frame 109). Recommendation: Check garden perimeter security for late-night access."
    },
    {
     "q": "Was there an attempted abduction? When?",
     "correct": true,
-    "engine": "router",
-    "ms": 1,
-    "answer": "1 matching alert(s): Possible abduction: child being dragged at main gate, 18:15. [critical, child_abduction_attempt]"
+    "engine": "llm",
+    "ms": 1270,
+    "answer": "Yes, a critical child abduction attempt was detected at the main gate at 18:15 (frame 61). Recommendation: Review the footage immediately and contact local law enforcement."
    },
    {
     "q": "Anything suspicious near the lobby?",
     "correct": true,
-    "engine": "router",
-    "ms": 1,
-    "answer": "3 alert(s) near the lobby: Unattended parcel at lobby, 10:49. [low]; Person loitering at lobby, 23:31. [high]; Person loitering at lobby, 22:48. [high]"
+    "engine": "llm",
+    "ms": 1195,
+    "answer": "There were 3 alerts near the lobby: an unattended parcel at 10:49 (frame 73) and two high-severity person loitering alerts at 22:48 (frame 118) and 23:31 (frame 130). Recommendation: Review the loitering incidents and en"
    },
    {
     "q": "Show all monkey events",
     "correct": true,
-    "engine": "router",
-    "ms": 1,
-    "answer": "7 monkey event(s): Monkey at garden, 05:31 (frame 324, ANI-002); Monkey at garden, 05:31 (frame 324, ANI-003); Monkey at terrace, 05:40 (frame 325, ANI-004); Monkey at terrace, 05:40 (frame 325, ANI-005); Monkey at terra"
+    "engine": "llm",
+    "ms": 1106,
+    "answer": "There were 7 monkey events recorded: in the garden at 05:31 (frame 95), and at the terrace at 05:40, 05:52, and 06:05 (frames 96, 97, and 98)."
    },
    {
     "q": "Show all cow events",
     "correct": true,
-    "engine": "router",
-    "ms": 0,
-    "answer": "Not found: no cow events."
+    "engine": "llm",
+    "ms": 968,
+    "answer": "No cow events were found on the property."
    }
   ]
  },
  "efficiency": {
-  "dedup_vlm_calls_saved_pct": 24.8,
+  "dedup_vlm_calls_saved_pct": 23.9,
   "dedup_frames": {
    "sampled": 117,
-   "kept": 88,
-   "saved_pct": 24.8
+   "kept": 89,
+   "saved_pct": 23.9
   },
-  "avg_rules_checked_per_event": 3.94,
-  "total_rules": 15,
-  "rule_work_saved_pct": 73.7,
-  "events_sent_to_llm_pct": 0.1,
+  "avg_rules_checked_per_event": 5.23,
+  "total_rules": 17,
+  "rule_work_saved_pct": 69.2,
+  "events_sent_to_llm_pct": 0.2,
   "llm_events": 1,
-  "pipeline_events": 690,
-  "backend": "sqlite"
+  "pipeline_events": 612,
+  "backend": "postgres"
  },
  "determinism": {
-  "videos": 25,
-  "replay_equals_live": 25,
-  "backtest_equals_live": 25,
+  "videos": 26,
+  "replay_equals_live": 26,
+  "backtest_equals_live": 26,
   "mismatched_videos": [],
   "streaming_equals_sequential": true
  },
  "speed": {
   "sample_800ms_vlm_sequential": {
    "status": "done",
-   "ttfa_s": 1.83,
-   "total_s": 13.58,
+   "ttfa_s": 6.48,
+   "total_s": 35.28,
    "p50_vlm_ms": 804,
-   "p95_vlm_ms": 806,
-   "frames": 16,
+   "p95_vlm_ms": 818,
+   "frames": 17,
    "alerts": 2
   },
   "sample_800ms_vlm_stream": {
    "status": "done",
-   "ttfa_s": 0.86,
-   "total_s": 2.52,
-   "p50_vlm_ms": 815,
-   "p95_vlm_ms": 825,
-   "frames": 16,
+   "ttfa_s": 4.09,
+   "total_s": 25.06,
+   "p50_vlm_ms": 1030,
+   "p95_vlm_ms": 1478,
+   "frames": 17,
    "alerts": 2
   },
   "gate_clip_sequential": {
    "status": "done",
-   "ttfa_s": 28.76,
-   "total_s": 36.42,
-   "p50_vlm_ms": 1511,
-   "p95_vlm_ms": 1791,
+   "ttfa_s": null,
+   "total_s": 83.98,
+   "p50_vlm_ms": 2122,
+   "p95_vlm_ms": 2374,
    "frames": 22,
-   "alerts": 1
+   "alerts": 0
   },
   "gate_clip_stream": {
    "status": "done",
-   "ttfa_s": 29.61,
-   "total_s": 30.25,
-   "p50_vlm_ms": 9559,
-   "p95_vlm_ms": 10201,
+   "ttfa_s": 64.04,
+   "total_s": 69.89,
+   "p50_vlm_ms": 15900,
+   "p95_vlm_ms": 22904,
    "frames": 22,
    "alerts": 1
   }
