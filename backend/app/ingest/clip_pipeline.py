@@ -12,6 +12,7 @@ from typing import Callable, Optional
 import cv2
 
 from app.config import settings
+from app import media
 from app.ingest import telemetry
 from app.ingest.dedup import Deduper
 from app.ingest.sampler import sample_frames
@@ -29,7 +30,8 @@ STATIC = Path(__file__).resolve().parent.parent.parent / "static" / "frames"
 
 def ingest_clip(path: str, video_id: str, patrol_plan: list[tuple[str, int]], start_ts: datetime, store, rules,
                 vlm=None, live: bool = True, step_s: int = 20, progress: Optional[Callable[[dict], None]] = None,
-                title: str = "", on_frame: Optional[Callable] = None) -> dict:
+                title: str = "", on_frame: Optional[Callable] = None, upload: bool = True) -> dict:
+    """upload=False for clips that are rebuilt from the repo at every boot (the synthetic demo clip): no storage needed."""
     vlm = vlm or get_vlm()
     cb = progress or (lambda d: None)
     dedup = Deduper(settings.phash_threshold)
@@ -47,7 +49,7 @@ def ingest_clip(path: str, video_id: str, patrol_plan: list[tuple[str, int]], st
         if not dedup.keep(img):
             continue
         kept += 1
-        t = tele[min(idx, len(tele) - 1)]
+        t = telemetry.at(tele, idx, step_s)
         t0 = time.time()
         try:
             data = vlm.describe(img, image_key(img))
@@ -58,8 +60,9 @@ def ingest_clip(path: str, video_id: str, patrol_plan: list[tuple[str, int]], st
         described += 1
         jpg = out_dir / f"{idx}.jpg"
         cv2.imwrite(str(jpg), img, [cv2.IMWRITE_JPEG_QUALITY, 80])
+        image_url = (media.upload_file(video_id, f"{idx}.jpg", str(jpg)) if upload else None) or f"/static/frames/{video_id}/{idx}.jpg"
         frame = Frame(video_id=video_id, seq=idx, ts=t["ts"], zone=t["zone"], lat=t["lat"], lon=t["lon"], alt_m=t["alt_m"],
-                      image_url=f"/static/frames/{video_id}/{idx}.jpg", description=data.get("description") or "No description",
+                      image_url=image_url, description=data.get("description") or "No description",
                       vlm_json=data, source="video")
         if pipe is not None:
             res = pipe.process_frame(frame)
@@ -104,7 +107,7 @@ async def ingest_clip_stream(path: str, video_id: str, patrol_plan: list[tuple[s
     from app.ingest.jobs import frame_payload
     from app.ingest.messages import EndOfStream, FrameRef
     from app.ingest.reorder import ReorderBuffer
-    from app.ingest.side_tasks import SideTasks, embed_and_update
+    from app.ingest.side_tasks import SideTasks, embed_and_update, upload_and_update
     from app.ingest.workers import IntentCache, vlm_worker
     from app.ingest.dedup import MotionGate
     from app.queue import make_queue
@@ -149,7 +152,7 @@ async def ingest_clip_stream(path: str, video_id: str, patrol_plan: list[tuple[s
             if not keep or not gate.moved(img):
                 job.m.motion_dropped = gate.dropped
                 continue
-            t = tele[min(raw_idx, len(tele) - 1)]
+            t = telemetry.at(tele, raw_idx, step_s)
             jpg = out_dir / f"{raw_idx}.jpg"
             await asyncio.to_thread(cv2.imwrite, str(jpg), img, [cv2.IMWRITE_JPEG_QUALITY, 80])
             await frames_q.put(FrameRef(job.job_id, video_id, seq, raw_idx, str(jpg), ph, t["ts"], t["zone"], t["lat"], t["lon"], t["alt_m"], tracks=mot.take() if mot else None))
@@ -181,6 +184,8 @@ async def ingest_clip_stream(path: str, video_id: str, patrol_plan: list[tuple[s
                               vlm_json=d, source="video")
                 frame.frame_id = store.insert_frame_partial(frame)
                 side.spawn(embed_and_update(store, frame.frame_id, frame.description))
+                if media.enabled():
+                    side.spawn(upload_and_update(store, frame.frame_id, video_id, f"{ref.raw_idx}.jpg", ref.jpg_path))
                 res = await asyncio.to_thread(pipe.process_frame, frame) if pipe is not None else None
                 if res is None:
                     store.commit()

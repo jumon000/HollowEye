@@ -74,16 +74,20 @@ def alerts(severity: str | None = None, start: str | None = None, end: str | Non
 
 @router.get("/logs")
 def logs(video_id: str | None = None, object_type: str | None = None, zone: str | None = None, limit: int = 500):
-    """Human log lines ('Blue Ford F150 spotted at basement, 12:00.') for every event, oldest first."""
+    """Human log lines ('Blue Ford F150 spotted at basement, 12:00.'): the LATEST `limit` events, in time order across patrols.
+    (Before: the OLDEST 500 events, regrouped by patrol name, so newer patrols and uploads were cut off and times jumped back.)"""
     from app.pipeline.formatter import object_h
-    rows = _store().query_events(object_type, None, zone, None, None, None, video_id=video_id, limit=max(1, min(limit, 1000)))
+    rows = _store().query_events(object_type, None, zone, None, None, None, video_id=video_id, limit=max(1, min(limit, 1000)),
+                                 newest_first=True)
     out = []
     for r in rows:
         r = _loc(r)
-        out.append({"event_id": r["event_id"], "frame_id": r["frame_id"], "video_id": r["video_id"], "time": r["time"], "ts": r["ts"], "zone": r["zone"],
+        local = to_local(r["ts"])
+        out.append({"event_id": r["event_id"], "frame_id": r["frame_id"], "video_id": r["video_id"], "time": r["time"], "ts": r["ts"],
+                    "local_ts": local.isoformat(), "date": local.strftime("%b %d"), "_k": (local, r["event_id"]), "zone": r["zone"],
                     "track_id": r["track_id"], "object_type": r["object_type"], "action": r["action"], "image_url": r["image_url"], "boxes": event_box(r),
                     "line": f"{object_h(r['attrs'] or {}, r['subtype'], r['object_type'])} spotted at {r['zone'].replace('_', ' ')}, {r['time']}."})
-    out.sort(key=lambda x: (x["video_id"], x["ts"]))
+    out.sort(key=lambda x: x.pop("_k"))                   # chronological by full timestamp, ties by insertion order
     return out
 
 
@@ -381,7 +385,14 @@ def _start_job(path: str, video_id: Optional[str], mode: str, title: str, latenc
     vlm = MockVLM() if synthetic else get_vlm()
     if latency_ms:
         vlm = SlowVLM(vlm, latency_ms)
-    plan = [("main_gate", 20), ("driveway", 20), ("basement", 20)]
+    # Default patrol for an unknown clip: main gate -> driveway -> basement, spread over the WHOLE clip. (A fixed 60-frame plan
+    # gave every frame after the 60th the same timestamp, so their log order was arbitrary.)
+    try:
+        n_samples = int(_clip_seconds(path) * settings.sample_fps) + 1
+    except ValueError:
+        n_samples = 60
+    from app.ingest.telemetry import even_plan
+    plan = even_plan(["main_gate", "driveway", "basement"], n_samples)
     start = datetime.now(settings.tz).replace(microsecond=0)
     step = 20
     known = _known_clip(title)

@@ -4,7 +4,7 @@ export type Alert = { alert_id: number; ts: string; time: string; video_id: stri
   reasoning_source: string | null; is_info: number; image_url: string | null; frame_description: string | null };
 export type Ev = { event_id: number; frame_id: number; video_id: string; ts: string; time: string; track_id: string; object_type: string; subtype: string | null; zone: string;
   action: string | null; attrs: Record<string, any>; image_url: string | null; description: string; boxes?: Box[] };
-export type LogLine = { event_id: number; frame_id: number; video_id: string; time: string; ts: string; zone: string; track_id: string; object_type: string; action: string | null; image_url: string | null; line: string; boxes?: Box[] };
+export type LogLine = { event_id: number; frame_id: number; video_id: string; time: string; date?: string; ts: string; zone: string; track_id: string; object_type: string; action: string | null; image_url: string | null; line: string; boxes?: Box[] };
 export type FrameRef = { frame_id: number; ts: string; time: string; zone: string | null; image_url: string | null; description: string | null; boxes?: Box[] };
 export type ChatReply = { answer: string; frames: FrameRef[]; tools: string[]; engine?: string; steps?: number };
 

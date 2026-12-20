@@ -50,7 +50,7 @@ def load_one(man: dict, store, rules) -> dict:
         src = Path(man["_dir"]) / fr["file"]
         if src.exists():
             shutil.copyfile(src, dst / fr["file"])
-        t = tele[min(fr["raw_idx"], len(tele) - 1)]
+        t = telemetry.at(tele, fr["raw_idx"], int(man.get("step_s", 20)))
         intent = fr["intent"]
         pipe.process_frame(Frame(video_id=vid, seq=fr["raw_idx"], ts=t["ts"], zone=t["zone"], lat=t["lat"], lon=t["lon"], alt_m=t["alt_m"],
                                  image_url=f"/static/frames/{vid}/{fr['file']}", description=intent.get("description") or "No description",

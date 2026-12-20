@@ -36,7 +36,7 @@ export default function Logs() {
         <tbody>{rows.map((r) => <Fragment key={r.event_id}>
           <tr className="click" onClick={() => setOpen(open === r.event_id ? null : r.event_id)}>
             <td className="tag">{(() => { const s = sev.get(`${r.video_id}|${r.frame_id}|${r.track_id}`) ?? sev.get(`${r.video_id}|${r.frame_id}|`); return s ? <Badge sev={s} /> : null; })()}</td>
-            <td className="t">{r.time}</td><td><b>{r.line}</b>{r.action && <span className="mono" style={{ color: "var(--muted)" }}> · {r.action}</span>}</td>
+            <td className="t" style={{ whiteSpace: "nowrap" }}>{r.date ? `${r.date} ` : ""}{r.time}</td><td><b>{r.line}</b>{r.action && <span className="mono" style={{ color: "var(--muted)" }}> · {r.action}</span>}</td>
             <td className="mono">{r.track_id}</td><td className="mono">{r.video_id}</td></tr>
           {open === r.event_id && <tr className="detail"><td colSpan={5}><div style={{ maxWidth: 360 }}>{r.image_url && <div className="frame"><img src={r.image_url} alt="" /></div>}<div className="mono" style={{ marginTop: 6, color: "var(--muted)" }}>frame #{r.frame_id}</div></div></td></tr>}
         </Fragment>)}</tbody></table></div>

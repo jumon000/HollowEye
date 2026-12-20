@@ -28,3 +28,12 @@ class SideTasks:
 async def embed_and_update(store, frame_id: int, text: str) -> None:
     vec = await asyncio.to_thread(embed, text)
     store.update_frame_media(frame_id, embedding=vec)
+
+
+async def upload_and_update(store, frame_id: int, video_id: str, name: str, local_path: str) -> None:
+    """Copy the frame JPG to object storage and point the row at it. On failure the row keeps its local /static URL.
+    No commit here (like embed_and_update): the job commits once all side tasks have drained."""
+    from app import media
+    url = await asyncio.to_thread(media.upload_file, video_id, name, local_path)
+    if url:
+        store.update_frame_media(frame_id, image_url=url)

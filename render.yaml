@@ -30,3 +30,10 @@ services:
         value: "off"           # live uploads on a 0.1-CPU free instance: one detector pass per frame (showcase clips are pre-processed with tiles)
       - key: GOOGLE_API_KEY
         sync: false            # prompted in the dashboard
+      # durable frame images (backend/app/media.py): Supabase Storage. Without these, uploaded clips' frames go black after a restart.
+      - key: STORAGE_BUCKET
+        value: holloweye
+      - key: SUPABASE_URL
+        sync: false            # https://<project-ref>.supabase.co
+      - key: SUPABASE_SERVICE_KEY
+        sync: false            # the sb_secret_... key; set in the dashboard, never in this file

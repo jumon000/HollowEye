@@ -164,7 +164,9 @@ class Store:
 
     def query_events(self, object_type: str | None = None, subtype: str | None = None, zone: str | None = None,
                      start: str | None = None, end: str | None = None, attrs: dict | None = None,
-                     track_id: str | None = None, video_id: str | None = None, limit: int = 100) -> list[dict]:
+                     track_id: str | None = None, video_id: str | None = None, limit: int = 100,
+                     newest_first: bool = False) -> list[dict]:
+        """Oldest first by default. newest_first=True returns the LATEST `limit` events (the limit keeps the newest ones)."""
         sql, p = ["select e.*, f.image_url, f.description from events e left join frames f on f.frame_id=e.frame_id where 1=1"], []
         if object_type: sql.append("and e.object_type=?"); p.append(object_type)
         if subtype:
@@ -177,7 +179,7 @@ class Store:
         if video_id: sql.append("and e.video_id=?"); p.append(video_id)
         for k, v in (attrs or {}).items():
             sql.append(f"and json_extract(e.attrs, '$.{k}')=?" if k.isidentifier() else "and 0"); p.append(v)
-        sql.append("order by e.ts, e.event_id limit ?"); p.append(limit)
+        sql.append("order by e.ts desc, e.event_id desc limit ?" if newest_first else "order by e.ts, e.event_id limit ?"); p.append(limit)
         rows = self._rows(" ".join(sql), tuple(p))
         for r in rows: r["attrs"] = json.loads(r["attrs"])
         return rows

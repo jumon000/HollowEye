@@ -52,6 +52,11 @@ class Settings:
     crossing_distance: float = field(default_factory=lambda: _f("CROSSING_DISTANCE", 2.0))      # box diagonals of net travel
     zone_watch_gap_s: int = field(default_factory=lambda: int(_f("ZONE_WATCH_GAP_S", 900)))     # drone away longer than this -> watch restarts
     allowed_origins: str = field(default_factory=lambda: os.environ.get("ALLOWED_ORIGINS", "*"))
+    # durable frame images (app/media.py): Supabase Storage. Empty -> frames stay on local disk only.
+    supabase_url: str = field(default_factory=lambda: os.environ.get("SUPABASE_URL", ""))
+    supabase_service_key: str = field(default_factory=lambda: os.environ.get("SUPABASE_SERVICE_KEY", ""))
+    storage_bucket: str = field(default_factory=lambda: os.environ.get("STORAGE_BUCKET", "holloweye"))
+    storage_timeout_s: float = field(default_factory=lambda: _f("STORAGE_TIMEOUT_S", 20))
     # object detection (app/cv): auto = YOLO if the ONNX weights exist, else the Gemini/mock describer
     detector: str = field(default_factory=lambda: os.environ.get("DETECTOR", "auto"))           # auto | yolo | vlm | mock
     detector_weights: str = field(default_factory=lambda: os.environ.get(

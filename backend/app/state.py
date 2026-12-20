@@ -67,7 +67,7 @@ class State:
             start = datetime.fromisoformat("2026-12-17T23:55:00").replace(tzinfo=settings.tz)
             plan = [("main_gate", 12), ("driveway", 10), ("basement", 2), ("parking", 12)]
             self.ingest_stats = ingest_clip(clip, "synthetic_patrol", plan, start, self.store, self.manager.active_rules(),
-                                            title="Synthetic aerial patrol clip", live=True, vlm=MockVLM())
+                                            title="Synthetic aerial patrol clip", live=True, vlm=MockVLM(), upload=False)
         vid = "synthetic_patrol"
         refresh(self.store, vid, TITLES.get(vid, "Synthetic aerial patrol clip"))
 

@@ -42,3 +42,20 @@ def for_points(points: list[tuple[datetime, str]], seed: int = 7) -> list[dict]:
             battery = max(15.0, battery - (ts - out[-1]["ts"]).total_seconds() * 0.002)
         out.append(_record(i, ts, zone, rng, out[-1] if out else None, battery))
     return out
+
+
+def at(tele: list[dict], idx: int, step_s: int) -> dict:
+    """Telemetry for sampled frame `idx`. Past the end of the patrol plan the drone stays over the last zone and the clock
+    keeps running (before: every later frame got the LAST record, i.e. one shared timestamp, so their order was lost)."""
+    if idx < len(tele):
+        return tele[idx]
+    last = tele[-1]
+    extra = idx - (len(tele) - 1)
+    return {**last, "seq": idx, "ts": last["ts"] + timedelta(seconds=extra * step_s), "speed_mps": 0.0}
+
+
+def even_plan(zones: list[str], n_frames: int) -> list[tuple[str, int]]:
+    """Split n_frames over the zones as evenly as possible, in order (used for clips with no plan of their own)."""
+    n_frames = max(n_frames, len(zones))
+    base, rem = divmod(n_frames, len(zones))
+    return [(z, base + (1 if i < rem else 0)) for i, z in enumerate(zones)]
